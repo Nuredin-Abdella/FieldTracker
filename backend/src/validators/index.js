@@ -1,4 +1,4 @@
-const Joi = require("joi");
+﻿const Joi = require("joi");
 
 const authValidators = {
   register: Joi.object({
@@ -30,6 +30,7 @@ const reportValidators = {
       lng: Joi.number().min(-180).max(180),
       address: Joi.string()
     }).required(),
+    status: Joi.string().valid("draft", "submitted", "assigned", "in_progress", "resolved", "rejected").default("draft"),
     createdNetworkStatus: Joi.string().valid("online", "offline").default("online")
   }),
 
@@ -38,6 +39,7 @@ const reportValidators = {
     description: Joi.string().min(20).max(2000),
     priority: Joi.string().valid("low", "medium", "high", "critical"),
     category: Joi.string(),
+    status: Joi.string().valid("draft", "submitted", "assigned", "in_progress", "resolved", "rejected"),
     location: Joi.object({
       lat: Joi.number().min(-90).max(90),
       lng: Joi.number().min(-180).max(180),
@@ -46,7 +48,7 @@ const reportValidators = {
   }),
 
   updateStatus: Joi.object({
-    status: Joi.string().valid("open", "in_progress", "resolved", "duplicate", "invalid").required(),
+    status: Joi.string().valid("draft", "submitted", "assigned", "in_progress", "resolved", "rejected").required(),
     notes: Joi.string()
   })
 };

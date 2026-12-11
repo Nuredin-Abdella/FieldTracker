@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Edit, Trash2, MapPin, User, Calendar, FileText } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
+import { getStatusColor, formatStatusForDisplay } from '../utils/statusHelpers';
 
 export default function ReportDetailsPage() {
   const { id } = useParams();
@@ -21,7 +22,7 @@ export default function ReportDetailsPage() {
     try {
       setLoading(true);
       setError(null);
-      const response = await api.get(`/reports/${id}`);
+      const response = await api.get(/reports/);
       setReport(response.data.report);
     } catch (err) {
       console.error('[ReportDetails] Error loading report:', err);
@@ -35,21 +36,11 @@ export default function ReportDetailsPage() {
     if (!window.confirm('Are you sure you want to delete this report?')) return;
     
     try {
-      await api.delete(`/reports/${id}`);
+      await api.delete(/reports/);
       navigate('/reports');
     } catch (err) {
       console.error('[ReportDetails] Error deleting report:', err);
       alert('Failed to delete report');
-    }
-  };
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'open': return '#3b82f6';
-      case 'in_progress': return '#f59e0b';
-      case 'resolved': return '#10b981';
-      case 'closed': return '#6b7280';
-      default: return '#6b7280';
     }
   };
 
@@ -93,14 +84,14 @@ export default function ReportDetailsPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
             <div style={{ flex: 1 }}>
               <h1 style={{ margin: '0 0 8px', fontSize: '24px', fontWeight: '600' }}>{report.title}</h1>
-              <span style={{ padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: '500', background: `${getStatusColor(report.status)}20`, color: getStatusColor(report.status) }}>
-                {report.status.replace('_', ' ')}
+              <span style={{ padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: '500', background: ${getStatusColor(report.status)}20, color: getStatusColor(report.status) }}>
+                {formatStatusForDisplay(report.status)}
               </span>
             </div>
             {isOwner && (
               <div style={{ display: 'flex', gap: '8px' }}>
                 <Link
-                  to={`/reports/${id}/edit`}
+                  to={/reports//edit}
                   style={{ padding: '8px 12px', background: '#667eea', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   <Edit size={16} />
@@ -174,7 +165,7 @@ export default function ReportDetailsPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px' }}>
                   {report.attachments.map((attachment, index) => (
                     <div key={index} style={{ padding: '12px', border: '1px solid #e5e7eb', borderRadius: '6px', fontSize: '14px', textAlign: 'center' }}>
-                      {attachment.filename || `Attachment ${index + 1}`}
+                      {attachment.filename || Attachment }
                     </div>
                   ))}
                 </div>

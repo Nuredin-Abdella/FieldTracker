@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { FileText, Search, Filter } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
+import { getStatusColor, formatStatusForDisplay } from '../utils/statusHelpers';
 
 export default function AllReportsPage() {
   const { user } = useAuth();
@@ -34,16 +35,6 @@ export default function AllReportsPage() {
     report.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     report.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'open': return '#3b82f6';
-      case 'in_progress': return '#f59e0b';
-      case 'resolved': return '#10b981';
-      case 'closed': return '#6b7280';
-      default: return '#6b7280';
-    }
-  };
 
   return (
     <Layout>
@@ -101,7 +92,7 @@ export default function AllReportsPage() {
             {filteredReports.map((report) => (
               <Link
                 key={report.id}
-                to={`/reports/${report.id}`}
+                to={/reports/}
                 style={{ textDecoration: 'none', color: 'inherit' }}
               >
                 <div style={{ padding: '20px', background: 'white', border: '1px solid #e5e7eb', borderRadius: '8px', transition: 'all 0.2s', cursor: 'pointer' }}
@@ -109,8 +100,8 @@ export default function AllReportsPage() {
                      onMouseLeave={(e) => e.currentTarget.style.boxShadow = 'none'}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                     <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: '#1f2937' }}>{report.title}</h3>
-                    <span style={{ padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: '500', background: `${getStatusColor(report.status)}20`, color: getStatusColor(report.status) }}>
-                      {report.status.replace('_', ' ')}
+                    <span style={{ padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: '500', background: ${getStatusColor(report.status)}20, color: getStatusColor(report.status) }}>
+                      {formatStatusForDisplay(report.status)}
                     </span>
                   </div>
                   {report.description && (

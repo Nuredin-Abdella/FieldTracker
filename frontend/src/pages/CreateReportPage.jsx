@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react"
+import React, { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Layout } from "../components/Layout"
 import { useOfflineContext } from "../context/OfflineContext"
@@ -14,7 +14,7 @@ export default function CreateReportPage() {
     title: "",
     description: "",
     priority: "medium",
-    status: "open",
+    status: "draft",
     location: "",
   })
   const [loading, setLoading] = useState(false)
@@ -194,10 +194,12 @@ export default function CreateReportPage() {
                 onChange={handleChange}
                 style={{ width: "100%", padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: "6px", fontSize: "14px" }}
               >
-                <option value="open">Open</option>
+                <option value="draft">Draft</option>
+                <option value="submitted">Submitted</option>
+                <option value="assigned">Assigned</option>
                 <option value="in_progress">In Progress</option>
                 <option value="resolved">Resolved</option>
-                <option value="closed">Closed</option>
+                <option value="rejected">Rejected</option>
               </select>
             </div>
           </div>
@@ -229,7 +231,7 @@ export default function CreateReportPage() {
               </button>
               {useCurrentLocation && formData.location && (
                 <span style={{ fontSize: "12px", color: "#059669", fontWeight: "500" }}>
-                  ✓ Location captured
+                  ? Location captured
                 </span>
               )}
             </div>
@@ -277,3 +279,5 @@ export default function CreateReportPage() {
     </Layout>
   )
 }
+
+

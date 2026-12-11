@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { Layout } from "../components/Layout"
 import { useOfflineContext } from "../context/OfflineContext"
 import { Clock, AlertCircle, CheckCircle } from "lucide-react"
+import { getStatusColor, formatStatusForDisplay } from "../utils/statusHelpers"
 
 export default function MyReportsPage() {
   const { isOnline, persistenceLayer } = useOfflineContext()
@@ -151,7 +152,7 @@ export default function MyReportsPage() {
                   <tr key={report.id} style={{ borderBottom: "1px solid var(--color-gray-100)" }}>
                     <td style={{ padding: "var(--spacing-3)" }}>
                       <Link 
-                        to={`/reports/${report.id}`}
+                        to={/reports/}
                         style={{ color: "var(--color-primary)", textDecoration: "none", fontWeight: "500" }}
                       >
                         {report.title}
@@ -161,8 +162,10 @@ export default function MyReportsPage() {
                       <span style={{ display: "inline-block", width: "8px", height: "8px", borderRadius: "50%", background: getPriorityColor(report.priority), marginRight: "8px" }}></span>
                       {report.priority}
                     </td>
-                    <td style={{ padding: "var(--spacing-3)", textTransform: "capitalize" }}>
-                      {report.status}
+                    <td style={{ padding: "var(--spacing-3)" }}>
+                      <span style={{ padding: "4px 8px", borderRadius: "12px", fontSize: "12px", fontWeight: "500", background: ${getStatusColor(report.status)}20, color: getStatusColor(report.status) }}>
+                        {formatStatusForDisplay(report.status)}
+                      </span>
                     </td>
                     <td style={{ padding: "var(--spacing-3)" }}>
                       {getSyncStatusBadge(report.syncStatus)}

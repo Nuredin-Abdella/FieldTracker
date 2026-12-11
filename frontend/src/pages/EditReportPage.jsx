@@ -139,10 +139,12 @@ export default function EditReportPage() {
                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                 style={{ width: '100%', padding: '10px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '14px' }}
               >
-                <option value="open">Open</option>
+                <option value="draft">Draft</option>
+                <option value="submitted">Submitted</option>
+                <option value="assigned">Assigned</option>
                 <option value="in_progress">In Progress</option>
                 <option value="resolved">Resolved</option>
-                <option value="closed">Closed</option>
+                <option value="rejected">Rejected</option>
               </select>
             </div>
 
@@ -168,3 +170,4 @@ export default function EditReportPage() {
     </Layout>
   );
 }
+

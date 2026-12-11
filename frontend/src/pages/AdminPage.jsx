@@ -1,23 +1,27 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
-import { Users, FileText, Activity, Database, TrendingUp, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { Users, FileText, Activity, Database, TrendingUp, AlertTriangle, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import { getStatusColor, formatStatusForDisplay } from '../utils/statusHelpers';
 
 export default function AdminPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
-    totalUsers: 0,
     totalReports: 0,
-    openReports: 0,
-    resolvedReports: 0,
-    activeToday: 0,
-    pendingSync: 0
+    draft: 0,
+    submitted: 0,
+    assigned: 0,
+    inProgress: 0,
+    resolved: 0,
+    rejected: 0,
+    highPriority: 0,
+    mediumPriority: 0,
+    lowPriority: 0
   });
-  const [recentUsers, setRecentUsers] = useState([]);
   const [recentReports, setRecentReports] = useState([]);
 
   useEffect(() => {
@@ -41,10 +45,12 @@ export default function AdminPage() {
       // Calculate stats
       const stats = {
         totalReports: allReports.length,
-        openReports: allReports.filter(r => r.status === 'open').length,
-        resolvedReports: allReports.filter(r => r.status === 'resolved').length,
-        inProgressReports: allReports.filter(r => r.status === 'in_progress').length,
-        closedReports: allReports.filter(r => r.status === 'closed').length,
+        draft: allReports.filter(r => r.status === 'draft').length,
+        submitted: allReports.filter(r => r.status === 'submitted').length,
+        assigned: allReports.filter(r => r.status === 'assigned').length,
+        inProgress: allReports.filter(r => r.status === 'in_progress').length,
+        resolved: allReports.filter(r => r.status === 'resolved').length,
+        rejected: allReports.filter(r => r.status === 'rejected').length,
         highPriority: allReports.filter(r => r.priority === 'high').length,
         mediumPriority: allReports.filter(r => r.priority === 'medium').length,
         lowPriority: allReports.filter(r => r.priority === 'low').length,
@@ -93,45 +99,68 @@ export default function AdminPage() {
         </div>
 
         {/* Stats Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginBottom: '32px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '32px' }}>
           {/* Total Reports */}
-          <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '14px', color: '#6b7280', fontWeight: '500' }}>Total Reports</span>
-              <FileText size={20} style={{ color: '#667eea' }} />
+              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Total Reports</span>
+              <FileText size={18} style={{ color: '#667eea' }} />
             </div>
-            <div style={{ fontSize: '32px', fontWeight: '700', color: '#1f2937' }}>{stats.totalReports}</div>
-            <div style={{ fontSize: '12px', color: '#10b981', marginTop: '8px' }}>All time</div>
+            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.totalReports}</div>
           </div>
 
-          {/* Open Reports */}
-          <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          {/* Draft */}
+          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '14px', color: '#6b7280', fontWeight: '500' }}>Open</span>
-              <AlertTriangle size={20} style={{ color: '#f59e0b' }} />
+              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Draft</span>
+              <FileText size={18} style={{ color: '#9ca3af' }} />
             </div>
-            <div style={{ fontSize: '32px', fontWeight: '700', color: '#1f2937' }}>{stats.openReports}</div>
-            <div style={{ fontSize: '12px', color: '#f59e0b', marginTop: '8px' }}>Needs attention</div>
+            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.draft}</div>
+          </div>
+
+          {/* Submitted */}
+          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Submitted</span>
+              <AlertTriangle size={18} style={{ color: '#3b82f6' }} />
+            </div>
+            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.submitted}</div>
+          </div>
+
+          {/* Assigned */}
+          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Assigned</span>
+              <Users size={18} style={{ color: '#8b5cf6' }} />
+            </div>
+            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.assigned}</div>
           </div>
 
           {/* In Progress */}
-          <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '14px', color: '#6b7280', fontWeight: '500' }}>In Progress</span>
-              <Clock size={20} style={{ color: '#3b82f6' }} />
+              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>In Progress</span>
+              <Clock size={18} style={{ color: '#f59e0b' }} />
             </div>
-            <div style={{ fontSize: '32px', fontWeight: '700', color: '#1f2937' }}>{stats.inProgressReports}</div>
-            <div style={{ fontSize: '12px', color: '#3b82f6', marginTop: '8px' }}>Being worked on</div>
+            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.inProgress}</div>
           </div>
 
           {/* Resolved */}
-          <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '14px', color: '#6b7280', fontWeight: '500' }}>Resolved</span>
-              <CheckCircle size={20} style={{ color: '#10b981' }} />
+              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Resolved</span>
+              <CheckCircle size={18} style={{ color: '#10b981' }} />
             </div>
-            <div style={{ fontSize: '32px', fontWeight: '700', color: '#1f2937' }}>{stats.resolvedReports}</div>
-            <div style={{ fontSize: '12px', color: '#10b981', marginTop: '8px' }}>Completed</div>
+            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.resolved}</div>
+          </div>
+
+          {/* Rejected */}
+          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Rejected</span>
+              <XCircle size={18} style={{ color: '#ef4444' }} />
+            </div>
+            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.rejected}</div>
           </div>
         </div>
 
@@ -179,7 +208,7 @@ export default function AdminPage() {
                   {recentReports.map((report) => (
                     <tr key={report.id} style={{ borderBottom: '1px solid #f3f4f6' }}>
                       <td style={{ padding: '12px' }}>
-                        <a href={`/reports/${report.id}`} style={{ color: '#667eea', textDecoration: 'none', fontWeight: '500' }}>
+                        <a href={/reports/} style={{ color: '#667eea', textDecoration: 'none', fontWeight: '500' }}>
                           {report.title}
                         </a>
                       </td>
@@ -204,10 +233,10 @@ export default function AdminPage() {
                           borderRadius: '12px', 
                           fontSize: '12px', 
                           fontWeight: '500',
-                          background: report.status === 'open' ? '#dbeafe' : report.status === 'in_progress' ? '#fef3c7' : report.status === 'resolved' ? '#d1fae5' : '#f3f4f6',
-                          color: report.status === 'open' ? '#1e40af' : report.status === 'in_progress' ? '#92400e' : report.status === 'resolved' ? '#065f46' : '#6b7280'
+                          background: ${getStatusColor(report.status)}20,
+                          color: getStatusColor(report.status)
                         }}>
-                          {report.status.replace('_', ' ')}
+                          {formatStatusForDisplay(report.status)}
                         </span>
                       </td>
                       <td style={{ padding: '12px', fontSize: '14px', color: '#6b7280' }}>
