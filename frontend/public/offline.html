@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FieldTracks - Offline</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+      width: 100%;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .offline-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 24px;
+      background: #f3f4f6;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+    }
+
+    h1 {
+      color: #1f2937;
+      font-size: 32px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 16px;
+      margin-bottom: 32px;
+      line-height: 1.5;
+    }
+
+    .message {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 16px;
+      border-radius: 4px;
+      text-align: left;
+      margin-bottom: 32px;
+      color: #92400e;
+      font-size: 14px;
+    }
+
+    .available-pages {
+      text-align: left;
+      margin-bottom: 32px;
+    }
+
+    .available-pages h2 {
+      color: #374151;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .available-pages ul {
+      list-style: none;
+    }
+
+    .available-pages li {
+      margin-bottom: 8px;
+    }
+
+    .available-pages a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+
+    .available-pages a:hover {
+      color: #764ba2;
+      background: #f3f4f6;
+    }
+
+    .available-pages a::before {
+      content: '→';
+      margin-right: 8px;
+      font-weight: 700;
+    }
+
+    .footer {
+      color: #9ca3af;
+      font-size: 13px;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 24px;
+      margin-top: 24px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      background: #ef4444;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 24px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .offline-icon {
+        width: 64px;
+        height: 64px;
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="offline-icon">📶</div>
+    
+    <div class="status-badge">OFFLINE</div>
+    
+    <h1>No Internet Connection</h1>
+    
+    <p class="subtitle">
+      You're browsing without an active internet connection. 
+      You can still access cached pages and use FieldTracks offline.
+    </p>
+
+    <div class="message">
+      <strong>💡 Tip:</strong> Any changes you make offline will be automatically synced when you're back online.
+    </div>
+
+    <div class="available-pages">
+      <h2>Available Pages</h2>
+      <ul>
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/reports">My Reports</a></li>
+        <li><a href="/reports/create">Create Report</a></li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      <p>Once you're back online, all pages will be available again.</p>
+    </div>
+  </div>
+
+  <script>
+    // Listen for online event and redirect to home
+    window.addEventListener('online', () => {
+      console.log('[Offline Page] Connection restored');
+      // Redirect to home page or previous location
+      window.location.href = '/';
+    });
+
+    // Add animation
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.querySelector('.container');
+      container.style.opacity = '0';
+      container.style.transform = 'translateY(20px)';
+      container.style.transition = 'opacity 0.3s ease-out, transform 0.3s ease-out';
+      
+      // Trigger animation
+      setTimeout(() => {
+        container.style.opacity = '1';
+        container.style.transform = 'translateY(0)';
+      }, 10);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "FieldTracks - Offline Field Issue Tracker",
+  "short_name": "FieldTracks",
+  "description": "Track and manage field issues with offline support",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "theme_color": "#667eea",
+  "background_color": "#ffffff",
+  "categories": ["productivity"]
+}

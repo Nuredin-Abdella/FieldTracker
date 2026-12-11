@@ -1,0 +1,60 @@
+﻿.draft-autosave-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.draft-autosave-indicator.saving {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.draft-autosave-indicator.saved {
+  background-color: #d1fae5;
+  color: #065f46;
+  animation: fadeInOut 3s ease-in-out;
+}
+
+.draft-autosave-indicator.error {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.draft-autosave-indicator.idle {
+  background-color: #f3f4f6;
+  color: #6b7280;
+}
+
+.draft-autosave-indicator .spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeInOut {
+  0%, 100% {
+    opacity: 0;
+  }
+  10%, 90% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .draft-autosave-indicator {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+}
