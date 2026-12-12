@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { 
   FileText, Users, TrendingUp, AlertTriangle, 
@@ -106,7 +106,7 @@ export default function AdminDashboardPage() {
         <div style={{
           ...components.card,
           padding: '24px',
-          background: \linear-gradient(135deg, \ 0%, \DD 100%)\,
+          background: `linear-gradient(135deg, ${colors.primaryGreen} 0%, ${colors.primaryGreen}DD 100%)`,
           color: colors.white,
           border: 'none',
         }}>
@@ -338,7 +338,7 @@ export default function AdminDashboardPage() {
               fontWeight: typography.medium,
             }}
           >
-            View all →
+            View all ?
           </a>
         </div>
 
