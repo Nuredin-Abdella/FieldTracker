@@ -219,7 +219,7 @@ export default function CreateReportPage() {
                     height: '42px',
                     padding: '0 14px',
                     border: '1px solid ${colors.activityAmber}',
-                    background: formData.priority === priority ? \\10\ : colors.white,
+                    background: formData.priority === priority ? `${colors.primaryGreen}10` : colors.white,
                     borderRadius: borderRadius.sm,
                     fontSize: typography.bodyText,
                     fontWeight: typography.medium,
@@ -309,7 +309,7 @@ export default function CreateReportPage() {
             onClick={() => navigate('/reports')}
             style={{
               height: components.button.height,
-              padding: \  \\,
+              padding: `0 ${spacing.xl}`,
               background: colors.white,
               border: '1px solid ${colors.activityAmber}',
               borderRadius: components.button.borderRadius,
@@ -327,7 +327,7 @@ export default function CreateReportPage() {
             disabled={submitting}
             style={{
               height: components.button.height,
-              padding: \  \\,
+              padding: `0 ${spacing.xl}`,
               background: submitting ? colors.mutedSecondary : colors.primaryGreen,
               border: 'none',
               borderRadius: components.button.borderRadius,

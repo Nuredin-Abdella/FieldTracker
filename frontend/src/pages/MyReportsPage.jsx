@@ -195,7 +195,7 @@ export default function MyReportsPage() {
             to="/reports/create"
             style={{
               display: 'inline-block',
-              padding: \12px \\,
+              padding: `12px ${spacing.xl}`,
               background: colors.primaryGreen,
               color: colors.white,
               borderRadius: borderRadius.sm,
@@ -212,13 +212,13 @@ export default function MyReportsPage() {
           {reports.map((report, index) => (
             <Link
               key={report.id}
-              to={\/reports/\}
+              to={`/reports/${report.id}`}
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 padding: '16px 0',
-                borderTop: index > 0 ? \1px solid \\ : 'none',
+                borderTop: index > 0 ? `1px solid ${colors.subtleBorder}` : 'none',
                 textDecoration: 'none',
                 color: 'inherit',
               }}
@@ -236,7 +236,7 @@ export default function MyReportsPage() {
                   fontSize: typography.metadata,
                   color: colors.mutedSecondary,
                 }}>
-                  FT-{report.id} · Created {new Date(report.createdAt).toLocaleDateString('en-US', { 
+                  FT-{report.id} ï¿½ Created {new Date(report.createdAt).toLocaleDateString('en-US', { 
                     month: 'short', 
                     day: 'numeric',
                     year: 'numeric'
@@ -251,7 +251,7 @@ export default function MyReportsPage() {
                 {/* Status Badge */}
                 <div style={{
                   padding: '6px 12px',
-                  background: \\15\,
+                  background: `${getStatusColor(report.status)}15`,
                   color: getStatusColor(report.status),
                   borderRadius: borderRadius.pill,
                   fontSize: typography.label,

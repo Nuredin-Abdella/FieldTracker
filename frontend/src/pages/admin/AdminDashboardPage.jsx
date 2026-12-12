@@ -350,7 +350,7 @@ export default function AdminDashboardPage() {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ borderBottom: \2px solid \\ }}>
+                <tr style={{ borderBottom: `2px solid ${colors.subtleBorder}` }}>
                   <th style={{ padding: spacing.md, textAlign: 'left', fontSize: typography.label, fontWeight: typography.semiBold, color: colors.mutedSecondary, textTransform: 'uppercase' }}>ID</th>
                   <th style={{ padding: spacing.md, textAlign: 'left', fontSize: typography.label, fontWeight: typography.semiBold, color: colors.mutedSecondary, textTransform: 'uppercase' }}>Title</th>
                   <th style={{ padding: spacing.md, textAlign: 'left', fontSize: typography.label, fontWeight: typography.semiBold, color: colors.mutedSecondary, textTransform: 'uppercase' }}>Reporter</th>
@@ -361,14 +361,14 @@ export default function AdminDashboardPage() {
               </thead>
               <tbody>
                 {recentIssues.map((issue) => (
-                  <tr key={issue.id} style={{ borderBottom: \1px solid \\ }}>
+                  <tr key={issue.id} style={{ borderBottom: `1px solid ${colors.subtleBorder}` }}>
                     <td style={{ padding: spacing.md }}>
                       <span style={{ fontSize: typography.metadata, fontWeight: typography.medium, color: colors.mutedSecondary }}>
                         FT-{issue.id}
                       </span>
                     </td>
                     <td style={{ padding: spacing.md }}>
-                      <a href={\/reports/\} style={{
+                      <a href={`/reports/${issue.id}`} style={{
                         fontSize: typography.bodyText,
                         fontWeight: typography.medium,
                         color: colors.primaryGreen,
@@ -403,7 +403,7 @@ export default function AdminDashboardPage() {
                     <td style={{ padding: spacing.md }}>
                       <span style={{
                         padding: '4px 10px',
-                        background: \\15\,
+                        background: `${getStatusColor(issue.status)}15`,
                         color: getStatusColor(issue.status),
                         borderRadius: borderRadius.pill,
                         fontSize: typography.supporting,

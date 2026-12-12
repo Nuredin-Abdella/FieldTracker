@@ -243,13 +243,13 @@ export default function DashboardPage() {
             {recentReports.map((report, index) => (
               <a
                 key={report.id}
-                href={\/reports/\}
+                href={`/reports/${report.id}`}
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   padding: '14px 0',
-                  borderTop: index > 0 ? \1px solid \\ : 'none',
+                  borderTop: index > 0 ? `1px solid ${colors.subtleBorder}` : 'none',
                   textDecoration: 'none',
                   color: 'inherit',
                 }}
@@ -267,7 +267,7 @@ export default function DashboardPage() {
                     fontSize: typography.metadata,
                     color: colors.mutedSecondary,
                   }}>
-                    FT-{report.id} · {report.creator?.fullName || report.creator?.email || 'Unknown'}
+                    FT-{report.id} ï¿½ {report.creator?.fullName || report.creator?.email || 'Unknown'}
                   </div>
                 </div>
 

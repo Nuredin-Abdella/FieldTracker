@@ -28,7 +28,7 @@ export default function EditReportPage() {
     try {
       setLoading(true);
       setError(null);
-      const response = await api.get(\/reports/\\);
+      const response = await api.get(`/reports/${id}`);
       const report = response.data.report;
       
       if (report.creator?.id !== user.id && user.role !== 'coordinator') {
@@ -62,8 +62,8 @@ export default function EditReportPage() {
     setError(null);
 
     try {
-      await api.put(\/reports/\\, formData);
-      navigate(\/reports/\\);
+      await api.put(`/reports/${id}`, formData);
+      navigate(`/reports/${id}`);
     } catch (err) {
       console.error('[EditReport] Error saving:', err);
       setError('Failed to save changes');
@@ -106,7 +106,7 @@ export default function EditReportPage() {
       {/* Back Link */}
       <div style={{ marginBottom: '20px' }}>
         <button
-          onClick={() => navigate(\/reports/\\)}
+          onClick={() => navigate(`/reports/${id}`)}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -147,7 +147,7 @@ export default function EditReportPage() {
         <div style={{
           padding: spacing.lg,
           background: colors.priorityBackground,
-          border: '1px solid ${colors.activityAmber}',
+          border: `1px solid ${colors.subtleBorder}`,
           borderRadius: borderRadius.sm,
           marginBottom: '24px',
           fontSize: typography.metadata,
@@ -184,7 +184,7 @@ export default function EditReportPage() {
                 width: '100%',
                 height: '42px',
                 padding: '0 14px',
-                border: '1px solid ${colors.activityAmber}',
+                border: `1px solid ${colors.subtleBorder}`,
                 borderRadius: borderRadius.sm,
                 fontSize: typography.bodyText,
                 fontFamily: typography.fontFamily,
@@ -213,7 +213,7 @@ export default function EditReportPage() {
               style={{
                 width: '100%',
                 padding: '12px 14px',
-                border: '1px solid ${colors.activityAmber}',
+                border: `1px solid ${colors.subtleBorder}`,
                 borderRadius: borderRadius.sm,
                 fontSize: typography.bodyText,
                 fontFamily: typography.fontFamily,
@@ -246,8 +246,8 @@ export default function EditReportPage() {
                     justifyContent: 'center',
                     height: '42px',
                     padding: '0 14px',
-                    border: '1px solid ${colors.activityAmber}',
-                    background: formData.priority === priority ? \\10\ : colors.white,
+                    border: `1px solid ${colors.subtleBorder}`,
+                    background: formData.priority === priority ? `${colors.primaryGreen}10` : colors.white,
                     borderRadius: borderRadius.sm,
                     fontSize: typography.bodyText,
                     fontWeight: typography.medium,
@@ -290,7 +290,7 @@ export default function EditReportPage() {
                   width: '100%',
                   height: '42px',
                   padding: '0 14px',
-                  border: '1px solid ${colors.activityAmber}',
+                  border: `1px solid ${colors.subtleBorder}`,
                   borderRadius: borderRadius.sm,
                   fontSize: typography.bodyText,
                   fontFamily: typography.fontFamily,
@@ -318,12 +318,12 @@ export default function EditReportPage() {
         }}>
           <button
             type="button"
-            onClick={() => navigate(\/reports/\\)}
+            onClick={() => navigate(`/reports/${id}`)}
             style={{
               height: components.button.height,
-              padding: \  \\,
+              padding: `0 ${spacing.xl}`,
               background: colors.white,
-              border: '1px solid ${colors.activityAmber}',
+              border: `1px solid ${colors.subtleBorder}`,
               borderRadius: components.button.borderRadius,
               fontSize: typography.bodyText,
               fontWeight: typography.semiBold,
@@ -339,7 +339,7 @@ export default function EditReportPage() {
             disabled={saving}
             style={{
               height: components.button.height,
-              padding: \  \\,
+              padding: `0 ${spacing.xl}`,
               background: saving ? colors.mutedSecondary : colors.primaryGreen,
               border: 'none',
               borderRadius: components.button.borderRadius,

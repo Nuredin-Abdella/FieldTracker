@@ -177,13 +177,13 @@ export default function AllReportsPage() {
             {filteredReports.map((report, index) => (
               <Link
                 key={report.id}
-                to={\/reports/\}
+                to={`/reports/${report.id}`}
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   padding: '16px 0',
-                  borderTop: index > 0 ? \1px solid \\ : 'none',
+                  borderTop: index > 0 ? `1px solid ${colors.subtleBorder}` : 'none',
                   textDecoration: 'none',
                   color: 'inherit',
                   transition: 'background 0.2s',
@@ -204,7 +204,7 @@ export default function AllReportsPage() {
                     fontSize: typography.metadata,
                     color: colors.mutedSecondary,
                   }}>
-                    FT-{report.id} · {report.creator?.fullName || report.creator?.email || 'Unknown'} · 
+                    FT-{report.id} ï¿½ {report.creator?.fullName || report.creator?.email || 'Unknown'} ï¿½ 
                     {' '}{new Date(report.createdAt).toLocaleDateString('en-US', { 
                       month: 'short', 
                       day: 'numeric',
@@ -231,7 +231,7 @@ export default function AllReportsPage() {
                   {/* Status Badge */}
                   <div style={{
                     padding: '6px 12px',
-                    background: \\15\,
+                    background: `${getStatusColor(report.status)}15`,
                     color: getStatusColor(report.status),
                     borderRadius: borderRadius.pill,
                     fontSize: typography.label,

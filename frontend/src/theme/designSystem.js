@@ -90,7 +90,7 @@ export const components = {
   card: {
     borderRadius: borderRadius.lg,
     padding: '20px',
-    border: \1px solid \\,
+    border: `1px solid ${colors.subtleBorder}`,
     background: colors.white,
   },
   
