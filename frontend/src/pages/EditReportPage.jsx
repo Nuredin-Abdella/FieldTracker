@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin } from 'lucide-react';
 import { Layout } from '../components/Layout';
@@ -147,7 +147,7 @@ export default function EditReportPage() {
         <div style={{
           padding: spacing.lg,
           background: colors.priorityBackground,
-          border: \1px solid \\,
+          border: '1px solid ${colors.activityAmber}',
           borderRadius: borderRadius.sm,
           marginBottom: '24px',
           fontSize: typography.metadata,
@@ -184,7 +184,7 @@ export default function EditReportPage() {
                 width: '100%',
                 height: '42px',
                 padding: '0 14px',
-                border: \1px solid \\,
+                border: '1px solid ${colors.activityAmber}',
                 borderRadius: borderRadius.sm,
                 fontSize: typography.bodyText,
                 fontFamily: typography.fontFamily,
@@ -213,7 +213,7 @@ export default function EditReportPage() {
               style={{
                 width: '100%',
                 padding: '12px 14px',
-                border: \1px solid \\,
+                border: '1px solid ${colors.activityAmber}',
                 borderRadius: borderRadius.sm,
                 fontSize: typography.bodyText,
                 fontFamily: typography.fontFamily,
@@ -246,7 +246,7 @@ export default function EditReportPage() {
                     justifyContent: 'center',
                     height: '42px',
                     padding: '0 14px',
-                    border: \1px solid \\,
+                    border: '1px solid ${colors.activityAmber}',
                     background: formData.priority === priority ? \\10\ : colors.white,
                     borderRadius: borderRadius.sm,
                     fontSize: typography.bodyText,
@@ -290,7 +290,7 @@ export default function EditReportPage() {
                   width: '100%',
                   height: '42px',
                   padding: '0 14px',
-                  border: \1px solid \\,
+                  border: '1px solid ${colors.activityAmber}',
                   borderRadius: borderRadius.sm,
                   fontSize: typography.bodyText,
                   fontFamily: typography.fontFamily,
@@ -323,7 +323,7 @@ export default function EditReportPage() {
               height: components.button.height,
               padding: \  \\,
               background: colors.white,
-              border: \1px solid \\,
+              border: '1px solid ${colors.activityAmber}',
               borderRadius: components.button.borderRadius,
               fontSize: typography.bodyText,
               fontWeight: typography.semiBold,

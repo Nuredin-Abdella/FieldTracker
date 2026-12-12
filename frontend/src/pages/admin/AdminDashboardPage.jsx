@@ -308,7 +308,7 @@ export default function AdminDashboardPage() {
                 overflow: 'hidden',
               }}>
                 <div style={{
-                  width: \\%\,
+                  width: `${stats.totalIssues ? (item.value / stats.totalIssues * 100) : 0}%`,
                   height: '100%',
                   background: item.color,
                   borderRadius: '4px',
@@ -368,7 +368,7 @@ export default function AdminDashboardPage() {
                       </span>
                     </td>
                     <td style={{ padding: spacing.md }}>
-                      <a href={\/reports/\\} style={{
+                      <a href={\/reports/\} style={{
                         fontSize: typography.bodyText,
                         fontWeight: typography.medium,
                         color: colors.primaryGreen,

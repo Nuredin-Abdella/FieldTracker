@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { useOfflineContext } from '../context/OfflineContext';
@@ -145,7 +145,7 @@ export default function MyReportsPage() {
         <div style={{
           padding: spacing.lg,
           background: '#FEF3C7',
-          border: \1px solid \\,
+          border: '1px solid ${colors.activityAmber}',
           borderRadius: borderRadius.sm,
           marginBottom: '24px',
           fontSize: typography.metadata,
@@ -159,7 +159,7 @@ export default function MyReportsPage() {
         <div style={{
           padding: spacing.lg,
           background: colors.priorityBackground,
-          border: \1px solid \\,
+          border: '1px solid ${colors.activityAmber}',
           borderRadius: borderRadius.sm,
           marginBottom: '24px',
           fontSize: typography.metadata,
@@ -212,7 +212,7 @@ export default function MyReportsPage() {
           {reports.map((report, index) => (
             <Link
               key={report.id}
-              to={\/reports/\\}
+              to={\/reports/\}
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -236,7 +236,7 @@ export default function MyReportsPage() {
                   fontSize: typography.metadata,
                   color: colors.mutedSecondary,
                 }}>
-                  FT-{report.id} · Created {new Date(report.createdAt).toLocaleDateString('en-US', { 
+                  FT-{report.id} � Created {new Date(report.createdAt).toLocaleDateString('en-US', { 
                     month: 'short', 
                     day: 'numeric',
                     year: 'numeric'
@@ -272,7 +272,7 @@ export default function MyReportsPage() {
           <div style={{
             marginTop: '20px',
             paddingTop: '16px',
-            borderTop: \1px solid \\,
+            borderTop: '1px solid ${colors.activityAmber}',
             fontSize: typography.metadata,
             color: colors.mutedSecondary,
             textAlign: 'center',

@@ -1,4 +1,4 @@
-ï»¿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FileText, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
@@ -88,7 +88,7 @@ export default function AllReportsPage() {
               width: '100%',
               height: '42px',
               padding: '0 14px 0 42px',
-              border: \1px solid \\,
+              border: '1px solid ${colors.activityAmber}',
               borderRadius: borderRadius.sm,
               fontSize: typography.bodyText,
               fontFamily: typography.fontFamily,
@@ -105,7 +105,7 @@ export default function AllReportsPage() {
           style={{
             height: '42px',
             padding: '0 14px',
-            border: \1px solid \\,
+            border: '1px solid ${colors.activityAmber}',
             borderRadius: borderRadius.sm,
             fontSize: typography.bodyText,
             fontFamily: typography.fontFamily,
@@ -177,7 +177,7 @@ export default function AllReportsPage() {
             {filteredReports.map((report, index) => (
               <Link
                 key={report.id}
-                to={\/reports/\\}
+                to={\/reports/\}
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -204,7 +204,7 @@ export default function AllReportsPage() {
                     fontSize: typography.metadata,
                     color: colors.mutedSecondary,
                   }}>
-                    FT-{report.id} Â· {report.creator?.fullName || report.creator?.email || 'Unknown'} Â· 
+                    FT-{report.id} · {report.creator?.fullName || report.creator?.email || 'Unknown'} · 
                     {' '}{new Date(report.createdAt).toLocaleDateString('en-US', { 
                       month: 'short', 
                       day: 'numeric',
@@ -250,7 +250,7 @@ export default function AllReportsPage() {
           <div style={{
             marginTop: '20px',
             paddingTop: '16px',
-            borderTop: \1px solid \\,
+            borderTop: '1px solid ${colors.activityAmber}',
             fontSize: typography.metadata,
             color: colors.mutedSecondary,
             textAlign: 'center',

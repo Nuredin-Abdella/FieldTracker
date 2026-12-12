@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
 import { Users, FileText, Activity, TrendingUp, AlertTriangle, CheckCircle, Clock, XCircle } from 'lucide-react';
@@ -159,7 +159,7 @@ export default function AdminPage() {
             padding: spacing.lg,
             background: colors.priorityBackground,
             borderRadius: borderRadius.sm,
-            border: \1px solid \30\,
+            border: '1px solid ${colors.priorityText}30',
           }}>
             <div style={{ fontSize: typography.metadata, color: colors.priorityText, fontWeight: typography.semiBold, marginBottom: '8px' }}>High Priority</div>
             <div style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.priorityText }}>{stats.highPriority}</div>
@@ -206,7 +206,7 @@ export default function AdminPage() {
             {recentReports.map((report, index) => (
               <a
                 key={report.id}
-                href={\/reports/\\}
+                href={\/reports/\}
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Grid, List, MapPin, BarChart3, Users, Settings, 
@@ -163,7 +163,7 @@ export const Layout = ({ children }) => {
         overflow: 'auto',
       }}>
         <div style={{
-          padding: \\ \ 0\,
+          padding: `${layout.workspacePadding} ${layout.workspacePadding} 0`,
           maxWidth: layout.workspaceWidth,
         }}>
           {/* Top Bar */}

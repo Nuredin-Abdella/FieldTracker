@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, FileText, Settings, 
@@ -33,14 +33,14 @@ export const AdminLayout = ({ children }) => {
       <aside style={{
         width: '280px',
         background: colors.white,
-        borderRight: \1px solid \\,
+        borderRight: '1px solid ${colors.activityAmber}',
         display: 'flex',
         flexDirection: 'column',
       }}>
         {/* Admin Brand */}
         <div style={{
           padding: '28px 24px',
-          borderBottom: \1px solid \\,
+          borderBottom: '1px solid ${colors.activityAmber}',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
             <div style={{
@@ -109,7 +109,7 @@ export const AdminLayout = ({ children }) => {
         {/* User Profile */}
         <div style={{
           padding: '20px 24px',
-          borderTop: \1px solid \\,
+          borderTop: '1px solid ${colors.activityAmber}',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
             <div style={{
@@ -153,7 +153,7 @@ export const AdminLayout = ({ children }) => {
               gap: '8px',
               padding: '10px',
               background: 'transparent',
-              border: \1px solid \\,
+              border: '1px solid ${colors.activityAmber}',
               borderRadius: borderRadius.sm,
               color: colors.mutedSecondary,
               fontSize: typography.bodyText,
@@ -173,7 +173,7 @@ export const AdminLayout = ({ children }) => {
         <header style={{
           height: '72px',
           background: colors.white,
-          borderBottom: \1px solid \\,
+          borderBottom: '1px solid ${colors.activityAmber}',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -199,7 +199,7 @@ export const AdminLayout = ({ children }) => {
                 width: '100%',
                 height: '42px',
                 padding: '0 14px 0 42px',
-                border: \1px solid \\,
+                border: '1px solid ${colors.activityAmber}',
                 borderRadius: borderRadius.sm,
                 fontSize: typography.bodyText,
                 fontFamily: typography.fontFamily,
@@ -217,7 +217,7 @@ export const AdminLayout = ({ children }) => {
               style={{
                 padding: '10px 16px',
                 background: 'transparent',
-                border: \1px solid \\,
+                border: '1px solid ${colors.activityAmber}',
                 borderRadius: borderRadius.sm,
                 fontSize: typography.bodyText,
                 fontWeight: typography.medium,

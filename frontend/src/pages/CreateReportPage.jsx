@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin, Upload } from 'lucide-react';
 import { Layout } from '../components/Layout';
@@ -103,7 +103,7 @@ export default function CreateReportPage() {
         <div style={{
           padding: spacing.lg,
           background: '#FEF3C7',
-          border: \1px solid \\,
+          border: '1px solid ${colors.activityAmber}',
           borderRadius: borderRadius.sm,
           marginBottom: '24px',
           fontSize: typography.metadata,
@@ -117,7 +117,7 @@ export default function CreateReportPage() {
         <div style={{
           padding: spacing.lg,
           background: colors.priorityBackground,
-          border: \1px solid \\,
+          border: '1px solid ${colors.activityAmber}',
           borderRadius: borderRadius.sm,
           marginBottom: '24px',
           fontSize: typography.metadata,
@@ -155,7 +155,7 @@ export default function CreateReportPage() {
                 width: '100%',
                 height: '42px',
                 padding: '0 14px',
-                border: \1px solid \\,
+                border: '1px solid ${colors.activityAmber}',
                 borderRadius: borderRadius.sm,
                 fontSize: typography.bodyText,
                 fontFamily: typography.fontFamily,
@@ -185,7 +185,7 @@ export default function CreateReportPage() {
               style={{
                 width: '100%',
                 padding: '12px 14px',
-                border: \1px solid \\,
+                border: '1px solid ${colors.activityAmber}',
                 borderRadius: borderRadius.sm,
                 fontSize: typography.bodyText,
                 fontFamily: typography.fontFamily,
@@ -218,7 +218,7 @@ export default function CreateReportPage() {
                     justifyContent: 'center',
                     height: '42px',
                     padding: '0 14px',
-                    border: \1px solid \\,
+                    border: '1px solid ${colors.activityAmber}',
                     background: formData.priority === priority ? \\10\ : colors.white,
                     borderRadius: borderRadius.sm,
                     fontSize: typography.bodyText,
@@ -283,7 +283,7 @@ export default function CreateReportPage() {
                     marginLeft: 'auto',
                     padding: '6px 12px',
                     background: colors.white,
-                    border: \1px solid \\,
+                    border: '1px solid ${colors.activityAmber}',
                     borderRadius: borderRadius.sm,
                     fontSize: typography.label,
                     fontWeight: typography.semiBold,
@@ -311,7 +311,7 @@ export default function CreateReportPage() {
               height: components.button.height,
               padding: \  \\,
               background: colors.white,
-              border: \1px solid \\,
+              border: '1px solid ${colors.activityAmber}',
               borderRadius: components.button.borderRadius,
               fontSize: typography.bodyText,
               fontWeight: typography.semiBold,

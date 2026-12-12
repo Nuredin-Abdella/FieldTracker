@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
 import { reportAPI } from '../services/api';
@@ -243,7 +243,7 @@ export default function DashboardPage() {
             {recentReports.map((report, index) => (
               <a
                 key={report.id}
-                href={\/reports/\\}
+                href={\/reports/\}
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -267,7 +267,7 @@ export default function DashboardPage() {
                     fontSize: typography.metadata,
                     color: colors.mutedSecondary,
                   }}>
-                    FT-{report.id} · {report.creator?.fullName || report.creator?.email || 'Unknown'}
+                    FT-{report.id} � {report.creator?.fullName || report.creator?.email || 'Unknown'}
                   </div>
                 </div>
 

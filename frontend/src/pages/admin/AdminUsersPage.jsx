@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { Users as UsersIcon } from 'lucide-react';
 import { colors, typography } from '../../theme/designSystem';
@@ -28,7 +28,7 @@ export default function AdminUsersPage() {
         padding: '64px 32px',
         background: colors.white,
         borderRadius: '16px',
-        border: \1px solid \\,
+        border: '1px solid ${colors.activityAmber}',
       }}>
         <UsersIcon size={64} strokeWidth={1.5} style={{ margin: '0 auto 24px', color: colors.mutedSecondary }} />
         <h2 style={{ fontSize: '20px', fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '8px' }}>
