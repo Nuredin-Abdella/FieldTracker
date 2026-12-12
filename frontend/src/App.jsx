@@ -52,7 +52,7 @@ function App() {
         console.log('[App] Network status:', networkStatus.status)
 
         const pendingCount = await operationQueue.getCount()
-        console.log(\[App] Loaded \ pending operations from IndexedDB\)
+        console.log(`[App] Loaded ${pendingCount} pending operations from IndexedDB`)
 
         await operationQueue.initialize()
 
