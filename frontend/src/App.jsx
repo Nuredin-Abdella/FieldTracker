@@ -23,6 +23,10 @@ import ActivityHistoryPage from "./pages/ActivityHistoryPage"
 import ProfilePage from "./pages/ProfilePage"
 import AdminPage from "./pages/AdminPage"
 
+// Admin Pages
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage"
+import AdminUsersPage from "./pages/admin/AdminUsersPage"
+
 function App() {
   const [offlineInitialized, setOfflineInitialized] = useState(false)
   const [offlineError, setOfflineError] = useState(null)
@@ -48,7 +52,7 @@ function App() {
         console.log('[App] Network status:', networkStatus.status)
 
         const pendingCount = await operationQueue.getCount()
-        console.log(`[App] Loaded ${pendingCount} pending operations from IndexedDB`)
+        console.log(\[App] Loaded \ pending operations from IndexedDB\)
 
         await operationQueue.initialize()
 
@@ -178,11 +182,45 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          {/* Admin Routes - Separate Layout */}
           <Route
             path="/admin"
             element={
               <ProtectedRoute requiredRole="coordinator">
-                <AdminPage />
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/issues"
+            element={
+              <ProtectedRoute requiredRole="coordinator">
+                <AllReportsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute requiredRole="coordinator">
+                <AdminUsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/analytics"
+            element={
+              <ProtectedRoute requiredRole="coordinator">
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/settings"
+            element={
+              <ProtectedRoute requiredRole="coordinator">
+                <AdminDashboardPage />
               </ProtectedRoute>
             }
           />
