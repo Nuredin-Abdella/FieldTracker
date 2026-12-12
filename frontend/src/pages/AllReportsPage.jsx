@@ -1,9 +1,10 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { FileText, Search, Filter } from 'lucide-react';
+import { FileText, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
+import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
 import { getStatusColor, formatStatusForDisplay } from '../utils/statusHelpers';
 
 export default function AllReportsPage() {
@@ -12,6 +13,7 @@ export default function AllReportsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState('all');
 
   useEffect(() => {
     loadReports();
@@ -31,94 +33,232 @@ export default function AllReportsPage() {
     }
   };
 
-  const filteredReports = reports.filter(report =>
-    report.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    report.description?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredReports = reports.filter(report => {
+    const matchesSearch = report.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      report.description?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesFilter = filterStatus === 'all' || report.status === filterStatus;
+    return matchesSearch && matchesFilter;
+  });
 
   return (
     <Layout>
-      <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <FileText size={24} />
-            <h1 style={{ margin: 0, fontSize: '24px', fontWeight: '600' }}>All Reports</h1>
-          </div>
+      {/* Page Title */}
+      <div style={{ marginBottom: '24px' }}>
+        <h1 style={{
+          fontSize: typography.pageTitle,
+          fontWeight: typography.bold,
+          color: colors.mainDark,
+          marginBottom: '8px',
+        }}>
+          Issues
+        </h1>
+        <p style={{
+          fontSize: typography.metadata,
+          color: colors.mutedSecondary,
+        }}>
+          Track and manage field issues
+        </p>
+      </div>
+
+      {/* Filters and Search */}
+      <div style={{
+        display: 'flex',
+        gap: spacing.md,
+        marginBottom: '24px',
+      }}>
+        {/* Search Input */}
+        <div style={{ position: 'relative', flex: 1, maxWidth: '400px' }}>
+          <Search 
+            size={16} 
+            strokeWidth={2}
+            style={{ 
+              position: 'absolute', 
+              left: '14px', 
+              top: '50%', 
+              transform: 'translateY(-50%)', 
+              color: colors.mutedSecondary 
+            }} 
+          />
+          <input
+            type="text"
+            placeholder="Search issues..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            style={{
+              width: '100%',
+              height: '42px',
+              padding: '0 14px 0 42px',
+              border: \1px solid \\,
+              borderRadius: borderRadius.sm,
+              fontSize: typography.bodyText,
+              fontFamily: typography.fontFamily,
+              background: colors.white,
+              color: colors.mainDark,
+            }}
+          />
         </div>
 
-        <div style={{ marginBottom: '24px' }}>
-          <div style={{ position: 'relative' }}>
-            <Search size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
-            <input
-              type="text"
-              placeholder="Search reports..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ width: '100%', padding: '10px 10px 10px 40px', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '14px' }}
-            />
-          </div>
+        {/* Status Filter */}
+        <select
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+          style={{
+            height: '42px',
+            padding: '0 14px',
+            border: \1px solid \\,
+            borderRadius: borderRadius.sm,
+            fontSize: typography.bodyText,
+            fontFamily: typography.fontFamily,
+            background: colors.white,
+            color: colors.mainDark,
+            cursor: 'pointer',
+          }}
+        >
+          <option value="all">All statuses</option>
+          <option value="draft">Draft</option>
+          <option value="submitted">Open</option>
+          <option value="assigned">Assigned</option>
+          <option value="in_progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+
+      {loading && (
+        <div style={{
+          ...components.card,
+          textAlign: 'center',
+          padding: '48px',
+          color: colors.mutedSecondary,
+        }}>
+          Loading issues...
         </div>
+      )}
 
-        {loading && (
-          <div style={{ textAlign: 'center', padding: '48px', color: '#6b7280' }}>
-            <div style={{ width: '40px', height: '40px', border: '3px solid #e5e7eb', borderTopColor: '#667eea', borderRadius: '50%', margin: '0 auto 16px', animation: 'spin 0.8s linear infinite' }}></div>
-            <p>Loading reports...</p>
-          </div>
-        )}
+      {error && (
+        <div style={{
+          ...components.card,
+          textAlign: 'center',
+          padding: '48px',
+          color: colors.priorityText,
+        }}>
+          {error}
+        </div>
+      )}
 
-        {error && (
-          <div style={{ textAlign: 'center', padding: '48px', color: '#dc2626' }}>
-            <p>{error}</p>
-            <button onClick={loadReports} style={{ marginTop: '16px', padding: '8px 16px', background: '#667eea', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>
-              Try Again
-            </button>
-          </div>
-        )}
+      {!loading && !error && filteredReports.length === 0 && (
+        <div style={{
+          ...components.card,
+          textAlign: 'center',
+          padding: '48px',
+        }}>
+          <FileText size={48} strokeWidth={1.5} style={{ margin: '0 auto 16px', color: colors.subtleBorder }} />
+          <h2 style={{
+            fontSize: typography.cardHeading,
+            fontWeight: typography.semiBold,
+            color: colors.mainDark,
+            marginBottom: '8px',
+          }}>
+            {searchTerm ? 'No matching issues' : 'No issues yet'}
+          </h2>
+          <p style={{
+            fontSize: typography.metadata,
+            color: colors.mutedSecondary,
+          }}>
+            {searchTerm ? 'Try a different search term' : 'Issues from all users will appear here'}
+          </p>
+        </div>
+      )}
 
-        {!loading && !error && filteredReports.length === 0 && (
-          <div style={{ textAlign: 'center', padding: '48px', color: '#6b7280' }}>
-            <FileText size={48} style={{ margin: '0 auto 16px', color: '#d1d5db' }} />
-            <h2 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: '600', color: '#1f2937' }}>
-              {searchTerm ? 'No matching reports' : 'No reports yet'}
-            </h2>
-            <p style={{ margin: 0 }}>
-              {searchTerm ? 'Try a different search term' : 'Reports from all users will appear here'}
-            </p>
-          </div>
-        )}
-
-        {!loading && !error && filteredReports.length > 0 && (
-          <div style={{ display: 'grid', gap: '16px' }}>
-            {filteredReports.map((report) => (
+      {!loading && !error && filteredReports.length > 0 && (
+        <div style={components.card}>
+          {/* Issues Table/List */}
+          <div>
+            {filteredReports.map((report, index) => (
               <Link
                 key={report.id}
-                to={/reports/}
-                style={{ textDecoration: 'none', color: 'inherit' }}
+                to={\/reports/\\}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '16px 0',
+                  borderTop: index > 0 ? \1px solid \\ : 'none',
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  transition: 'background 0.2s',
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.background = colors.metadataSurface}
+                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
               >
-                <div style={{ padding: '20px', background: 'white', border: '1px solid #e5e7eb', borderRadius: '8px', transition: 'all 0.2s', cursor: 'pointer' }}
-                     onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)'}
-                     onMouseLeave={(e) => e.currentTarget.style.boxShadow = 'none'}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-                    <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: '#1f2937' }}>{report.title}</h3>
-                    <span style={{ padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: '500', background: ${getStatusColor(report.status)}20, color: getStatusColor(report.status) }}>
-                      {formatStatusForDisplay(report.status)}
-                    </span>
+                <div style={{ flex: 1 }}>
+                  <div style={{
+                    fontSize: typography.bodyText,
+                    fontWeight: typography.semiBold,
+                    color: colors.mainDark,
+                    marginBottom: '6px',
+                  }}>
+                    {report.title}
                   </div>
-                  {report.description && (
-                    <p style={{ margin: '0 0 12px', fontSize: '14px', color: '#6b7280', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      {report.description}
-                    </p>
+                  <div style={{
+                    fontSize: typography.metadata,
+                    color: colors.mutedSecondary,
+                  }}>
+                    FT-{report.id} · {report.creator?.fullName || report.creator?.email || 'Unknown'} · 
+                    {' '}{new Date(report.createdAt).toLocaleDateString('en-US', { 
+                      month: 'short', 
+                      day: 'numeric',
+                      year: 'numeric'
+                    })}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
+                  {/* Priority Badge */}
+                  {report.priority === 'high' && (
+                    <div style={{
+                      padding: '6px 12px',
+                      background: colors.priorityBackground,
+                      color: colors.priorityText,
+                      borderRadius: borderRadius.pill,
+                      fontSize: typography.label,
+                      fontWeight: typography.semiBold,
+                    }}>
+                      High priority
+                    </div>
                   )}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#9ca3af' }}>
-                    <span>By: {report.creator?.fullName || report.creator?.email || 'Unknown'}</span>
-                    <span>{new Date(report.createdAt).toLocaleDateString()}</span>
+
+                  {/* Status Badge */}
+                  <div style={{
+                    padding: '6px 12px',
+                    background: \\15\,
+                    color: getStatusColor(report.status),
+                    borderRadius: borderRadius.pill,
+                    fontSize: typography.label,
+                    fontWeight: typography.semiBold,
+                    minWidth: '80px',
+                    textAlign: 'center',
+                  }}>
+                    {formatStatusForDisplay(report.status)}
                   </div>
                 </div>
               </Link>
             ))}
           </div>
-        )}
-      </div>
+
+          {/* Results Count */}
+          <div style={{
+            marginTop: '20px',
+            paddingTop: '16px',
+            borderTop: \1px solid \\,
+            fontSize: typography.metadata,
+            color: colors.mutedSecondary,
+            textAlign: 'center',
+          }}>
+            Showing {filteredReports.length} of {reports.length} issues
+          </div>
+        </div>
+      )}
     </Layout>
   );
 }

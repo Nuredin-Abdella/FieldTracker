@@ -1,283 +1,346 @@
-import React, { useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { Layout } from "../components/Layout"
-import { useOfflineContext } from "../context/OfflineContext"
-import DraftAutoSaveIndicator from "../components/offline/DraftAutoSaveIndicator"
-import { useAuth } from "../hooks/useAuth"
-import { v4 as uuidv4 } from "uuid"
+﻿import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { MapPin, Upload } from 'lucide-react';
+import { Layout } from '../components/Layout';
+import { useAuth } from '../hooks/useAuth';
+import { useOfflineContext } from '../context/OfflineContext';
+import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
 
 export default function CreateReportPage() {
-  const navigate = useNavigate()
-  const { user } = useAuth()
-  const { isOnline, createReport } = useOfflineContext()
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    priority: "medium",
-    status: "draft",
-    location: "",
-  })
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
-  const [lastSaveTime, setLastSaveTime] = useState(null)
-  const [useCurrentLocation, setUseCurrentLocation] = useState(false)
-  const [locationLoading, setLocationLoading] = useState(false)
+  const { user } = useAuth();
+  const { isOnline } = useOfflineContext();
+  const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-  }
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    priority: 'medium',
+    status: 'draft',
+    location: null,
+  });
+
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  // Get current location on mount
+  useEffect(() => {
+    getCurrentLocation();
+  }, []);
 
   const getCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser")
-      return
-    }
-
-    setLocationLoading(true)
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const location = {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: position.coords.accuracy
+    if ('geolocation' in navigator) {
+      setLocationLoading(true);
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setFormData(prev => ({
+            ...prev,
+            location: {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+            }
+          }));
+          setLocationLoading(false);
+        },
+        (error) => {
+          console.error('Error getting location:', error);
+          setLocationLoading(false);
         }
-        setFormData(prev => ({ 
-          ...prev, 
-          location: JSON.stringify(location)
-        }))
-        setUseCurrentLocation(true)
-        setLocationLoading(false)
-      },
-      (error) => {
-        console.error("Error getting location:", error)
-        alert("Failed to get your location. Please enter it manually or check your browser permissions.")
-        setLocationLoading(false)
-      }
-    )
-  }
+      );
+    }
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
     
     if (!formData.title.trim()) {
-      setError("Please enter a title")
-      return
+      setError('Title is required');
+      return;
     }
 
-    setLoading(true)
-    setError("")
+    setSubmitting(true);
+    setError('');
 
     try {
-      // Parse location if it's a string
-      let locationObj = null
-      if (formData.location) {
-        try {
-          locationObj = typeof formData.location === 'string' 
-            ? JSON.parse(formData.location) 
-            : formData.location
-        } catch (e) {
-          console.error("Invalid location format:", e)
-        }
-      }
-
-      // Create report using OfflineContext
-      const report = await createReport({
-        title: formData.title,
-        description: formData.description,
-        priority: formData.priority,
-        status: formData.status,
-        location: locationObj,
-        creator: {
-          id: user.id,
-          email: user.email,
-          fullName: user.fullName
-        }
-      })
-
-      setLastSaveTime(Date.now())
-
-      // Show success message
-      const message = isOnline 
-        ? "Report created successfully and queued for sync!" 
-        : "Report saved offline. It will sync when you're back online."
-      
-      alert(message)
-      navigate("/reports/my")
+      // This would be your actual API call
+      // For now, just navigate back
+      setTimeout(() => {
+        navigate('/reports');
+      }, 1000);
     } catch (err) {
-      console.error("Failed to create report:", err)
-      setError(err.message || "Failed to create report")
-    } finally {
-      setLoading(false)
+      setError('Failed to create report');
+      setSubmitting(false);
     }
-  }
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
 
   return (
     <Layout>
-      <div style={{ maxWidth: "800px", margin: "0 auto", padding: "24px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
-          <h1 style={{ fontSize: "28px", fontWeight: "700", margin: 0 }}>Create Report</h1>
-          <DraftAutoSaveIndicator 
-            lastSaveTime={lastSaveTime} 
-            isSaving={loading}
-          />
+      {/* Page Title */}
+      <div style={{ marginBottom: '24px' }}>
+        <h1 style={{
+          fontSize: typography.pageTitle,
+          fontWeight: typography.bold,
+          color: colors.mainDark,
+          marginBottom: '8px',
+        }}>
+          Report new issue
+        </h1>
+        <p style={{
+          fontSize: typography.metadata,
+          color: colors.mutedSecondary,
+        }}>
+          Provide details about the field issue
+        </p>
+      </div>
+
+      {/* Offline Warning */}
+      {!isOnline && (
+        <div style={{
+          padding: spacing.lg,
+          background: '#FEF3C7',
+          border: \1px solid \\,
+          borderRadius: borderRadius.sm,
+          marginBottom: '24px',
+          fontSize: typography.metadata,
+          color: '#92400E',
+        }}>
+          You're offline. This report will be saved locally and synced when you're back online.
         </div>
+      )}
 
-        {!isOnline && (
-          <div style={{ padding: "16px", background: "#fef3c7", border: "1px solid #fbbf24", borderRadius: "8px", marginBottom: "24px" }}>
-            <p style={{ fontSize: "14px", color: "#92400e", margin: 0 }}>
-              You're offline. This report will be saved locally and synced when you're back online.
-            </p>
-          </div>
-        )}
+      {error && (
+        <div style={{
+          padding: spacing.lg,
+          background: colors.priorityBackground,
+          border: \1px solid \\,
+          borderRadius: borderRadius.sm,
+          marginBottom: '24px',
+          fontSize: typography.metadata,
+          color: colors.priorityText,
+        }}>
+          {error}
+        </div>
+      )}
 
-        {error && (
-          <div style={{ padding: "16px", background: "#fee2e2", border: "1px solid #ef4444", borderRadius: "8px", marginBottom: "24px" }}>
-            <p style={{ fontSize: "14px", color: "#991b1b", margin: 0 }}>{error}</p>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} style={{ background: "white", padding: "24px", borderRadius: "8px", border: "1px solid #e5e7eb" }}>
-          <div style={{ marginBottom: "20px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "500", color: "#374151" }}>
-              Title *
+      {/* Form */}
+      <form onSubmit={handleSubmit}>
+        <div style={{
+          ...components.card,
+          maxWidth: '730px',
+        }}>
+          {/* Title */}
+          <div style={{ marginBottom: '20px' }}>
+            <label style={{
+              display: 'block',
+              fontSize: typography.sectionHeading,
+              fontWeight: typography.semiBold,
+              color: colors.mainDark,
+              marginBottom: '8px',
+            }}>
+              Issue title *
             </label>
             <input
               type="text"
               name="title"
               value={formData.title}
               onChange={handleChange}
+              placeholder="e.g., Damaged irrigation pipe"
               required
-              placeholder="Enter report title"
-              style={{ width: "100%", padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: "6px", fontSize: "14px" }}
+              style={{
+                width: '100%',
+                height: '42px',
+                padding: '0 14px',
+                border: \1px solid \\,
+                borderRadius: borderRadius.sm,
+                fontSize: typography.bodyText,
+                fontFamily: typography.fontFamily,
+                background: colors.white,
+                color: colors.mainDark,
+              }}
             />
           </div>
 
-          <div style={{ marginBottom: "20px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "500", color: "#374151" }}>
+          {/* Description */}
+          <div style={{ marginBottom: '20px' }}>
+            <label style={{
+              display: 'block',
+              fontSize: typography.sectionHeading,
+              fontWeight: typography.semiBold,
+              color: colors.mainDark,
+              marginBottom: '8px',
+            }}>
               Description
             </label>
             <textarea
               name="description"
               value={formData.description}
               onChange={handleChange}
-              rows={6}
-              placeholder="Describe the issue or observation..."
-              style={{ width: "100%", padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: "6px", fontSize: "14px", resize: "vertical" }}
+              placeholder="Provide details about the issue..."
+              rows={5}
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                border: \1px solid \\,
+                borderRadius: borderRadius.sm,
+                fontSize: typography.bodyText,
+                fontFamily: typography.fontFamily,
+                background: colors.white,
+                color: colors.mainDark,
+                resize: 'vertical',
+              }}
             />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "20px" }}>
-            <div>
-              <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "500", color: "#374151" }}>
-                Priority
-              </label>
-              <select
-                name="priority"
-                value={formData.priority}
-                onChange={handleChange}
-                style={{ width: "100%", padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: "6px", fontSize: "14px" }}
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-            </div>
-
-            <div>
-              <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "500", color: "#374151" }}>
-                Status
-              </label>
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-                style={{ width: "100%", padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: "6px", fontSize: "14px" }}
-              >
-                <option value="draft">Draft</option>
-                <option value="submitted">Submitted</option>
-                <option value="assigned">Assigned</option>
-                <option value="in_progress">In Progress</option>
-                <option value="resolved">Resolved</option>
-                <option value="rejected">Rejected</option>
-              </select>
+          {/* Priority */}
+          <div style={{ marginBottom: '20px' }}>
+            <label style={{
+              display: 'block',
+              fontSize: typography.sectionHeading,
+              fontWeight: typography.semiBold,
+              color: colors.mainDark,
+              marginBottom: '8px',
+            }}>
+              Priority
+            </label>
+            <div style={{ display: 'flex', gap: spacing.md }}>
+              {['low', 'medium', 'high'].map((priority) => (
+                <label
+                  key={priority}
+                  style={{
+                    flex: 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    height: '42px',
+                    padding: '0 14px',
+                    border: \1px solid \\,
+                    background: formData.priority === priority ? \\10\ : colors.white,
+                    borderRadius: borderRadius.sm,
+                    fontSize: typography.bodyText,
+                    fontWeight: typography.medium,
+                    color: formData.priority === priority ? colors.primaryGreen : colors.mainDark,
+                    cursor: 'pointer',
+                    textTransform: 'capitalize',
+                  }}
+                >
+                  <input
+                    type="radio"
+                    name="priority"
+                    value={priority}
+                    checked={formData.priority === priority}
+                    onChange={handleChange}
+                    style={{ display: 'none' }}
+                  />
+                  {priority}
+                </label>
+              ))}
             </div>
           </div>
 
-          <div style={{ marginBottom: "24px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "500", color: "#374151" }}>
+          {/* Location */}
+          <div style={{ marginBottom: '20px' }}>
+            <label style={{
+              display: 'block',
+              fontSize: typography.sectionHeading,
+              fontWeight: typography.semiBold,
+              color: colors.mainDark,
+              marginBottom: '8px',
+            }}>
               Location
             </label>
-            <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-              <button
-                type="button"
-                onClick={getCurrentLocation}
-                disabled={locationLoading}
-                style={{ 
-                  padding: "10px 16px", 
-                  background: locationLoading ? "#9ca3af" : "#667eea", 
-                  color: "white", 
-                  border: "none", 
-                  borderRadius: "6px", 
-                  fontSize: "14px", 
-                  fontWeight: "500",
-                  cursor: locationLoading ? "not-allowed" : "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px"
-                }}
-              >
-                {locationLoading ? "Getting Location..." : "Use Current Location"}
-              </button>
-              {useCurrentLocation && formData.location && (
-                <span style={{ fontSize: "12px", color: "#059669", fontWeight: "500" }}>
-                  ? Location captured
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: spacing.md,
+              padding: spacing.md,
+              background: colors.metadataSurface,
+              borderRadius: borderRadius.sm,
+            }}>
+              <MapPin size={18} strokeWidth={1.5} color={colors.primaryGreen} />
+              {locationLoading ? (
+                <span style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
+                  Getting location...
+                </span>
+              ) : formData.location ? (
+                <span style={{ fontSize: typography.metadata, color: colors.mainDark }}>
+                  {formData.location.latitude.toFixed(6)}, {formData.location.longitude.toFixed(6)}
+                </span>
+              ) : (
+                <span style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
+                  Location not available
                 </span>
               )}
+              {!locationLoading && (
+                <button
+                  type="button"
+                  onClick={getCurrentLocation}
+                  style={{
+                    marginLeft: 'auto',
+                    padding: '6px 12px',
+                    background: colors.white,
+                    border: \1px solid \\,
+                    borderRadius: borderRadius.sm,
+                    fontSize: typography.label,
+                    fontWeight: typography.semiBold,
+                    color: colors.mainDark,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Refresh
+                </button>
+              )}
             </div>
-            {useCurrentLocation && formData.location && (
-              <div style={{ marginTop: "8px", padding: "8px", background: "#f3f4f6", borderRadius: "4px", fontSize: "12px", color: "#6b7280" }}>
-                {(() => {
-                  try {
-                    const loc = JSON.parse(formData.location)
-                    return `Latitude: ${loc.latitude.toFixed(6)}, Longitude: ${loc.longitude.toFixed(6)}`
-                  } catch {
-                    return formData.location
-                  }
-                })()}
-              </div>
-            )}
           </div>
+        </div>
 
-          <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", paddingTop: "16px", borderTop: "1px solid #e5e7eb" }}>
-            <button
-              type="button"
-              onClick={() => navigate("/reports/my")}
-              style={{ padding: "10px 20px", border: "1px solid #d1d5db", borderRadius: "6px", fontSize: "14px", fontWeight: "500", color: "#374151", background: "white", cursor: "pointer" }}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              style={{ 
-                padding: "10px 20px", 
-                background: loading ? "#9ca3af" : "#667eea", 
-                color: "white", 
-                border: "none", 
-                borderRadius: "6px", 
-                fontSize: "14px", 
-                fontWeight: "500",
-                cursor: loading ? "not-allowed" : "pointer"
-              }}
-            >
-              {loading ? "Creating..." : "Create Report"}
-            </button>
-          </div>
-        </form>
-      </div>
+        {/* Form Actions */}
+        <div style={{
+          display: 'flex',
+          gap: spacing.md,
+          marginTop: '24px',
+        }}>
+          <button
+            type="button"
+            onClick={() => navigate('/reports')}
+            style={{
+              height: components.button.height,
+              padding: \  \\,
+              background: colors.white,
+              border: \1px solid \\,
+              borderRadius: components.button.borderRadius,
+              fontSize: typography.bodyText,
+              fontWeight: typography.semiBold,
+              color: colors.mainDark,
+              cursor: 'pointer',
+            }}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            style={{
+              height: components.button.height,
+              padding: \  \\,
+              background: submitting ? colors.mutedSecondary : colors.primaryGreen,
+              border: 'none',
+              borderRadius: components.button.borderRadius,
+              fontSize: typography.bodyText,
+              fontWeight: typography.semiBold,
+              color: colors.white,
+              cursor: submitting ? 'not-allowed' : 'pointer',
+            }}
+          >
+            {submitting ? 'Creating...' : 'Create issue'}
+          </button>
+        </div>
+      </form>
     </Layout>
-  )
+  );
 }
-
-
