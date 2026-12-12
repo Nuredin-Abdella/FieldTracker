@@ -6,6 +6,8 @@ import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
 import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
 import { getStatusColor, formatStatusForDisplay } from '../utils/statusHelpers';
+import { CategoryBadge } from '../components/CategoryBadge';
+import { SyncStatusBadge } from '../components/SyncStatusBadge';
 
 export default function AllReportsPage() {
   const { user } = useAuth();
@@ -88,7 +90,7 @@ export default function AllReportsPage() {
               width: '100%',
               height: '42px',
               padding: '0 14px 0 42px',
-              border: '1px solid ${colors.activityAmber}',
+              border: `1px solid ${colors.activityAmber}`,
               borderRadius: borderRadius.sm,
               fontSize: typography.bodyText,
               fontFamily: typography.fontFamily,
@@ -105,7 +107,7 @@ export default function AllReportsPage() {
           style={{
             height: '42px',
             padding: '0 14px',
-            border: '1px solid ${colors.activityAmber}',
+            border: `1px solid ${colors.activityAmber}`,
             borderRadius: borderRadius.sm,
             fontSize: typography.bodyText,
             fontFamily: typography.fontFamily,
@@ -192,13 +194,15 @@ export default function AllReportsPage() {
                 onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
               >
                 <div style={{ flex: 1 }}>
-                  <div style={{
-                    fontSize: typography.bodyText,
-                    fontWeight: typography.semiBold,
-                    color: colors.mainDark,
-                    marginBottom: '6px',
-                  }}>
-                    {report.title}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm }}>
+                    <div style={{
+                      fontSize: typography.bodyText,
+                      fontWeight: typography.semiBold,
+                      color: colors.mainDark,
+                    }}>
+                      {report.title}
+                    </div>
+                    {report.category && <CategoryBadge category={report.category} size="small" />}
                   </div>
                   <div style={{
                     fontSize: typography.metadata,
@@ -241,6 +245,12 @@ export default function AllReportsPage() {
                   }}>
                     {formatStatusForDisplay(report.status)}
                   </div>
+
+                  {/* Sync Status Badge */}
+                  <SyncStatusBadge 
+                    syncStatus={report.syncStatus || 'synced'} 
+                    showRetryButton={report.syncStatus === 'failed'}
+                  />
                 </div>
               </Link>
             ))}
@@ -250,7 +260,7 @@ export default function AllReportsPage() {
           <div style={{
             marginTop: '20px',
             paddingTop: '16px',
-            borderTop: '1px solid ${colors.activityAmber}',
+            borderTop: `1px solid ${colors.activityAmber}`,
             fontSize: typography.metadata,
             color: colors.mutedSecondary,
             textAlign: 'center',

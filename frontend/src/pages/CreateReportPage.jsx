@@ -1,19 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, Upload } from 'lucide-react';
+import { MapPin, AlertCircle } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
 import { useOfflineContext } from '../context/OfflineContext';
 import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
+import { getCategoryOptions } from '../utils/categoryHelpers';
 
 export default function CreateReportPage() {
   const { user } = useAuth();
-  const { isOnline } = useOfflineContext();
+  const { isOnline, createReport } = useOfflineContext();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     title: '',
     description: '',
+    category: '',
     priority: 'medium',
     status: 'draft',
     location: null,
@@ -23,7 +25,6 @@ export default function CreateReportPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  // Get current location on mount
   useEffect(() => {
     getCurrentLocation();
   }, []);
@@ -58,17 +59,35 @@ export default function CreateReportPage() {
       return;
     }
 
+    if (!formData.category) {
+      setError('Please select a category');
+      return;
+    }
+
+    if (!formData.description.trim()) {
+      setError('Description is required');
+      return;
+    }
+
     setSubmitting(true);
     setError('');
 
     try {
-      // This would be your actual API call
-      // For now, just navigate back
-      setTimeout(() => {
-        navigate('/reports');
-      }, 1000);
+      const reportData = {
+        title: formData.title,
+        description: formData.description,
+        category: formData.category,
+        priority: formData.priority,
+        status: formData.status,
+        location_lat: formData.location?.latitude || null,
+        location_lng: formData.location?.longitude || null,
+        creator_id: user.id,
+      };
+
+      await createReport(reportData);
+      navigate('/reports');
     } catch (err) {
-      setError('Failed to create report');
+      setError(err.message || 'Failed to create report');
       setSubmitting(false);
     }
   };
@@ -77,6 +96,8 @@ export default function CreateReportPage() {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
+
+  const categoryOptions = getCategoryOptions();
 
   return (
     <Layout>
@@ -94,7 +115,7 @@ export default function CreateReportPage() {
           fontSize: typography.metadata,
           color: colors.mutedSecondary,
         }}>
-          Provide details about the field issue
+          Provide details about the field infrastructure issue
         </p>
       </div>
 
@@ -103,12 +124,16 @@ export default function CreateReportPage() {
         <div style={{
           padding: spacing.lg,
           background: '#FEF3C7',
-          border: '1px solid ${colors.activityAmber}',
+          border: `1px solid ${colors.activityAmber}`,
           borderRadius: borderRadius.sm,
           marginBottom: '24px',
           fontSize: typography.metadata,
           color: '#92400E',
+          display: 'flex',
+          alignItems: 'center',
+          gap: spacing.md,
         }}>
+          <AlertCircle size={18} />
           You're offline. This report will be saved locally and synced when you're back online.
         </div>
       )}
@@ -117,12 +142,16 @@ export default function CreateReportPage() {
         <div style={{
           padding: spacing.lg,
           background: colors.priorityBackground,
-          border: '1px solid ${colors.activityAmber}',
+          border: `1px solid ${colors.priorityText}`,
           borderRadius: borderRadius.sm,
           marginBottom: '24px',
           fontSize: typography.metadata,
           color: colors.priorityText,
+          display: 'flex',
+          alignItems: 'center',
+          gap: spacing.md,
         }}>
+          <AlertCircle size={18} />
           {error}
         </div>
       )}
@@ -134,7 +163,7 @@ export default function CreateReportPage() {
           maxWidth: '730px',
         }}>
           {/* Title */}
-          <div style={{ marginBottom: '20px' }}>
+          <div style={{ marginBottom: spacing.xl }}>
             <label style={{
               display: 'block',
               fontSize: typography.sectionHeading,
@@ -155,7 +184,7 @@ export default function CreateReportPage() {
                 width: '100%',
                 height: '42px',
                 padding: '0 14px',
-                border: '1px solid ${colors.activityAmber}',
+                border: `1px solid ${colors.subtleBorder}`,
                 borderRadius: borderRadius.sm,
                 fontSize: typography.bodyText,
                 fontFamily: typography.fontFamily,
@@ -165,8 +194,8 @@ export default function CreateReportPage() {
             />
           </div>
 
-          {/* Description */}
-          <div style={{ marginBottom: '20px' }}>
+          {/* Category */}
+          <div style={{ marginBottom: spacing.xl }}>
             <label style={{
               display: 'block',
               fontSize: typography.sectionHeading,
@@ -174,7 +203,45 @@ export default function CreateReportPage() {
               color: colors.mainDark,
               marginBottom: '8px',
             }}>
-              Description
+              Category *
+            </label>
+            <select
+              name="category"
+              value={formData.category}
+              onChange={handleChange}
+              required
+              style={{
+                width: '100%',
+                height: '42px',
+                padding: '0 14px',
+                border: `1px solid ${colors.subtleBorder}`,
+                borderRadius: borderRadius.sm,
+                fontSize: typography.bodyText,
+                fontFamily: typography.fontFamily,
+                background: colors.white,
+                color: colors.mainDark,
+                cursor: 'pointer',
+              }}
+            >
+              <option value="">Select a category...</option>
+              {categoryOptions.map(cat => (
+                <option key={cat.value} value={cat.value}>
+                  {cat.icon} {cat.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Description */}
+          <div style={{ marginBottom: spacing.xl }}>
+            <label style={{
+              display: 'block',
+              fontSize: typography.sectionHeading,
+              fontWeight: typography.semiBold,
+              color: colors.mainDark,
+              marginBottom: '8px',
+            }}>
+              Description *
             </label>
             <textarea
               name="description"
@@ -182,10 +249,11 @@ export default function CreateReportPage() {
               onChange={handleChange}
               placeholder="Provide details about the issue..."
               rows={5}
+              required
               style={{
                 width: '100%',
                 padding: '12px 14px',
-                border: '1px solid ${colors.activityAmber}',
+                border: `1px solid ${colors.subtleBorder}`,
                 borderRadius: borderRadius.sm,
                 fontSize: typography.bodyText,
                 fontFamily: typography.fontFamily,
@@ -197,7 +265,7 @@ export default function CreateReportPage() {
           </div>
 
           {/* Priority */}
-          <div style={{ marginBottom: '20px' }}>
+          <div style={{ marginBottom: spacing.xl }}>
             <label style={{
               display: 'block',
               fontSize: typography.sectionHeading,
@@ -218,7 +286,7 @@ export default function CreateReportPage() {
                     justifyContent: 'center',
                     height: '42px',
                     padding: '0 14px',
-                    border: '1px solid ${colors.activityAmber}',
+                    border: `1px solid ${colors.subtleBorder}`,
                     background: formData.priority === priority ? `${colors.primaryGreen}10` : colors.white,
                     borderRadius: borderRadius.sm,
                     fontSize: typography.bodyText,
@@ -226,6 +294,7 @@ export default function CreateReportPage() {
                     color: formData.priority === priority ? colors.primaryGreen : colors.mainDark,
                     cursor: 'pointer',
                     textTransform: 'capitalize',
+                    transition: 'all 0.2s',
                   }}
                 >
                   <input
@@ -243,7 +312,7 @@ export default function CreateReportPage() {
           </div>
 
           {/* Location */}
-          <div style={{ marginBottom: '20px' }}>
+          <div style={{ marginBottom: spacing.xl }}>
             <label style={{
               display: 'block',
               fontSize: typography.sectionHeading,
@@ -260,6 +329,7 @@ export default function CreateReportPage() {
               padding: spacing.md,
               background: colors.metadataSurface,
               borderRadius: borderRadius.sm,
+              border: `1px solid ${colors.subtleBorder}`,
             }}>
               <MapPin size={18} strokeWidth={1.5} color={colors.primaryGreen} />
               {locationLoading ? (
@@ -283,7 +353,7 @@ export default function CreateReportPage() {
                     marginLeft: 'auto',
                     padding: '6px 12px',
                     background: colors.white,
-                    border: '1px solid ${colors.activityAmber}',
+                    border: `1px solid ${colors.subtleBorder}`,
                     borderRadius: borderRadius.sm,
                     fontSize: typography.label,
                     fontWeight: typography.semiBold,
@@ -311,12 +381,19 @@ export default function CreateReportPage() {
               height: components.button.height,
               padding: `0 ${spacing.xl}`,
               background: colors.white,
-              border: '1px solid ${colors.activityAmber}',
+              border: `1px solid ${colors.subtleBorder}`,
               borderRadius: components.button.borderRadius,
               fontSize: typography.bodyText,
               fontWeight: typography.semiBold,
               color: colors.mainDark,
               cursor: 'pointer',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = colors.metadataSurface;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = colors.white;
             }}
           >
             Cancel
@@ -335,6 +412,13 @@ export default function CreateReportPage() {
               fontWeight: typography.semiBold,
               color: colors.white,
               cursor: submitting ? 'not-allowed' : 'pointer',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              if (!submitting) e.currentTarget.style.background = colors.sidebarBackground;
+            }}
+            onMouseLeave={(e) => {
+              if (!submitting) e.currentTarget.style.background = colors.primaryGreen;
             }}
           >
             {submitting ? 'Creating...' : 'Create issue'}

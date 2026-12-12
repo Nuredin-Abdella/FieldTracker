@@ -1,11 +1,12 @@
--- Migration: 010_update_status_and_category.sql
--- Description: Update status enum and add category constraints to align with requirements
+-- Supabase Migration: Update status and category for FieldTracks
 -- Created: 2024-01-15
--- Dependencies: 002_create_reports_table.sql
+-- Description: Migrate reports table to new status workflow and category system
 
 -- Step 1: Update status enum to include new workflow states
--- (draft, submitted, assigned, in_progress, resolved, rejected)
+-- Drop old constraint
 ALTER TABLE reports DROP CONSTRAINT IF EXISTS reports_status_check;
+
+-- Add new constraint with updated statuses
 ALTER TABLE reports ADD CONSTRAINT reports_status_check 
   CHECK (status IN ('draft', 'submitted', 'assigned', 'in_progress', 'resolved', 'rejected'));
 
@@ -21,39 +22,27 @@ ALTER TABLE reports ADD CONSTRAINT reports_category_check
   ));
 
 -- Step 3: Make category field NOT NULL (required field)
--- First, update any existing NULL values to a default
 UPDATE reports 
 SET category = 'maintenance_required' 
-WHERE category IS NULL;
+WHERE category IS NULL OR category = '';
 
--- Then add NOT NULL constraint
 ALTER TABLE reports ALTER COLUMN category SET NOT NULL;
 
--- Step 4: Update any existing "open" status to "submitted" (migration from old status)
+-- Step 4: Migrate existing statuses
 UPDATE reports 
 SET status = 'submitted' 
 WHERE status = 'open';
 
--- Step 5: Update any existing "invalid" status to "rejected" (migration from old status)
 UPDATE reports 
 SET status = 'rejected' 
-WHERE status = 'invalid';
+WHERE status = 'invalid' OR status = 'duplicate';
 
--- Step 6: Create index on category for filtering performance
+-- Step 5: Create performance indexes
 CREATE INDEX IF NOT EXISTS idx_reports_category ON reports(category);
-
--- Step 7: Create composite index for status + category filtering
 CREATE INDEX IF NOT EXISTS idx_reports_status_category ON reports(status, category);
+CREATE INDEX IF NOT EXISTS idx_reports_pending_sync ON reports(pending_sync) WHERE pending_sync = true;
+CREATE INDEX IF NOT EXISTS idx_reports_conflict_flag ON reports(conflict_flag) WHERE conflict_flag = true;
 
--- Verification queries (commented out for production):
+-- Step 6: Verify migration
 -- SELECT status, COUNT(*) FROM reports GROUP BY status;
 -- SELECT category, COUNT(*) FROM reports GROUP BY category;
-
--- Rollback procedure (if needed):
--- ALTER TABLE reports DROP CONSTRAINT IF EXISTS reports_status_check;
--- ALTER TABLE reports ADD CONSTRAINT reports_status_check 
---   CHECK (status IN ('open', 'in_progress', 'resolved', 'duplicate', 'invalid'));
--- ALTER TABLE reports DROP CONSTRAINT IF EXISTS reports_category_check;
--- ALTER TABLE reports ALTER COLUMN category DROP NOT NULL;
--- DROP INDEX IF EXISTS idx_reports_category;
--- DROP INDEX IF EXISTS idx_reports_status_category;

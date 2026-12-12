@@ -141,9 +141,11 @@ class ReportController {
   static async getActivityLog(req, res, next) {
     try {
       const { id } = req.params;
+      const userId = req.user.id;
+      const userRole = req.user.role;
       const { limit = 50, offset = 0 } = req.query;
 
-      const logs = await ReportService.getActivityLog(id, Math.min(parseInt(limit), 100), parseInt(offset));
+      const logs = await ReportService.getActivityLog(id, userId, userRole, Math.min(parseInt(limit), 100), parseInt(offset));
 
       res.json({
         success: true,

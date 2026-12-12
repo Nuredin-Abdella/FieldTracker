@@ -31,9 +31,15 @@ class ActivityLogRepository {
 
   static async findByReportId(reportId, limit = 50, offset = 0) {
     const query = `
-      SELECT * FROM activity_logs
-      WHERE report_id = $1
-      ORDER BY timestamp DESC
+      SELECT 
+        a.*,
+        u.first_name,
+        u.last_name,
+        u.email
+      FROM activity_logs a
+      LEFT JOIN users u ON a.user_id = u.id
+      WHERE a.report_id = $1
+      ORDER BY a.timestamp DESC
       LIMIT $2 OFFSET $3
     `;
 

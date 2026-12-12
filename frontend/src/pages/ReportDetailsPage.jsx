@@ -1,6 +1,9 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Layout } from '../components/Layout';
+import { CategoryBadge } from '../components/CategoryBadge';
+import { SyncStatusBadge } from '../components/SyncStatusBadge';
+import { ActivityTimeline } from '../components/ActivityTimeline';
 import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
 import api from '../services/api';
 
@@ -8,19 +11,38 @@ export default function ReportDetailsPage() {
   const { id } = useParams();
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [activities, setActivities] = useState([]);
+  const [activitiesLoading, setActivitiesLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     loadReport();
+    loadActivities();
   }, [id]);
 
   const loadReport = async () => {
     try {
+      setLoading(true);
       const response = await api.get(`/reports/${id}`);
-      setReport(response.data.report);
+      setReport(response.data.data || response.data.report);
     } catch (err) {
       console.error('Error loading report:', err);
+      setError('Failed to load report');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadActivities = async () => {
+    setActivitiesLoading(true);
+    try {
+      const response = await api.get(`/reports/${id}/activity?limit=50`);
+      setActivities(response.data.data || []);
+    } catch (err) {
+      console.error('Error loading activities:', err);
+      setActivities([]);
+    } finally {
+      setActivitiesLoading(false);
     }
   };
 
@@ -28,17 +50,17 @@ export default function ReportDetailsPage() {
     return (
       <Layout>
         <div style={{ padding: '48px', textAlign: 'center', color: colors.mutedSecondary }}>
-          Loading...
+          Loading report details...
         </div>
       </Layout>
     );
   }
 
-  if (!report) {
+  if (error || !report) {
     return (
       <Layout>
-        <div style={{ padding: '48px', textAlign: 'center', color: colors.mutedSecondary }}>
-          Report not found
+        <div style={{ padding: '48px', textAlign: 'center', color: colors.priorityText }}>
+          {error || 'Report not found'}
         </div>
       </Layout>
     );
@@ -68,7 +90,7 @@ export default function ReportDetailsPage() {
             fontSize: typography.metadata,
             color: colors.mutedSecondary,
           }}>
-            FT-{report.id} � Reported {new Date(report.createdAt).toLocaleDateString('en-US', { 
+            FT-{report.id} • Reported {new Date(report.createdAt).toLocaleDateString('en-US', { 
               month: 'long', 
               day: 'numeric' 
             })} at {new Date(report.createdAt).toLocaleTimeString('en-US', { 
@@ -76,52 +98,30 @@ export default function ReportDetailsPage() {
               minute: '2-digit' 
             })}
           </div>
+          
+          {/* Category and Sync Status Badges */}
+          <div style={{ display: 'flex', gap: spacing.md, marginTop: spacing.md }}>
+            {report.category && <CategoryBadge category={report.category} />}
+            <SyncStatusBadge syncStatus={report.syncStatus || 'synced'} />
+          </div>
         </div>
 
         {/* Right: Actions */}
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
           {/* Priority Badge */}
-          <div style={{
-            padding: '6px 12px',
-            background: colors.priorityBackground,
-            color: colors.priorityText,
-            borderRadius: borderRadius.pill,
-            fontSize: typography.label,
-            fontWeight: typography.semiBold,
-          }}>
-            {report.priority === 'high' ? 'High priority' : 
-             report.priority === 'medium' ? 'Medium priority' : 'Low priority'}
-          </div>
-
-          {/* Assign Team Button */}
-          <button style={{
-            height: components.button.height,
-            padding: `0 ${spacing.xl}`,
-            background: colors.white,
-            border: `1px solid ${colors.subtleBorder}`,
-            borderRadius: components.button.borderRadius,
-            fontSize: typography.bodyText,
-            fontWeight: typography.semiBold,
-            color: colors.mainDark,
-            cursor: 'pointer',
-          }}>
-            Assign team
-          </button>
-
-          {/* Update Status Button */}
-          <button style={{
-            height: components.button.height,
-            padding: `0 ${spacing.xl}`,
-            background: colors.primaryGreen,
-            border: 'none',
-            borderRadius: components.button.borderRadius,
-            fontSize: typography.bodyText,
-            fontWeight: typography.semiBold,
-            color: colors.white,
-            cursor: 'pointer',
-          }}>
-            Update status
-          </button>
+          {report.priority && (
+            <div style={{
+              padding: '6px 12px',
+              background: report.priority === 'high' ? colors.priorityBackground : colors.metadataSurface,
+              color: report.priority === 'high' ? colors.priorityText : colors.mainDark,
+              borderRadius: borderRadius.pill,
+              fontSize: typography.label,
+              fontWeight: typography.semiBold,
+            }}>
+              {report.priority === 'high' ? 'High priority' : 
+               report.priority === 'medium' ? 'Medium priority' : 'Low priority'}
+            </div>
+          )}
         </div>
       </div>
 
@@ -130,27 +130,27 @@ export default function ReportDetailsPage() {
         {/* Issue Overview Card */}
         <div style={{
           ...components.card,
-          width: '730px',
+          flex: 1,
           minHeight: '230px',
         }}>
           {/* Status Summary */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-            <div style={{
-              padding: '6px 12px',
-              background: colors.priorityBackground,
-              color: colors.priorityText,
-              borderRadius: borderRadius.pill,
-              fontSize: typography.label,
-              fontWeight: typography.semiBold,
-            }}>
-              {report.status === 'draft' ? 'Draft' :
-               report.status === 'submitted' ? 'Open' :
-               report.status === 'in_progress' ? 'In Progress' : 'Resolved'}
+          {report.status && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+              <div style={{
+                padding: '6px 12px',
+                background: colors.priorityBackground,
+                color: colors.priorityText,
+                borderRadius: borderRadius.pill,
+                fontSize: typography.label,
+                fontWeight: typography.semiBold,
+              }}>
+                {report.status === 'draft' ? 'Draft' :
+                 report.status === 'submitted' ? 'Open' :
+                 report.status === 'assigned' ? 'Assigned' :
+                 report.status === 'in_progress' ? 'In Progress' : 'Resolved'}
+              </div>
             </div>
-            <span style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
-              Needs initial assessment
-            </span>
-          </div>
+          )}
 
           {/* Issue Summary */}
           <p style={{
@@ -165,7 +165,7 @@ export default function ReportDetailsPage() {
           {/* Metadata Tiles */}
           <div style={{ 
             display: 'grid', 
-            gridTemplateColumns: 'repeat(4, 1fr)', 
+            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', 
             gap: spacing.md,
             marginBottom: '20px',
           }}>
@@ -184,7 +184,11 @@ export default function ReportDetailsPage() {
                 fontWeight: typography.medium,
                 color: colors.mainDark,
               }}>
-                {report.location ? `${report.location.latitude}, ${report.location.longitude}` : 'Not specified'}
+                {report.location ? 
+                  (typeof report.location === 'object' 
+                    ? `${report.location.lat || report.location.latitude}, ${report.location.lng || report.location.longitude}`
+                    : report.location)
+                  : 'Not specified'}
               </div>
             </div>
 
@@ -207,223 +211,52 @@ export default function ReportDetailsPage() {
               </div>
             </div>
 
-            <div style={components.metadataTile}>
-              <div style={{
-                fontSize: typography.tiny,
-                fontWeight: typography.semiBold,
-                color: colors.mutedSecondary,
-                marginBottom: '6px',
-                letterSpacing: '0.5px',
-              }}>
-                ASSIGNED TO
+            {report.category && (
+              <div style={components.metadataTile}>
+                <div style={{
+                  fontSize: typography.tiny,
+                  fontWeight: typography.semiBold,
+                  color: colors.mutedSecondary,
+                  marginBottom: '6px',
+                  letterSpacing: '0.5px',
+                }}>
+                  CATEGORY
+                </div>
+                <div style={{
+                  fontSize: typography.label,
+                  fontWeight: typography.medium,
+                  color: colors.mainDark,
+                }}>
+                  {report.category}
+                </div>
               </div>
-              <div style={{
-                fontSize: typography.label,
-                fontWeight: typography.medium,
-                color: colors.mainDark,
-              }}>
-                North field crew
-              </div>
-            </div>
-
-            <div style={components.metadataTile}>
-              <div style={{
-                fontSize: typography.tiny,
-                fontWeight: typography.semiBold,
-                color: colors.mutedSecondary,
-                marginBottom: '6px',
-                letterSpacing: '0.5px',
-              }}>
-                CATEGORY
-              </div>
-              <div style={{
-                fontSize: typography.label,
-                fontWeight: typography.medium,
-                color: colors.mainDark,
-              }}>
-                {report.category || 'General'}
-              </div>
-            </div>
-          </div>
-
-          {/* Description Section */}
-          <div>
-            <h3 style={{
-              fontSize: typography.sectionHeading,
-              fontWeight: typography.semiBold,
-              color: colors.mainDark,
-              marginBottom: '8px',
-            }}>
-              Description
-            </h3>
-            <p style={{
-              fontSize: typography.metadata,
-              color: colors.mutedSecondary,
-              lineHeight: '1.6',
-              margin: 0,
-            }}>
-              {report.description || 'The pipe joint is damaged and water is flowing continuously. Please inspect the coupling and check for erosion around the path.'}
-            </p>
+            )}
           </div>
         </div>
 
-        {/* Activity Card */}
+        {/* Activity Timeline Section */}
         <div style={{
           ...components.card,
-          width: '310px',
+          width: '350px',
           minHeight: '346px',
-          padding: '18px',
+          padding: '0',
         }}>
-          <h3 style={{
-            fontSize: typography.cardHeading,
-            fontWeight: typography.semiBold,
-            color: colors.mainDark,
-            marginBottom: '16px',
-          }}>
-            Activity
-          </h3>
-
-          {/* Timeline Entries */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '20px' }}>
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <div style={{
-                width: '10px',
-                height: '10px',
-                borderRadius: '50%',
-                background: colors.activityGreen,
-                marginTop: '4px',
-                flexShrink: 0,
-              }} />
-              <div>
-                <div style={{
-                  fontSize: typography.metadata,
-                  fontWeight: typography.semiBold,
-                  color: colors.mainDark,
-                  marginBottom: '2px',
-                }}>
-                  Issue reported
-                </div>
-                <div style={{
-                  fontSize: typography.label,
-                  color: colors.mutedSecondary,
-                  marginBottom: '4px',
-                }}>
-                  {report.creator?.fullName || 'User'} submitted a new report
-                </div>
-                <div style={{
-                  fontSize: typography.supporting,
-                  color: colors.mutedSecondary,
-                }}>
-                  {new Date(report.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <div style={{
-                width: '10px',
-                height: '10px',
-                borderRadius: '50%',
-                background: colors.activityBlue,
-                marginTop: '4px',
-                flexShrink: 0,
-              }} />
-              <div>
-                <div style={{
-                  fontSize: typography.metadata,
-                  fontWeight: typography.semiBold,
-                  color: colors.mainDark,
-                  marginBottom: '2px',
-                }}>
-                  Location confirmed
-                </div>
-                <div style={{
-                  fontSize: typography.label,
-                  color: colors.mutedSecondary,
-                  marginBottom: '4px',
-                }}>
-                  GPS coordinates attached
-                </div>
-                <div style={{
-                  fontSize: typography.supporting,
-                  color: colors.mutedSecondary,
-                }}>
-                  {new Date(report.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <div style={{
-                width: '10px',
-                height: '10px',
-                borderRadius: '50%',
-                background: colors.activityAmber,
-                marginTop: '4px',
-                flexShrink: 0,
-              }} />
-              <div>
-                <div style={{
-                  fontSize: typography.metadata,
-                  fontWeight: typography.semiBold,
-                  color: colors.mainDark,
-                  marginBottom: '2px',
-                }}>
-                  Team notified
-                </div>
-                <div style={{
-                  fontSize: typography.label,
-                  color: colors.mutedSecondary,
-                  marginBottom: '4px',
-                }}>
-                  North field crew alerted
-                </div>
-                <div style={{
-                  fontSize: typography.supporting,
-                  color: colors.mutedSecondary,
-                }}>
-                  {new Date(report.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Add Update Panel */}
-          <div style={{
-            background: colors.metadataSurface,
-            borderRadius: borderRadius.sm,
-            padding: spacing.md,
-            width: '151px',
-          }}>
-            <div style={{
-              fontSize: typography.metadata,
+          <div style={{ padding: spacing.lg }}>
+            <h3 style={{
+              fontSize: typography.cardHeading,
               fontWeight: typography.semiBold,
               color: colors.mainDark,
-              marginBottom: '6px',
+              marginBottom: spacing.md,
             }}>
-              Add an update
-            </div>
-            <div style={{
-              fontSize: typography.label,
-              color: colors.mutedSecondary,
-              marginBottom: '12px',
-            }}>
-              Write a note for the team�
-            </div>
-            <button style={{
-              width: '94px',
-              height: '42px',
-              background: colors.primaryGreen,
-              color: colors.white,
-              border: 'none',
-              borderRadius: borderRadius.sm,
-              fontSize: typography.metadata,
-              fontWeight: typography.semiBold,
-              cursor: 'pointer',
-            }}>
-              Post update
-            </button>
+              Activity History
+            </h3>
           </div>
+          
+          <ActivityTimeline 
+            activities={activities}
+            loading={activitiesLoading}
+            onLoadMore={() => loadActivities()}
+          />
         </div>
       </div>
     </Layout>

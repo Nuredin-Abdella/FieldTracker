@@ -5,6 +5,8 @@ import { useOfflineContext } from '../context/OfflineContext';
 import { Clock, AlertCircle, CheckCircle, FileText } from 'lucide-react';
 import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
 import { getStatusColor, formatStatusForDisplay } from '../utils/statusHelpers';
+import { CategoryBadge } from '../components/CategoryBadge';
+import { SyncStatusBadge } from '../components/SyncStatusBadge';
 
 export default function MyReportsPage() {
   const { isOnline, persistenceLayer } = useOfflineContext();
@@ -145,7 +147,7 @@ export default function MyReportsPage() {
         <div style={{
           padding: spacing.lg,
           background: '#FEF3C7',
-          border: '1px solid ${colors.activityAmber}',
+          border: `1px solid ${colors.activityAmber}',
           borderRadius: borderRadius.sm,
           marginBottom: '24px',
           fontSize: typography.metadata,
@@ -159,7 +161,7 @@ export default function MyReportsPage() {
         <div style={{
           padding: spacing.lg,
           background: colors.priorityBackground,
-          border: '1px solid ${colors.activityAmber}',
+          border: `1px solid ${colors.activityAmber}',
           borderRadius: borderRadius.sm,
           marginBottom: '24px',
           fontSize: typography.metadata,
