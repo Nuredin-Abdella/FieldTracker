@@ -1,6 +1,9 @@
-﻿// Status workflow: draft → submitted → assigned → in_progress → resolved (+ rejected)
+/**
+ * Frontend Status Helpers
+ * Manages report status display and transitions
+ */
 
-export const STATUS_VALUES = {
+export const STATUS = {
   DRAFT: 'draft',
   SUBMITTED: 'submitted',
   ASSIGNED: 'assigned',
@@ -9,32 +12,77 @@ export const STATUS_VALUES = {
   REJECTED: 'rejected'
 };
 
-export const STATUS_LABELS = {
-  draft: 'Draft',
-  submitted: 'Submitted',
-  assigned: 'Assigned',
-  in_progress: 'In Progress',
-  resolved: 'Resolved',
-  rejected: 'Rejected'
+export const STATUS_DISPLAY_NAMES = {
+  [STATUS.DRAFT]: 'Draft',
+  [STATUS.SUBMITTED]: 'Submitted',
+  [STATUS.ASSIGNED]: 'Assigned',
+  [STATUS.IN_PROGRESS]: 'In Progress',
+  [STATUS.RESOLVED]: 'Resolved',
+  [STATUS.REJECTED]: 'Rejected'
 };
 
 export const STATUS_COLORS = {
-  draft: '#9ca3af',       // Gray - not yet submitted
-  submitted: '#3b82f6',   // Blue - awaiting assignment
-  assigned: '#8b5cf6',    // Purple - assigned to coordinator
-  in_progress: '#f59e0b', // Orange - being worked on
-  resolved: '#10b981',    // Green - completed
-  rejected: '#ef4444'     // Red - rejected
+  [STATUS.DRAFT]: '#6E817B',
+  [STATUS.SUBMITTED]: '#5E9EE8',
+  [STATUS.ASSIGNED]: '#8b5cf6',
+  [STATUS.IN_PROGRESS]: '#F5A623',
+  [STATUS.RESOLVED]: '#1F765F',
+  [STATUS.REJECTED]: '#D9614C'
 };
 
-export function getStatusColor(status) {
-  return STATUS_COLORS[status] || '#6b7280';
-}
-
-export function getStatusLabel(status) {
-  return STATUS_LABELS[status] || status;
-}
+export const STATUS_BG_COLORS = {
+  [STATUS.DRAFT]: '#F7F9F7',
+  [STATUS.SUBMITTED]: '#EFF6FF',
+  [STATUS.ASSIGNED]: '#F5F3FF',
+  [STATUS.IN_PROGRESS]: '#FEF3C7',
+  [STATUS.RESOLVED]: '#D1FAE5',
+  [STATUS.REJECTED]: '#FCEDE9'
+};
 
 export function formatStatusForDisplay(status) {
-  return getStatusLabel(status);
+  return STATUS_DISPLAY_NAMES[status] || status;
+}
+
+export function getStatusColor(status) {
+  return STATUS_COLORS[status] || '#6E817B';
+}
+
+export function getStatusBackgroundColor(status) {
+  return STATUS_BG_COLORS[status] || '#F7F9F7';
+}
+
+export function getAllowedTransitions(currentStatus, userRole = 'field_worker') {
+  const transitions = {
+    field_worker: {
+      [STATUS.DRAFT]: [STATUS.SUBMITTED]
+    },
+    coordinator: {
+      [STATUS.DRAFT]: [STATUS.SUBMITTED],
+      [STATUS.SUBMITTED]: [STATUS.ASSIGNED, STATUS.REJECTED],
+      [STATUS.ASSIGNED]: [STATUS.IN_PROGRESS, STATUS.SUBMITTED],
+      [STATUS.IN_PROGRESS]: [STATUS.RESOLVED, STATUS.ASSIGNED],
+      [STATUS.RESOLVED]: [STATUS.SUBMITTED],
+      [STATUS.REJECTED]: [STATUS.SUBMITTED]
+    },
+    admin: {
+      [STATUS.DRAFT]: [STATUS.SUBMITTED],
+      [STATUS.SUBMITTED]: [STATUS.ASSIGNED, STATUS.REJECTED],
+      [STATUS.ASSIGNED]: [STATUS.IN_PROGRESS, STATUS.SUBMITTED],
+      [STATUS.IN_PROGRESS]: [STATUS.RESOLVED, STATUS.ASSIGNED],
+      [STATUS.RESOLVED]: [STATUS.SUBMITTED],
+      [STATUS.REJECTED]: [STATUS.SUBMITTED]
+    }
+  };
+
+  return transitions[userRole]?.[currentStatus] || [];
+}
+
+export function canChangeStatus(userRole, reportCreatorId, userId) {
+  if (userRole === 'coordinator' || userRole === 'admin') {
+    return true;
+  }
+  if (userRole === 'field_worker' && reportCreatorId === userId) {
+    return true;
+  }
+  return false;
 }
