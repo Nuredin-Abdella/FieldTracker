@@ -1,9 +1,10 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
-import { Users, FileText, Activity, Database, TrendingUp, AlertTriangle, CheckCircle, Clock, XCircle } from 'lucide-react';
+import { Users, FileText, Activity, TrendingUp, AlertTriangle, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
 import { getStatusColor, formatStatusForDisplay } from '../utils/statusHelpers';
 
 export default function AdminPage() {
@@ -25,7 +26,6 @@ export default function AdminPage() {
   const [recentReports, setRecentReports] = useState([]);
 
   useEffect(() => {
-    // Check if user is coordinator (admin)
     if (user?.role !== 'coordinator') {
       navigate('/dashboard');
       return;
@@ -37,12 +37,9 @@ export default function AdminPage() {
   const loadAdminData = async () => {
     try {
       setLoading(true);
-
-      // Load all reports
       const reportsResponse = await api.get('/reports');
       const allReports = reportsResponse.data.reports || [];
 
-      // Calculate stats
       const stats = {
         totalReports: allReports.length,
         draft: allReports.filter(r => r.status === 'draft').length,
@@ -58,7 +55,6 @@ export default function AdminPage() {
 
       setStats(stats);
 
-      // Get recent reports (last 10)
       const sortedReports = [...allReports].sort((a, b) => 
         new Date(b.createdAt) - new Date(a.createdAt)
       );
@@ -78,9 +74,8 @@ export default function AdminPage() {
   if (loading) {
     return (
       <Layout>
-        <div style={{ padding: '24px', textAlign: 'center' }}>
-          <div style={{ width: '40px', height: '40px', border: '3px solid #e5e7eb', borderTopColor: '#667eea', borderRadius: '50%', margin: '0 auto 16px', animation: 'spin 0.8s linear infinite' }}></div>
-          <p>Loading admin dashboard...</p>
+        <div style={{ padding: '48px', textAlign: 'center', color: colors.mutedSecondary }}>
+          Loading admin dashboard...
         </div>
       </Layout>
     );
@@ -88,167 +83,193 @@ export default function AdminPage() {
 
   return (
     <Layout>
-      <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
-        {/* Header */}
-        <div style={{ marginBottom: '32px' }}>
-          <h1 style={{ fontSize: '28px', fontWeight: '700', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Activity size={32} style={{ color: '#667eea' }} />
-            Admin Dashboard
-          </h1>
-          <p style={{ color: '#6b7280', fontSize: '14px' }}>System overview and management</p>
+      {/* Page Title */}
+      <div style={{ marginBottom: '32px' }}>
+        <h1 style={{
+          fontSize: typography.pageTitle,
+          fontWeight: typography.bold,
+          color: colors.mainDark,
+          marginBottom: '8px',
+        }}>
+          Admin Dashboard
+        </h1>
+        <p style={{
+          fontSize: typography.metadata,
+          color: colors.mutedSecondary,
+        }}>
+          System overview and management
+        </p>
+      </div>
+
+      {/* Stats Grid */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+        gap: spacing.lg,
+        marginBottom: '32px',
+      }}>
+        <div style={{ ...components.card, padding: '18px' }}>
+          <div style={{ fontSize: typography.tiny, fontWeight: typography.semiBold, color: colors.mutedSecondary, marginBottom: '8px', letterSpacing: '0.5px' }}>TOTAL</div>
+          <div style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.mainDark }}>{stats.totalReports}</div>
+        </div>
+        
+        <div style={{ ...components.card, padding: '18px' }}>
+          <div style={{ fontSize: typography.tiny, fontWeight: typography.semiBold, color: colors.mutedSecondary, marginBottom: '8px', letterSpacing: '0.5px' }}>DRAFT</div>
+          <div style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.mainDark }}>{stats.draft}</div>
         </div>
 
-        {/* Stats Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '32px' }}>
-          {/* Total Reports */}
-          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Total Reports</span>
-              <FileText size={18} style={{ color: '#667eea' }} />
-            </div>
-            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.totalReports}</div>
-          </div>
-
-          {/* Draft */}
-          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Draft</span>
-              <FileText size={18} style={{ color: '#9ca3af' }} />
-            </div>
-            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.draft}</div>
-          </div>
-
-          {/* Submitted */}
-          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Submitted</span>
-              <AlertTriangle size={18} style={{ color: '#3b82f6' }} />
-            </div>
-            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.submitted}</div>
-          </div>
-
-          {/* Assigned */}
-          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Assigned</span>
-              <Users size={18} style={{ color: '#8b5cf6' }} />
-            </div>
-            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.assigned}</div>
-          </div>
-
-          {/* In Progress */}
-          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>In Progress</span>
-              <Clock size={18} style={{ color: '#f59e0b' }} />
-            </div>
-            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.inProgress}</div>
-          </div>
-
-          {/* Resolved */}
-          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Resolved</span>
-              <CheckCircle size={18} style={{ color: '#10b981' }} />
-            </div>
-            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.resolved}</div>
-          </div>
-
-          {/* Rejected */}
-          <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>Rejected</span>
-              <XCircle size={18} style={{ color: '#ef4444' }} />
-            </div>
-            <div style={{ fontSize: '28px', fontWeight: '700', color: '#1f2937' }}>{stats.rejected}</div>
-          </div>
+        <div style={{ ...components.card, padding: '18px' }}>
+          <div style={{ fontSize: typography.tiny, fontWeight: typography.semiBold, color: colors.mutedSecondary, marginBottom: '8px', letterSpacing: '0.5px' }}>OPEN</div>
+          <div style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.activityBlue }}>{stats.submitted}</div>
         </div>
 
-        {/* Priority Breakdown */}
-        <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: '1px solid #e5e7eb', marginBottom: '32px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '20px' }}>Priority Breakdown</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-            <div style={{ padding: '16px', background: '#fef2f2', borderRadius: '8px', border: '1px solid #fecaca' }}>
-              <div style={{ fontSize: '14px', color: '#991b1b', marginBottom: '8px', fontWeight: '500' }}>High Priority</div>
-              <div style={{ fontSize: '28px', fontWeight: '700', color: '#dc2626' }}>{stats.highPriority}</div>
-            </div>
-            <div style={{ padding: '16px', background: '#fef3c7', borderRadius: '8px', border: '1px solid #fde68a' }}>
-              <div style={{ fontSize: '14px', color: '#92400e', marginBottom: '8px', fontWeight: '500' }}>Medium Priority</div>
-              <div style={{ fontSize: '28px', fontWeight: '700', color: '#f59e0b' }}>{stats.mediumPriority}</div>
-            </div>
-            <div style={{ padding: '16px', background: '#d1fae5', borderRadius: '8px', border: '1px solid #a7f3d0' }}>
-              <div style={{ fontSize: '14px', color: '#065f46', marginBottom: '8px', fontWeight: '500' }}>Low Priority</div>
-              <div style={{ fontSize: '28px', fontWeight: '700', color: '#10b981' }}>{stats.lowPriority}</div>
-            </div>
-          </div>
+        <div style={{ ...components.card, padding: '18px' }}>
+          <div style={{ fontSize: typography.tiny, fontWeight: typography.semiBold, color: colors.mutedSecondary, marginBottom: '8px', letterSpacing: '0.5px' }}>ASSIGNED</div>
+          <div style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.mainDark }}>{stats.assigned}</div>
         </div>
 
-        {/* Recent Reports Table */}
-        <div style={{ background: 'white', padding: '24px', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '20px' }}>Recent Reports</h2>
-          
-          {recentReports.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '48px', color: '#6b7280' }}>
-              <FileText size={48} style={{ margin: '0 auto 16px', color: '#d1d5db' }} />
-              <p>No reports yet</p>
-            </div>
-          ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr style={{ borderBottom: '2px solid #e5e7eb' }}>
-                    <th style={{ padding: '12px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>Title</th>
-                    <th style={{ padding: '12px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>Creator</th>
-                    <th style={{ padding: '12px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>Priority</th>
-                    <th style={{ padding: '12px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>Status</th>
-                    <th style={{ padding: '12px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase' }}>Created</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentReports.map((report) => (
-                    <tr key={report.id} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                      <td style={{ padding: '12px' }}>
-                        <a href={/reports/} style={{ color: '#667eea', textDecoration: 'none', fontWeight: '500' }}>
-                          {report.title}
-                        </a>
-                      </td>
-                      <td style={{ padding: '12px', fontSize: '14px', color: '#6b7280' }}>
-                        {report.creator?.fullName || report.creator?.email || 'Unknown'}
-                      </td>
-                      <td style={{ padding: '12px' }}>
-                        <span style={{ 
-                          padding: '4px 12px', 
-                          borderRadius: '12px', 
-                          fontSize: '12px', 
-                          fontWeight: '500',
-                          background: report.priority === 'high' ? '#fee2e2' : report.priority === 'medium' ? '#fef3c7' : '#d1fae5',
-                          color: report.priority === 'high' ? '#991b1b' : report.priority === 'medium' ? '#92400e' : '#065f46'
-                        }}>
-                          {report.priority}
-                        </span>
-                      </td>
-                      <td style={{ padding: '12px' }}>
-                        <span style={{ 
-                          padding: '4px 12px', 
-                          borderRadius: '12px', 
-                          fontSize: '12px', 
-                          fontWeight: '500',
-                          background: ${getStatusColor(report.status)}20,
-                          color: getStatusColor(report.status)
-                        }}>
-                          {formatStatusForDisplay(report.status)}
-                        </span>
-                      </td>
-                      <td style={{ padding: '12px', fontSize: '14px', color: '#6b7280' }}>
-                        {new Date(report.createdAt).toLocaleDateString()}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+        <div style={{ ...components.card, padding: '18px' }}>
+          <div style={{ fontSize: typography.tiny, fontWeight: typography.semiBold, color: colors.mutedSecondary, marginBottom: '8px', letterSpacing: '0.5px' }}>IN PROGRESS</div>
+          <div style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.activityAmber }}>{stats.inProgress}</div>
         </div>
+
+        <div style={{ ...components.card, padding: '18px' }}>
+          <div style={{ fontSize: typography.tiny, fontWeight: typography.semiBold, color: colors.mutedSecondary, marginBottom: '8px', letterSpacing: '0.5px' }}>RESOLVED</div>
+          <div style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.primaryGreen }}>{stats.resolved}</div>
+        </div>
+
+        <div style={{ ...components.card, padding: '18px' }}>
+          <div style={{ fontSize: typography.tiny, fontWeight: typography.semiBold, color: colors.mutedSecondary, marginBottom: '8px', letterSpacing: '0.5px' }}>REJECTED</div>
+          <div style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.priorityText }}>{stats.rejected}</div>
+        </div>
+      </div>
+
+      {/* Priority Breakdown */}
+      <div style={{ ...components.card, marginBottom: '32px' }}>
+        <h2 style={{
+          fontSize: typography.cardHeading,
+          fontWeight: typography.semiBold,
+          color: colors.mainDark,
+          marginBottom: '20px',
+        }}>
+          Priority breakdown
+        </h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: spacing.lg }}>
+          <div style={{
+            padding: spacing.lg,
+            background: colors.priorityBackground,
+            borderRadius: borderRadius.sm,
+            border: \1px solid \30\,
+          }}>
+            <div style={{ fontSize: typography.metadata, color: colors.priorityText, fontWeight: typography.semiBold, marginBottom: '8px' }}>High Priority</div>
+            <div style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.priorityText }}>{stats.highPriority}</div>
+          </div>
+          <div style={{
+            padding: spacing.lg,
+            background: '#FEF3C7',
+            borderRadius: borderRadius.sm,
+            border: '1px solid #FDE68A',
+          }}>
+            <div style={{ fontSize: typography.metadata, color: '#92400E', fontWeight: typography.semiBold, marginBottom: '8px' }}>Medium Priority</div>
+            <div style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.activityAmber }}>{stats.mediumPriority}</div>
+          </div>
+          <div style={{
+            padding: spacing.lg,
+            background: '#D1FAE5',
+            borderRadius: borderRadius.sm,
+            border: '1px solid #A7F3D0',
+          }}>
+            <div style={{ fontSize: typography.metadata, color: '#065F46', fontWeight: typography.semiBold, marginBottom: '8px' }}>Low Priority</div>
+            <div style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.primaryGreen }}>{stats.lowPriority}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Reports */}
+      <div style={components.card}>
+        <h2 style={{
+          fontSize: typography.cardHeading,
+          fontWeight: typography.semiBold,
+          color: colors.mainDark,
+          marginBottom: '16px',
+        }}>
+          Recent issues
+        </h2>
+
+        {recentReports.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '48px', color: colors.mutedSecondary }}>
+            <FileText size={48} strokeWidth={1.5} style={{ margin: '0 auto 16px', color: colors.subtleBorder }} />
+            <p>No reports yet</p>
+          </div>
+        ) : (
+          <div>
+            {recentReports.map((report, index) => (
+              <a
+                key={report.id}
+                href={\/reports/\\}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '14px 0',
+                  borderTop: index > 0 ? \1px solid \\ : 'none',
+                  textDecoration: 'none',
+                  color: 'inherit',
+                }}
+              >
+                <div style={{ flex: 1 }}>
+                  <div style={{
+                    fontSize: typography.bodyText,
+                    fontWeight: typography.medium,
+                    color: colors.mainDark,
+                    marginBottom: '4px',
+                  }}>
+                    {report.title}
+                  </div>
+                  <div style={{
+                    fontSize: typography.metadata,
+                    color: colors.mutedSecondary,
+                  }}>
+                    {report.creator?.fullName || report.creator?.email || 'Unknown'}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
+                  {report.priority === 'high' && (
+                    <div style={{
+                      padding: '4px 10px',
+                      background: colors.priorityBackground,
+                      color: colors.priorityText,
+                      borderRadius: borderRadius.pill,
+                      fontSize: typography.supporting,
+                      fontWeight: typography.semiBold,
+                    }}>
+                      High
+                    </div>
+                  )}
+
+                  <div style={{
+                    padding: '4px 10px',
+                    background: \\15\,
+                    color: getStatusColor(report.status),
+                    borderRadius: borderRadius.pill,
+                    fontSize: typography.supporting,
+                    fontWeight: typography.semiBold,
+                  }}>
+                    {formatStatusForDisplay(report.status)}
+                  </div>
+
+                  <div style={{
+                    fontSize: typography.supporting,
+                    color: colors.mutedSecondary,
+                  }}>
+                    {new Date(report.createdAt).toLocaleDateString()}
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </Layout>
   );

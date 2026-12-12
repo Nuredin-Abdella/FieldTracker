@@ -1,185 +1,286 @@
-﻿import React, { useState, useEffect } from "react"
-import { Link } from "react-router-dom"
-import { Layout } from "../components/Layout"
-import { useOfflineContext } from "../context/OfflineContext"
-import { Clock, AlertCircle, CheckCircle } from "lucide-react"
-import { getStatusColor, formatStatusForDisplay } from "../utils/statusHelpers"
+﻿import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Layout } from '../components/Layout';
+import { useOfflineContext } from '../context/OfflineContext';
+import { Clock, AlertCircle, CheckCircle, FileText } from 'lucide-react';
+import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
+import { getStatusColor, formatStatusForDisplay } from '../utils/statusHelpers';
 
 export default function MyReportsPage() {
-  const { isOnline, persistenceLayer } = useOfflineContext()
-  const [reports, setReports] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
+  const { isOnline, persistenceLayer } = useOfflineContext();
+  const [reports, setReports] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    loadReports()
-  }, [])
+    loadReports();
+  }, []);
 
   const loadReports = async () => {
     try {
-      setLoading(true)
-      const user = JSON.parse(localStorage.getItem("user"))
+      setLoading(true);
+      const user = JSON.parse(localStorage.getItem('user'));
       
       if (!persistenceLayer || !persistenceLayer.reports) {
-        setError("Offline storage not initialized yet")
-        return
+        setError('Offline storage not initialized yet');
+        return;
       }
       
-      // Get reports from IndexedDB
-      const localReports = await persistenceLayer.reports.getReportsByUserId(user.id)
-      
-      setReports(localReports || [])
+      const localReports = await persistenceLayer.reports.getReportsByUserId(user.id);
+      setReports(localReports || []);
     } catch (err) {
-      console.error("Failed to load reports:", err)
-      setError(err.message || "Failed to load reports")
+      console.error('Failed to load reports:', err);
+      setError(err.message || 'Failed to load reports');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  const getPriorityColor = (priority) => {
-    switch (priority) {
-      case "high": return "#ef4444"
-      case "medium": return "#f59e0b"
-      case "low": return "#10b981"
-      default: return "#6b7280"
-    }
-  }
+  const getPriorityBadge = (priority) => {
+    if (priority !== 'high') return null;
+    
+    return (
+      <div style={{
+        padding: '6px 12px',
+        background: colors.priorityBackground,
+        color: colors.priorityText,
+        borderRadius: borderRadius.pill,
+        fontSize: typography.label,
+        fontWeight: typography.semiBold,
+      }}>
+        High priority
+      </div>
+    );
+  };
 
-  const getSyncStatusBadge = (syncStatus) => {
-    switch (syncStatus) {
-      case "pending_initial_sync":
-        return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "4px 8px", background: "#fef3c7", color: "#92400e", borderRadius: "6px", fontSize: "12px" }}>
-            <Clock size={12} />
-            Pending Sync
-          </span>
-        )
-      case "pending_sync":
-        return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "4px 8px", background: "#fef3c7", color: "#92400e", borderRadius: "6px", fontSize: "12px" }}>
-            <Clock size={12} />
-            Changes Pending
-          </span>
-        )
-      case "synced":
-      case "in_sync":
-        return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "4px 8px", background: "#d1fae5", color: "#065f46", borderRadius: "6px", fontSize: "12px" }}>
-            <CheckCircle size={12} />
-            Synced
-          </span>
-        )
-      case "conflicted":
-        return (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "4px 8px", background: "#fee2e2", color: "#991b1b", borderRadius: "6px", fontSize: "12px" }}>
-            <AlertCircle size={12} />
-            Conflict
-          </span>
-        )
-      default:
-        return null
-    }
-  }
+  const getSyncBadge = (syncStatus) => {
+    const configs = {
+      pending_initial_sync: {
+        icon: Clock,
+        text: 'Pending sync',
+        bgColor: '#FEF3C7',
+        textColor: '#92400E',
+      },
+      pending_sync: {
+        icon: Clock,
+        text: 'Changes pending',
+        bgColor: '#FEF3C7',
+        textColor: '#92400E',
+      },
+      synced: {
+        icon: CheckCircle,
+        text: 'Synced',
+        bgColor: '#D1FAE5',
+        textColor: '#065F46',
+      },
+      in_sync: {
+        icon: CheckCircle,
+        text: 'Synced',
+        bgColor: '#D1FAE5',
+        textColor: '#065F46',
+      },
+      conflicted: {
+        icon: AlertCircle,
+        text: 'Conflict',
+        bgColor: '#FEE2E2',
+        textColor: '#991B1B',
+      },
+    };
 
-  const formatDate = (timestamp) => {
-    if (!timestamp) return "N/A"
-    const date = new Date(timestamp)
-    return date.toLocaleDateString() + " " + date.toLocaleTimeString()
-  }
+    const config = configs[syncStatus];
+    if (!config) return null;
+
+    const Icon = config.icon;
+    
+    return (
+      <div style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '6px',
+        padding: '6px 12px',
+        background: config.bgColor,
+        color: config.textColor,
+        borderRadius: borderRadius.pill,
+        fontSize: typography.label,
+        fontWeight: typography.semiBold,
+      }}>
+        <Icon size={14} />
+        <span>{config.text}</span>
+      </div>
+    );
+  };
 
   if (loading) {
     return (
       <Layout>
-        <div style={{ padding: "var(--spacing-6)", textAlign: "center" }}>
-          <p>Loading reports...</p>
+        <div style={{ padding: '48px', textAlign: 'center', color: colors.mutedSecondary }}>
+          Loading your reports...
         </div>
       </Layout>
-    )
+    );
   }
 
   return (
     <Layout>
-      <div style={{ padding: "var(--spacing-6)" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--spacing-6)" }}>
-          <h1 style={{ fontSize: "var(--font-size-3xl)", fontWeight: "700" }}>My Reports</h1>
+      {/* Page Title */}
+      <div style={{ marginBottom: '24px' }}>
+        <h1 style={{
+          fontSize: typography.pageTitle,
+          fontWeight: typography.bold,
+          color: colors.mainDark,
+          marginBottom: '8px',
+        }}>
+          My issues
+        </h1>
+        <p style={{
+          fontSize: typography.metadata,
+          color: colors.mutedSecondary,
+        }}>
+          Issues you've reported
+        </p>
+      </div>
+
+      {/* Offline Warning */}
+      {!isOnline && (
+        <div style={{
+          padding: spacing.lg,
+          background: '#FEF3C7',
+          border: \1px solid \\,
+          borderRadius: borderRadius.sm,
+          marginBottom: '24px',
+          fontSize: typography.metadata,
+          color: '#92400E',
+        }}>
+          You're offline. Showing locally stored reports. Some data may not be up to date.
+        </div>
+      )}
+
+      {error && (
+        <div style={{
+          padding: spacing.lg,
+          background: colors.priorityBackground,
+          border: \1px solid \\,
+          borderRadius: borderRadius.sm,
+          marginBottom: '24px',
+          fontSize: typography.metadata,
+          color: colors.priorityText,
+        }}>
+          {error}
+        </div>
+      )}
+
+      {reports.length === 0 ? (
+        <div style={{
+          ...components.card,
+          textAlign: 'center',
+          padding: '64px 32px',
+        }}>
+          <FileText size={48} strokeWidth={1.5} style={{ margin: '0 auto 16px', color: colors.subtleBorder }} />
+          <h2 style={{
+            fontSize: typography.cardHeading,
+            fontWeight: typography.semiBold,
+            color: colors.mainDark,
+            marginBottom: '8px',
+          }}>
+            No issues yet
+          </h2>
+          <p style={{
+            fontSize: typography.metadata,
+            color: colors.mutedSecondary,
+            marginBottom: '20px',
+          }}>
+            Start by reporting your first field issue
+          </p>
           <Link 
             to="/reports/create"
-            style={{ padding: "var(--spacing-3) var(--spacing-6)", background: "var(--color-primary)", color: "white", borderRadius: "8px", textDecoration: "none", fontWeight: "500" }}
+            style={{
+              display: 'inline-block',
+              padding: \12px \\,
+              background: colors.primaryGreen,
+              color: colors.white,
+              borderRadius: borderRadius.sm,
+              fontSize: typography.bodyText,
+              fontWeight: typography.semiBold,
+              textDecoration: 'none',
+            }}
           >
-            Create Report
+            Report issue
           </Link>
         </div>
-
-        {!isOnline && (
-          <div style={{ padding: "var(--spacing-4)", background: "#fef3c7", border: "1px solid #fbbf24", borderRadius: "8px", marginBottom: "var(--spacing-4)" }}>
-            <p style={{ fontSize: "var(--font-size-sm)", color: "#92400e" }}>
-              You're offline. Showing locally stored reports. Some data may not be up to date.
-            </p>
-          </div>
-        )}
-
-        {error && (
-          <div style={{ padding: "var(--spacing-4)", background: "#fee2e2", border: "1px solid #ef4444", borderRadius: "8px", marginBottom: "var(--spacing-4)", color: "#991b1b" }}>
-            {error}
-          </div>
-        )}
-
-        {reports.length === 0 ? (
-          <div style={{ padding: "var(--spacing-8)", textAlign: "center", background: "white", borderRadius: "8px", border: "1px solid var(--color-gray-200)" }}>
-            <p style={{ color: "var(--color-gray-600)", marginBottom: "var(--spacing-4)" }}>No reports found</p>
-            <Link 
-              to="/reports/create"
-              style={{ padding: "var(--spacing-3) var(--spacing-6)", background: "var(--color-primary)", color: "white", borderRadius: "8px", textDecoration: "none", fontWeight: "500" }}
+      ) : (
+        <div style={components.card}>
+          {reports.map((report, index) => (
+            <Link
+              key={report.id}
+              to={\/reports/\\}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '16px 0',
+                borderTop: index > 0 ? \1px solid \\ : 'none',
+                textDecoration: 'none',
+                color: 'inherit',
+              }}
             >
-              Create Your First Report
+              <div style={{ flex: 1 }}>
+                <div style={{
+                  fontSize: typography.bodyText,
+                  fontWeight: typography.semiBold,
+                  color: colors.mainDark,
+                  marginBottom: '6px',
+                }}>
+                  {report.title}
+                </div>
+                <div style={{
+                  fontSize: typography.metadata,
+                  color: colors.mutedSecondary,
+                }}>
+                  FT-{report.id} · Created {new Date(report.createdAt).toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    year: 'numeric'
+                  })}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
+                {/* Priority Badge */}
+                {getPriorityBadge(report.priority)}
+
+                {/* Status Badge */}
+                <div style={{
+                  padding: '6px 12px',
+                  background: \\15\,
+                  color: getStatusColor(report.status),
+                  borderRadius: borderRadius.pill,
+                  fontSize: typography.label,
+                  fontWeight: typography.semiBold,
+                  minWidth: '90px',
+                  textAlign: 'center',
+                }}>
+                  {formatStatusForDisplay(report.status)}
+                </div>
+
+                {/* Sync Status Badge */}
+                {getSyncBadge(report.syncStatus)}
+              </div>
             </Link>
+          ))}
+
+          {/* Results Count */}
+          <div style={{
+            marginTop: '20px',
+            paddingTop: '16px',
+            borderTop: \1px solid \\,
+            fontSize: typography.metadata,
+            color: colors.mutedSecondary,
+            textAlign: 'center',
+          }}>
+            {reports.length} issue{reports.length !== 1 ? 's' : ''}
           </div>
-        ) : (
-          <div style={{ background: "white", borderRadius: "8px", border: "1px solid var(--color-gray-200)", overflow: "hidden" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead style={{ background: "var(--color-gray-50)", borderBottom: "1px solid var(--color-gray-200)" }}>
-                <tr>
-                  <th style={{ padding: "var(--spacing-3)", textAlign: "left", fontWeight: "600", fontSize: "var(--font-size-sm)" }}>Title</th>
-                  <th style={{ padding: "var(--spacing-3)", textAlign: "left", fontWeight: "600", fontSize: "var(--font-size-sm)" }}>Priority</th>
-                  <th style={{ padding: "var(--spacing-3)", textAlign: "left", fontWeight: "600", fontSize: "var(--font-size-sm)" }}>Status</th>
-                  <th style={{ padding: "var(--spacing-3)", textAlign: "left", fontWeight: "600", fontSize: "var(--font-size-sm)" }}>Sync Status</th>
-                  <th style={{ padding: "var(--spacing-3)", textAlign: "left", fontWeight: "600", fontSize: "var(--font-size-sm)" }}>Created</th>
-                </tr>
-              </thead>
-              <tbody>
-                {reports.map((report) => (
-                  <tr key={report.id} style={{ borderBottom: "1px solid var(--color-gray-100)" }}>
-                    <td style={{ padding: "var(--spacing-3)" }}>
-                      <Link 
-                        to={/reports/}
-                        style={{ color: "var(--color-primary)", textDecoration: "none", fontWeight: "500" }}
-                      >
-                        {report.title}
-                      </Link>
-                    </td>
-                    <td style={{ padding: "var(--spacing-3)" }}>
-                      <span style={{ display: "inline-block", width: "8px", height: "8px", borderRadius: "50%", background: getPriorityColor(report.priority), marginRight: "8px" }}></span>
-                      {report.priority}
-                    </td>
-                    <td style={{ padding: "var(--spacing-3)" }}>
-                      <span style={{ padding: "4px 8px", borderRadius: "12px", fontSize: "12px", fontWeight: "500", background: ${getStatusColor(report.status)}20, color: getStatusColor(report.status) }}>
-                        {formatStatusForDisplay(report.status)}
-                      </span>
-                    </td>
-                    <td style={{ padding: "var(--spacing-3)" }}>
-                      {getSyncStatusBadge(report.syncStatus)}
-                    </td>
-                    <td style={{ padding: "var(--spacing-3)", fontSize: "var(--font-size-sm)", color: "var(--color-gray-600)" }}>
-                      {formatDate(report.createdAt)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </Layout>
-  )
+  );
 }
