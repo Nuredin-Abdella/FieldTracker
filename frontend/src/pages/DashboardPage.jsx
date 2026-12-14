@@ -1,12 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
+import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
+import OfflineContext from '../context/OfflineContext';
 import { reportAPI } from '../services/api';
+import { formatStatusForDisplay, getStatusColor, getStatusBackgroundColor } from '../utils/statusHelpers';
+import { SyncStatusBadge } from '../components/SyncStatusBadge';
 import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
 import { FileText, TrendingUp, Clock, CheckCircle } from 'lucide-react';
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const offlineContext = useContext(OfflineContext);
+  const isOnline = offlineContext?.isOnline !== false;
+  const persistenceLayer = offlineContext?.persistenceLayer;
+
   const [stats, setStats] = useState({
     total: 0,
     draft: 0,
@@ -14,7 +22,7 @@ export default function DashboardPage() {
     assigned: 0,
     inProgress: 0,
     resolved: 0,
-    rejected: 0,
+    rejected: 0
   });
   const [recentReports, setRecentReports] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,9 +31,39 @@ export default function DashboardPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await reportAPI.getReports({ limit: 1000 });
-        const reports = response.data.data.reports || [];
-        
+        setLoading(true);
+        setError('');
+
+        const mergedMap = new Map();
+        if (persistenceLayer?.reports && user?.id) {
+          const localReports = await persistenceLayer.reports.getReportsByUserId(user.id);
+          (localReports || []).forEach((r) => {
+            if (!r.isDeleted) {
+              mergedMap.set(r.id, { ...r, syncStatus: r.syncStatus || 'queued' });
+            }
+          });
+        }
+
+        if (isOnline) {
+          try {
+            const response = await reportAPI.getReports({ limit: 100 });
+            const serverReports = response.data?.data?.reports || response.data?.reports || [];
+            serverReports.forEach((srv) => {
+              const local = mergedMap.get(srv.id);
+              if (local && ['queued', 'synchronizing', 'pending_retry', 'failed', 'conflict'].includes(local.syncStatus)) {
+                mergedMap.set(srv.id, { ...srv, ...local });
+              } else {
+                mergedMap.set(srv.id, { ...srv, syncStatus: 'synchronized' });
+              }
+            });
+          } catch (apiErr) {
+            if (mergedMap.size === 0) {
+              setError('Failed to load dashboard data from server');
+            }
+          }
+        }
+
+        const reports = Array.from(mergedMap.values());
         setStats({
           total: reports.length,
           draft: reports.filter((r) => r.status === 'draft').length,
@@ -33,12 +71,11 @@ export default function DashboardPage() {
           assigned: reports.filter((r) => r.status === 'assigned').length,
           inProgress: reports.filter((r) => r.status === 'in_progress').length,
           resolved: reports.filter((r) => r.status === 'resolved').length,
-          rejected: reports.filter((r) => r.status === 'rejected').length,
+          rejected: reports.filter((r) => r.status === 'rejected').length
         });
 
-        // Get recent reports
-        const sortedReports = [...reports].sort((a, b) => 
-          new Date(b.createdAt) - new Date(a.createdAt)
+        const sortedReports = [...reports].sort(
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
         );
         setRecentReports(sortedReports.slice(0, 5));
       } catch (err) {
@@ -49,7 +86,7 @@ export default function DashboardPage() {
     };
 
     fetchData();
-  }, []);
+  }, [user?.id, isOnline, persistenceLayer]);
 
   if (loading) {
     return (
@@ -61,260 +98,211 @@ export default function DashboardPage() {
     );
   }
 
+  const isCoordinator = user?.role === 'coordinator';
+
   return (
     <Layout>
-      {/* Page Title */}
-      <h1 style={{
-        fontSize: typography.pageTitle,
-        fontWeight: typography.bold,
-        color: colors.mainDark,
-        marginBottom: '24px',
-      }}>
-        Overview
-      </h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+        <div>
+          <h1 style={{ fontSize: typography.pageTitle, fontWeight: typography.bold, color: colors.mainDark, marginBottom: '4px' }}>
+            {isCoordinator ? 'Coordinator Dashboard' : 'Field Worker Dashboard'}
+          </h1>
+          <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
+            {isCoordinator
+              ? 'Monitor incoming field reports, assign workers, and manage resolution workflow'
+              : 'Create field reports online or offline and track synchronization progress'}
+          </p>
+        </div>
+        {isCoordinator ? (
+          <Link
+            to="/reports/all"
+            style={{
+              padding: '10px 18px',
+              background: colors.primaryGreen,
+              color: colors.white,
+              borderRadius: borderRadius.sm,
+              textDecoration: 'none',
+              fontSize: typography.bodyText,
+              fontWeight: typography.semiBold
+            }}
+          >
+            Review All Reports
+          </Link>
+        ) : (
+          <Link
+            to="/reports/create"
+            style={{
+              padding: '10px 18px',
+              background: colors.primaryGreen,
+              color: colors.white,
+              borderRadius: borderRadius.sm,
+              textDecoration: 'none',
+              fontSize: typography.bodyText,
+              fontWeight: typography.semiBold
+            }}
+          >
+            + Report Issue
+          </Link>
+        )}
+      </div>
 
       {error && (
-        <div style={{
-          padding: spacing.lg,
-          background: colors.priorityBackground,
-          color: colors.priorityText,
-          borderRadius: borderRadius.sm,
-          marginBottom: '24px',
-          fontSize: typography.bodyText,
-        }}>
+        <div
+          style={{
+            padding: spacing.lg,
+            background: colors.priorityBackground,
+            color: colors.priorityText,
+            borderRadius: borderRadius.sm,
+            marginBottom: '24px',
+            fontSize: typography.bodyText
+          }}
+        >
           {error}
         </div>
       )}
 
-      {/* Stats Grid */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(4, 1fr)',
-        gap: spacing.lg,
-        marginBottom: '32px',
-      }}>
-        {/* Total Issues */}
-        <div style={{
-          ...components.card,
-          padding: '20px',
-        }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gap: spacing.lg,
+          marginBottom: '32px'
+        }}
+      >
+        <div style={{ ...components.card, padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{
-              fontSize: typography.metadata,
-              color: colors.mutedSecondary,
-              fontWeight: typography.medium,
-            }}>
+            <span style={{ fontSize: typography.metadata, color: colors.mutedSecondary, fontWeight: typography.medium }}>
               Total issues
             </span>
             <FileText size={18} strokeWidth={1.5} color={colors.primaryGreen} />
           </div>
-          <div style={{
-            fontSize: '32px',
-            fontWeight: typography.bold,
-            color: colors.mainDark,
-          }}>
+          <div style={{ fontSize: '32px', fontWeight: typography.bold, color: colors.mainDark }}>
             {stats.total}
           </div>
-          <div style={{
-            fontSize: typography.supporting,
-            color: colors.mutedSecondary,
-            marginTop: '4px',
-          }}>
-            All time
+          <div style={{ fontSize: typography.supporting, color: colors.mutedSecondary, marginTop: '4px' }}>
+            {stats.draft} draft(s)
           </div>
         </div>
 
-        {/* Open Issues */}
-        <div style={{
-          ...components.card,
-          padding: '20px',
-        }}>
+        <div style={{ ...components.card, padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{
-              fontSize: typography.metadata,
-              color: colors.mutedSecondary,
-              fontWeight: typography.medium,
-            }}>
-              Open issues
+            <span style={{ fontSize: typography.metadata, color: colors.mutedSecondary, fontWeight: typography.medium }}>
+              Submitted / Assigned
             </span>
             <TrendingUp size={18} strokeWidth={1.5} color={colors.activityAmber} />
           </div>
-          <div style={{
-            fontSize: '32px',
-            fontWeight: typography.bold,
-            color: colors.mainDark,
-          }}>
+          <div style={{ fontSize: '32px', fontWeight: typography.bold, color: colors.mainDark }}>
             {stats.submitted + stats.assigned}
           </div>
-          <div style={{
-            fontSize: typography.supporting,
-            color: colors.mutedSecondary,
-            marginTop: '4px',
-          }}>
+          <div style={{ fontSize: typography.supporting, color: colors.mutedSecondary, marginTop: '4px' }}>
             Need attention
           </div>
         </div>
 
-        {/* In Progress */}
-        <div style={{
-          ...components.card,
-          padding: '20px',
-        }}>
+        <div style={{ ...components.card, padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{
-              fontSize: typography.metadata,
-              color: colors.mutedSecondary,
-              fontWeight: typography.medium,
-            }}>
+            <span style={{ fontSize: typography.metadata, color: colors.mutedSecondary, fontWeight: typography.medium }}>
               In progress
             </span>
             <Clock size={18} strokeWidth={1.5} color={colors.activityBlue} />
           </div>
-          <div style={{
-            fontSize: '32px',
-            fontWeight: typography.bold,
-            color: colors.mainDark,
-          }}>
+          <div style={{ fontSize: '32px', fontWeight: typography.bold, color: colors.mainDark }}>
             {stats.inProgress}
           </div>
-          <div style={{
-            fontSize: typography.supporting,
-            color: colors.mutedSecondary,
-            marginTop: '4px',
-          }}>
+          <div style={{ fontSize: typography.supporting, color: colors.mutedSecondary, marginTop: '4px' }}>
             Being worked on
           </div>
         </div>
 
-        {/* Resolved */}
-        <div style={{
-          ...components.card,
-          padding: '20px',
-        }}>
+        <div style={{ ...components.card, padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{
-              fontSize: typography.metadata,
-              color: colors.mutedSecondary,
-              fontWeight: typography.medium,
-            }}>
+            <span style={{ fontSize: typography.metadata, color: colors.mutedSecondary, fontWeight: typography.medium }}>
               Resolved
             </span>
             <CheckCircle size={18} strokeWidth={1.5} color={colors.primaryGreen} />
           </div>
-          <div style={{
-            fontSize: '32px',
-            fontWeight: typography.bold,
-            color: colors.mainDark,
-          }}>
+          <div style={{ fontSize: '32px', fontWeight: typography.bold, color: colors.mainDark }}>
             {stats.resolved}
           </div>
-          <div style={{
-            fontSize: typography.supporting,
-            color: colors.mutedSecondary,
-            marginTop: '4px',
-          }}>
-            Completed
+          <div style={{ fontSize: typography.supporting, color: colors.mutedSecondary, marginTop: '4px' }}>
+            {stats.rejected} rejected
           </div>
         </div>
       </div>
 
-      {/* Recent Issues */}
       <div style={components.card}>
-        <h2 style={{
-          fontSize: typography.cardHeading,
-          fontWeight: typography.semiBold,
-          color: colors.mainDark,
-          marginBottom: '16px',
-        }}>
+        <h2 style={{ fontSize: typography.cardHeading, fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '16px' }}>
           Recent issues
         </h2>
 
         {recentReports.length === 0 ? (
-          <div style={{
-            textAlign: 'center',
-            padding: '48px',
-            color: colors.mutedSecondary,
-            fontSize: typography.bodyText,
-          }}>
+          <div style={{ textAlign: 'center', padding: '48px', color: colors.mutedSecondary, fontSize: typography.bodyText }}>
             No issues yet
           </div>
         ) : (
           <div>
             {recentReports.map((report, index) => (
-              <a
+              <Link
                 key={report.id}
-                href={`/reports/${report.id}`}
+                to={`/reports/${report.id}`}
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '10px',
                   padding: '14px 0',
                   borderTop: index > 0 ? `1px solid ${colors.subtleBorder}` : 'none',
                   textDecoration: 'none',
-                  color: 'inherit',
+                  color: 'inherit'
                 }}
               >
-                <div style={{ flex: 1 }}>
-                  <div style={{
-                    fontSize: typography.bodyText,
-                    fontWeight: typography.medium,
-                    color: colors.mainDark,
-                    marginBottom: '4px',
-                  }}>
+                <div style={{ flex: 1, minWidth: '200px' }}>
+                  <div style={{ fontSize: typography.bodyText, fontWeight: typography.medium, color: colors.mainDark, marginBottom: '4px' }}>
                     {report.title}
                   </div>
-                  <div style={{
-                    fontSize: typography.metadata,
-                    color: colors.mutedSecondary,
-                  }}>
-                    FT-{report.id} � {report.creator?.fullName || report.creator?.email || 'Unknown'}
+                  <div style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
+                    FT-{report.id?.slice(0, 8)} • {report.creator?.fullName || report.creator?.email || user?.fullName || 'Field Worker'}
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
-                  {/* Priority Badge */}
-                  {report.priority === 'high' && (
-                    <div style={{
-                      padding: '4px 10px',
-                      background: colors.priorityBackground,
-                      color: colors.priorityText,
-                      borderRadius: borderRadius.pill,
-                      fontSize: typography.supporting,
-                      fontWeight: typography.semiBold,
-                    }}>
-                      High
+                <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' }}>
+                  {['high', 'critical'].includes(report.priority) && (
+                    <div
+                      style={{
+                        padding: '4px 10px',
+                        background: colors.priorityBackground,
+                        color: colors.priorityText,
+                        borderRadius: borderRadius.pill,
+                        fontSize: typography.supporting,
+                        fontWeight: typography.semiBold,
+                        textTransform: 'capitalize'
+                      }}
+                    >
+                      {report.priority}
                     </div>
                   )}
 
-                  {/* Status Badge */}
-                  <div style={{
-                    padding: '4px 10px',
-                    background: colors.metadataSurface,
-                    color: colors.mutedSecondary,
-                    borderRadius: borderRadius.pill,
-                    fontSize: typography.supporting,
-                    fontWeight: typography.medium,
-                  }}>
-                    {report.status === 'draft' ? 'Draft' :
-                     report.status === 'submitted' ? 'Open' :
-                     report.status === 'in_progress' ? 'In Progress' :
-                     report.status === 'resolved' ? 'Resolved' : report.status}
+                  <div
+                    style={{
+                      padding: '4px 10px',
+                      background: getStatusBackgroundColor(report.status),
+                      color: getStatusColor(report.status),
+                      borderRadius: borderRadius.pill,
+                      fontSize: typography.supporting,
+                      fontWeight: typography.semiBold
+                    }}
+                  >
+                    {formatStatusForDisplay(report.status)}
                   </div>
 
-                  {/* Timestamp */}
-                  <div style={{
-                    fontSize: typography.supporting,
-                    color: colors.mutedSecondary,
-                    minWidth: '80px',
-                    textAlign: 'right',
-                  }}>
-                    {new Date(report.createdAt).toLocaleDateString('en-US', { 
-                      month: 'short', 
-                      day: 'numeric' 
-                    })}
+                  <SyncStatusBadge syncStatus={report.syncStatus || 'synchronized'} />
+
+                  <div style={{ fontSize: typography.supporting, color: colors.mutedSecondary, minWidth: '70px', textAlign: 'right' }}>
+                    {new Date(report.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </div>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         )}

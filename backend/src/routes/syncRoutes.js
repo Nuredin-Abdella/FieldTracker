@@ -8,100 +8,111 @@ const router = express.Router();
 router.use(authenticate);
 
 /**
- * POST /api/sync
+ * POST /api/v1/sync
  * Process a batch of operations from a client for synchronization
- * 
- * Request body:
- * {
- *   operations: [
- *     {
- *       id: uuid,
- *       reportId: uuid,
- *       operationType: "create|update|delete",
- *       reportData: {...},
- *       localVersionNumber: number,
- *       serverVersionNumber: number,
- *       idempotencyKey: string
- *     }
- *   ]
- * }
- * 
- * Response:
- * {
- *   success: boolean,
- *   data: {
- *     syncId: uuid,
- *     processedCount: number,
- *     successCount: number,
- *     conflictCount: number,
- *     failureCount: number,
- *     results: [
- *       {
- *         operationId: uuid,
- *         status: "success|conflict|failure",
- *         reportId: uuid,
- *         serverVersion: number,
- *         conflict: {...},
- *         error: string
- *       }
- *     ]
- *   }
- * }
  */
 router.post("/", async (req, res) => {
   try {
-    const { operations } = req.body;
+    const { operations, deviceId } = req.body;
     const userId = req.user.id;
+    const userRole = req.user.role;
 
-    // Validate request
     if (!Array.isArray(operations)) {
       return res.status(400).json({
         success: false,
-        error: "Operations must be an array"
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Operations must be an array"
+        }
       });
     }
 
     if (operations.length > 1000) {
       return res.status(400).json({
         success: false,
-        error: "Cannot sync more than 1000 operations at once"
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Cannot sync more than 1000 operations at once"
+        }
       });
     }
 
-    // Process operations
-    const result = await SyncService.processOperations(operations, userId);
+    const result = await SyncService.processOperations(
+      operations,
+      userId,
+      userRole,
+      deviceId || "web"
+    );
 
     res.status(200).json(result);
   } catch (error) {
     console.error("[SyncRoutes] Error processing sync:", error);
     res.status(500).json({
       success: false,
-      error: "Failed to process sync",
-      details: error.message
+      error: {
+        code: "SERVER_ERROR",
+        message: "Failed to process sync"
+      }
     });
   }
 });
 
 /**
- * GET /api/sync/status
- * Get current sync status and pending operations count
+ * POST /api/v1/sync/resolve
+ * Resolve a sync conflict explicitly
+ */
+router.post("/resolve", async (req, res, next) => {
+  try {
+    const { reportId, strategy, clientData } = req.body;
+    if (!reportId || !strategy) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "reportId and strategy are required"
+        }
+      });
+    }
+
+    const resolved = await SyncService.resolveConflict(
+      reportId,
+      strategy,
+      clientData,
+      req.user.id,
+      req.user.role
+    );
+
+    res.status(200).json({
+      success: true,
+      data: resolved,
+      message: "Conflict resolved"
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * GET /api/v1/sync/status
+ * Get current sync status
  */
 router.get("/status", async (req, res) => {
   try {
-    const userId = req.user.id;
-
     res.status(200).json({
       success: true,
       data: {
         isOnline: true,
-        lastSyncTime: new Date(),
-        pendingOperations: 0
+        lastSyncTime: new Date().toISOString()
       }
     });
   } catch (error) {
+    console.error("[SyncRoutes] Error getting sync status:", error);
     res.status(500).json({
       success: false,
-      error: "Failed to get sync status"
+      error: {
+        code: "SERVER_ERROR",
+        message: "Failed to get sync status"
+      }
     });
   }
 });

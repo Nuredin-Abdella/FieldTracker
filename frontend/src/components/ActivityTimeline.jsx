@@ -43,9 +43,9 @@ const getActivityDescription = (activity) => {
     case 'create':
       return 'Report created';
     case 'update':
-      return fieldModified ? `${fieldModified} updated: ${oldValue} ? ${newValue}` : 'Report updated';
+      return fieldModified ? `${fieldModified} updated: ${oldValue} → ${newValue}` : 'Report updated';
     case 'status_change':
-      return `Status changed: ${oldValue} ? ${newValue}`;
+      return `Status changed: ${oldValue} → ${newValue}`;
     case 'sync':
       return details?.action ? `Synced: ${details.action}` : 'Synchronized with server';
     case 'conflict_resolution':

@@ -540,8 +540,7 @@ describe('DraftManager - Auto-Save Timer (Task 7)', () => {
       expect(mockDraftsStore.put).not.toHaveBeenCalled();
 
       // Advance time by 30 seconds
-      vi.advanceTimersByTime(30000);
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(30000);
 
       // Should have called put at least once
       expect(mockDraftsStore.put).toHaveBeenCalled();
@@ -566,8 +565,7 @@ describe('DraftManager - Auto-Save Timer (Task 7)', () => {
       DraftManager.startAutoSave('draft-id', 5000);
 
       // Advance time by 5 seconds
-      vi.advanceTimersByTime(5000);
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(5000);
 
       expect(mockDraftsStore.put).toHaveBeenCalled();
       
@@ -592,8 +590,7 @@ describe('DraftManager - Auto-Save Timer (Task 7)', () => {
 
       DraftManager.startAutoSave('draft-id', 5000);
 
-      vi.advanceTimersByTime(5000);
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(5000);
 
       const savedDraft = mockDraftsStore.put.mock.calls[0][0];
       expect(savedDraft.validationErrors).toBeDefined();
@@ -617,8 +614,7 @@ describe('DraftManager - Auto-Save Timer (Task 7)', () => {
 
       DraftManager.startAutoSave('draft-id', 5000);
 
-      vi.advanceTimersByTime(5000);
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(5000);
 
       const savedDraft = mockDraftsStore.put.mock.calls[0][0];
       expect(savedDraft.validationErrors.length).toBeGreaterThan(0);
@@ -646,8 +642,7 @@ describe('DraftManager - Auto-Save Timer (Task 7)', () => {
       DraftManager.startAutoSave('draft-id', 5000);
 
       // First save
-      vi.advanceTimersByTime(5000);
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(5000);
       const firstCallCount = mockDraftsStore.put.mock.calls.length;
 
       // Stop timer to avoid second interval
@@ -674,8 +669,7 @@ describe('DraftManager - Auto-Save Timer (Task 7)', () => {
       DraftManager.startAutoSave('draft-id', 5000);
 
       // First save
-      vi.advanceTimersByTime(5000);
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(5000);
       const firstCallCount = mockDraftsStore.put.mock.calls.length;
 
       // Update draft content
@@ -683,8 +677,7 @@ describe('DraftManager - Auto-Save Timer (Task 7)', () => {
       mockDraftsStore.get.mockResolvedValue(draft);
 
       // Second interval with changed draft
-      vi.advanceTimersByTime(5000);
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(5000);
       const secondCallCount = mockDraftsStore.put.mock.calls.length;
 
       // Should save again because content changed
@@ -710,8 +703,7 @@ describe('DraftManager - Auto-Save Timer (Task 7)', () => {
 
       DraftManager.startAutoSave('draft-id', 5000);
 
-      vi.advanceTimersByTime(5000);
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(5000);
 
       const savedDraft = mockDraftsStore.put.mock.calls[0][0];
       expect(savedDraft.lastAutoSaveAt).toBeDefined();
@@ -866,8 +858,7 @@ describe('DraftManager - Auto-Save Timer (Task 7)', () => {
 
       DraftManager.startAutoSave('draft-id', 5000);
 
-      vi.advanceTimersByTime(5000);
-      await vi.runAllTimersAsync();
+      await vi.advanceTimersByTimeAsync(5000);
 
       expect(listener).toHaveBeenCalledWith('draft-auto-saved', expect.any(Object));
       

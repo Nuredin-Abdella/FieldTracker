@@ -45,8 +45,9 @@ CREATE TABLE IF NOT EXISTS reports (
   location_address VARCHAR(500),
   
   priority VARCHAR(50) NOT NULL DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high', 'critical')),
-  status VARCHAR(50) NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'in_progress', 'resolved', 'duplicate', 'invalid')),
-  category VARCHAR(100),
+  status VARCHAR(50) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'submitted', 'assigned', 'in_progress', 'resolved', 'rejected')),
+  category VARCHAR(100) NOT NULL CHECK (category IN ('broken_water_point', 'damaged_equipment', 'service_interruption', 'safety_concern', 'maintenance_required')),
+  assigned_to UUID REFERENCES users(id) ON DELETE SET NULL,
   
   local_version_number INT NOT NULL DEFAULT 1,
   server_version_number INT NOT NULL DEFAULT 1,
@@ -303,6 +304,27 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX idx_sessions_user_id ON sessions(user_id);
 CREATE INDEX idx_sessions_expires_at ON sessions(expires_at);
 CREATE INDEX idx_sessions_device_id ON sessions(device_id);
+
+-- ============================================================================
+-- TABLE 10: PROCESSED OPERATIONS (Sync Idempotency)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS processed_operations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  idempotency_key VARCHAR(255) NOT NULL UNIQUE,
+  operation_id UUID UNIQUE,
+  report_id UUID REFERENCES reports(id) ON DELETE SET NULL,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  operation_type VARCHAR(50) NOT NULL CHECK (operation_type IN ('create', 'update', 'delete')),
+  result_status VARCHAR(50) NOT NULL CHECK (result_status IN ('success', 'conflict', 'failure')),
+  server_version INT,
+  response_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_processed_operations_key ON processed_operations(idempotency_key);
+CREATE INDEX idx_processed_operations_operation_id ON processed_operations(operation_id);
+CREATE INDEX idx_processed_operations_report_id ON processed_operations(report_id);
+CREATE INDEX idx_processed_operations_user_id ON processed_operations(user_id);
 
 -- ============================================================================
 -- END OF SCHEMA

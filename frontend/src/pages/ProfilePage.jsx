@@ -1,7 +1,11 @@
 import React from 'react';
-import { User as UserIcon, Mail, Calendar, Shield } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { User as UserIcon, Mail, Calendar, Shield, Phone, Key } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
+import { formatRoleLabel } from '../utils/roleHelpers';
+import { RoleBadge, AccountStatusBadge } from '../components/RoleAndStatusBadges';
+import { colors, borderRadius, typography } from '../theme/designSystem';
 
 export default function ProfilePage() {
   const { user } = useAuth();
@@ -19,27 +23,48 @@ export default function ProfilePage() {
   return (
     <Layout>
       <div style={{ padding: '24px', maxWidth: '800px', margin: '0 auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px' }}>
-          <UserIcon size={32} />
-          <h1 style={{ margin: 0, fontSize: '24px', fontWeight: '600' }}>Profile</h1>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '32px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <UserIcon size={32} color={colors.primaryGreen} />
+            <h1 style={{ margin: 0, fontSize: '24px', fontWeight: '600', color: colors.mainDark }}>Profile</h1>
+          </div>
+          <Link
+            to="/change-password"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '9px 14px',
+              background: colors.white,
+              border: `1px solid ${colors.subtleBorder}`,
+              borderRadius: borderRadius.sm,
+              fontSize: typography.metadata,
+              fontWeight: typography.semiBold,
+              color: colors.mainDark,
+              textDecoration: 'none'
+            }}
+          >
+            <Key size={14} /> Change Password
+          </Link>
         </div>
 
-        <div style={{ background: 'white', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '24px' }}>
-          <div style={{ marginBottom: '24px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '80px', height: '80px', borderRadius: '50%', background: '#667eea', color: 'white', fontSize: '32px', fontWeight: '600', margin: '0 auto 16px' }}>
+        <div style={{ background: 'white', border: `1px solid ${colors.subtleBorder}`, borderRadius: '16px', padding: '24px' }}>
+          <div style={{ marginBottom: '24px', textAlign: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '80px', height: '80px', borderRadius: '50%', background: colors.primaryGreen, color: 'white', fontSize: '32px', fontWeight: '600', margin: '0 auto 16px' }}>
               {user.fullName ? user.fullName.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
             </div>
-            <h2 style={{ textAlign: 'center', margin: '0 0 8px', fontSize: '20px' }}>
+            <h2 style={{ textAlign: 'center', margin: '0 0 10px', fontSize: '20px', color: colors.mainDark }}>
               {user.fullName || 'User'}
             </h2>
-            <p style={{ textAlign: 'center', margin: 0, color: '#6b7280', fontSize: '14px' }}>
-              {user.role === 'coordinator' ? 'Coordinator' : 'Field Agent'}
-            </p>
+            <div style={{ display: 'inline-flex', gap: '8px', alignItems: 'center', justifyContent: 'center' }}>
+              <RoleBadge role={user.role} />
+              <AccountStatusBadge status={user.accountStatus || 'active'} />
+            </div>
           </div>
 
-          <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '24px' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '16px' }}>Account Information</h3>
-            
+          <div style={{ borderTop: `1px solid ${colors.subtleBorder}`, paddingTop: '24px' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '16px', color: colors.mainDark }}>Account Information</h3>
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <Mail size={18} style={{ color: '#6b7280' }} />
@@ -49,12 +74,22 @@ export default function ProfilePage() {
                 </div>
               </div>
 
+              {user.phoneNumber && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <Phone size={18} style={{ color: '#6b7280' }} />
+                  <div>
+                    <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '2px' }}>Phone Number</div>
+                    <div style={{ fontSize: '14px', fontWeight: '500' }}>{user.phoneNumber}</div>
+                  </div>
+                </div>
+              )}
+
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <Shield size={18} style={{ color: '#6b7280' }} />
                 <div>
                   <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '2px' }}>Role</div>
                   <div style={{ fontSize: '14px', fontWeight: '500' }}>
-                    {user.role === 'coordinator' ? 'Coordinator' : 'Field Agent'}
+                    {formatRoleLabel(user.role)}
                   </div>
                 </div>
               </div>
@@ -73,10 +108,10 @@ export default function ProfilePage() {
                   <div>
                     <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '2px' }}>Member Since</div>
                     <div style={{ fontSize: '14px', fontWeight: '500' }}>
-                      {new Date(user.createdAt).toLocaleDateString('en-US', { 
-                        year: 'numeric', 
-                        month: 'long', 
-                        day: 'numeric' 
+                      {new Date(user.createdAt).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
                       })}
                     </div>
                   </div>

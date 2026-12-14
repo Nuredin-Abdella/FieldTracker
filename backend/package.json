@@ -17,7 +17,8 @@
         "test:coverage": "vitest --coverage",
         "lint": "eslint src/**/*.js",
         "start": "node src/index.js",
-        "dev": "nodemon src/index.js"
+        "dev": "nodemon src/index.js",
+        "setup:admin": "node src/scripts/setupAdmin.js"
     },
     "dependencies": {
         "bcryptjs": "^2.4.3",

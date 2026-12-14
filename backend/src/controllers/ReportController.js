@@ -40,19 +40,24 @@ class ReportController {
     try {
       const userId = req.user.id;
       const userRole = req.user.role;
-      const { status, priority, search, limit = 20, offset = 0 } = req.query;
+      const { status, priority, category, location, search, limit = 20, offset = 0 } = req.query;
 
       const filters = {};
       if (status) filters.status = status;
       if (priority) filters.priority = priority;
+      if (category) filters.category = category;
+      if (location) filters.location = location;
       if (search) filters.search = search;
+
+      const parsedLimit = Math.min(Math.max(parseInt(limit, 10) || 20, 1), 100);
+      const parsedOffset = Math.max(parseInt(offset, 10) || 0, 0);
 
       const result = await ReportService.listReports(
         filters,
         userId,
         userRole,
-        Math.min(parseInt(limit), 100),
-        parseInt(offset)
+        parsedLimit,
+        parsedOffset
       );
 
       res.json({
@@ -87,7 +92,7 @@ class ReportController {
   static async deleteReport(req, res, next) {
     try {
       const { id } = req.params;
-      const { reason } = req.body;
+      const { reason } = req.body || {};
       const userId = req.user.id;
       const userRole = req.user.role;
 
@@ -107,8 +112,9 @@ class ReportController {
     try {
       const { id } = req.params;
       const userId = req.user.id;
+      const userRole = req.user.role;
 
-      const report = await ReportService.restoreReport(id, userId);
+      const report = await ReportService.restoreReport(id, userId, userRole);
 
       res.json({
         success: true,
@@ -123,10 +129,18 @@ class ReportController {
   static async changeStatus(req, res, next) {
     try {
       const { id } = req.params;
-      const { status, notes } = req.body;
+      const { status, notes, assignedTo } = req.validatedBody || req.body;
       const userId = req.user.id;
+      const userRole = req.user.role;
 
-      const report = await ReportService.changeStatus(id, status, userId, notes);
+      const report = await ReportService.changeStatus(
+        id,
+        status,
+        userId,
+        userRole,
+        notes,
+        assignedTo ? { assignedTo } : {}
+      );
 
       res.json({
         success: true,
@@ -145,12 +159,40 @@ class ReportController {
       const userRole = req.user.role;
       const { limit = 50, offset = 0 } = req.query;
 
-      const logs = await ReportService.getActivityLog(id, userId, userRole, Math.min(parseInt(limit), 100), parseInt(offset));
+      const logs = await ReportService.getActivityLog(
+        id,
+        userId,
+        userRole,
+        Math.min(parseInt(limit, 10) || 50, 100),
+        Math.max(parseInt(offset, 10) || 0, 0)
+      );
 
       res.json({
         success: true,
         data: logs,
         message: "Activity log retrieved"
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async getAllActivity(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const userRole = req.user.role;
+      const { actionType, limit = 50, offset = 0 } = req.query;
+
+      const logs = await ReportService.getAllActivityLogs(userId, userRole, {
+        actionType,
+        limit: Math.min(parseInt(limit, 10) || 50, 100),
+        offset: Math.max(parseInt(offset, 10) || 0, 0)
+      });
+
+      res.json({
+        success: true,
+        data: logs,
+        message: "Activity history retrieved"
       });
     } catch (err) {
       next(err);

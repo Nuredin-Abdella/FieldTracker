@@ -1,23 +1,36 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
-import api from '../services/api';
+import OfflineContext from '../context/OfflineContext';
+import { reportAPI } from '../services/api';
+import { getCategoryOptions } from '../utils/categoryHelpers';
+import { getAllowedTransitions, formatStatusForDisplay, requiresTransitionReason } from '../utils/statusHelpers';
 import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
 
 export default function EditReportPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const offlineContext = useContext(OfflineContext);
+  const persistenceLayer = offlineContext?.persistenceLayer;
+  const updateOfflineReport = offlineContext?.updateReport;
+  const isOnline = offlineContext?.isOnline !== false;
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [originalStatus, setOriginalStatus] = useState('draft');
+  const [isLocalOnly, setIsLocalOnly] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
+    category: 'broken_water_point',
     status: 'draft',
     priority: 'medium',
+    address: '',
+    notes: ''
   });
 
   useEffect(() => {
@@ -28,19 +41,49 @@ export default function EditReportPage() {
     try {
       setLoading(true);
       setError(null);
-      const response = await api.get(`/reports/${id}`);
-      const report = response.data.report;
-      
-      if (report.creator?.id !== user.id && user.role !== 'coordinator') {
+
+      let localReport = null;
+      if (persistenceLayer?.reports) {
+        localReport = await persistenceLayer.reports.readReport(id);
+      }
+
+      let report = null;
+      if (isOnline) {
+        try {
+          const response = await reportAPI.getReport(id);
+          report = response.data?.data || response.data?.report;
+        } catch {
+          if (localReport) {
+            report = localReport;
+            setIsLocalOnly(true);
+          }
+        }
+      } else if (localReport) {
+        report = localReport;
+        setIsLocalOnly(true);
+      }
+
+      if (!report) {
+        setError('Report not found');
+        return;
+      }
+
+      const creatorId = report.creatorId || report.creator_id || report.userId || report.creator?.id;
+      const isCoordinator = user?.role === 'coordinator' || user?.role === 'admin';
+      if (creatorId !== user?.id && !isCoordinator) {
         setError('You do not have permission to edit this report');
         return;
       }
 
+      setOriginalStatus(report.status || 'draft');
       setFormData({
-        title: report.title,
+        title: report.title || '',
         description: report.description || '',
-        status: report.status,
+        category: report.category || 'broken_water_point',
+        status: report.status || 'draft',
         priority: report.priority || 'medium',
+        address: report.location?.address || '',
+        notes: ''
       });
     } catch (err) {
       console.error('[EditReport] Error loading report:', err);
@@ -52,28 +95,70 @@ export default function EditReportPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (!formData.title.trim()) {
-      setError('Title is required');
+
+    if (formData.title.trim().length < 10) {
+      setError('Title must be at least 10 characters');
+      return;
+    }
+
+    if (formData.description.trim().length < 20) {
+      setError('Description must be at least 20 characters');
+      return;
+    }
+
+    if (
+      formData.status !== originalStatus &&
+      requiresTransitionReason(originalStatus, formData.status) &&
+      !formData.notes.trim()
+    ) {
+      setError('A reason is required for rejection or reopening');
       return;
     }
 
     setSaving(true);
     setError(null);
 
+    const payload = {
+      title: formData.title.trim(),
+      description: formData.description.trim(),
+      category: formData.category,
+      priority: formData.priority,
+      location: {
+        address: formData.address.trim() || null
+      }
+    };
+
+    if (formData.status !== originalStatus) {
+      payload.status = formData.status;
+      if (formData.notes.trim()) {
+        payload.notes = formData.notes.trim();
+      }
+    }
+
     try {
-      await api.put(`/reports/${id}`, formData);
+      if (isOnline && !isLocalOnly) {
+        await reportAPI.updateReport(id, payload);
+      } else if (updateOfflineReport) {
+        await updateOfflineReport(id, payload);
+      } else {
+        throw new Error('Offline update service unavailable');
+      }
       navigate(`/reports/${id}`);
     } catch (err) {
       console.error('[EditReport] Error saving:', err);
-      setError('Failed to save changes');
+      setError(
+        err.response?.data?.error?.message ||
+          err.response?.data?.message ||
+          err.message ||
+          'Failed to save changes'
+      );
       setSaving(false);
     }
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   if (loading) {
@@ -89,21 +174,19 @@ export default function EditReportPage() {
   if (error && !formData.title) {
     return (
       <Layout>
-        <div style={{
-          ...components.card,
-          textAlign: 'center',
-          padding: '48px',
-          color: colors.priorityText,
-        }}>
+        <div style={{ ...components.card, textAlign: 'center', padding: '48px', color: colors.priorityText }}>
           {error}
         </div>
       </Layout>
     );
   }
 
+  const categoryOptions = getCategoryOptions();
+  const allowedNext = getAllowedTransitions(originalStatus, user?.role);
+  const statusOptions = [originalStatus, ...allowedNext];
+
   return (
     <Layout>
-      {/* Back Link */}
       <div style={{ marginBottom: '20px' }}>
         <button
           onClick={() => navigate(`/reports/${id}`)}
@@ -117,7 +200,7 @@ export default function EditReportPage() {
             color: colors.primaryGreen,
             fontSize: typography.metadata,
             fontWeight: typography.medium,
-            cursor: 'pointer',
+            cursor: 'pointer'
           }}
         >
           <ArrowLeft size={16} strokeWidth={2} />
@@ -125,53 +208,37 @@ export default function EditReportPage() {
         </button>
       </div>
 
-      {/* Page Title */}
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{
-          fontSize: typography.pageTitle,
-          fontWeight: typography.bold,
-          color: colors.mainDark,
-          marginBottom: '8px',
-        }}>
+        <h1 style={{ fontSize: typography.pageTitle, fontWeight: typography.bold, color: colors.mainDark, marginBottom: '8px' }}>
           Edit issue
         </h1>
-        <p style={{
-          fontSize: typography.metadata,
-          color: colors.mutedSecondary,
-        }}>
-          Update issue details
+        <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
+          {isOnline && !isLocalOnly
+            ? 'Update issue details'
+            : 'Editing locally — changes will sync automatically when connectivity returns'}
         </p>
       </div>
 
       {error && (
-        <div style={{
-          padding: spacing.lg,
-          background: colors.priorityBackground,
-          border: `1px solid ${colors.subtleBorder}`,
-          borderRadius: borderRadius.sm,
-          marginBottom: '24px',
-          fontSize: typography.metadata,
-          color: colors.priorityText,
-        }}>
+        <div
+          style={{
+            padding: spacing.lg,
+            background: colors.priorityBackground,
+            border: `1px solid ${colors.priorityText}`,
+            borderRadius: borderRadius.sm,
+            marginBottom: '24px',
+            fontSize: typography.metadata,
+            color: colors.priorityText
+          }}
+        >
           {error}
         </div>
       )}
 
-      {/* Form */}
       <form onSubmit={handleSubmit}>
-        <div style={{
-          ...components.card,
-          maxWidth: '730px',
-        }}>
-          {/* Title */}
+        <div style={{ ...components.card, maxWidth: '730px' }}>
           <div style={{ marginBottom: '20px' }}>
-            <label style={{
-              display: 'block',
-              fontSize: typography.sectionHeading,
-              fontWeight: typography.semiBold,
-              color: colors.mainDark,
-              marginBottom: '8px',
-            }}>
+            <label style={{ display: 'block', fontSize: typography.sectionHeading, fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '8px' }}>
               Issue title *
             </label>
             <input
@@ -189,27 +256,47 @@ export default function EditReportPage() {
                 fontSize: typography.bodyText,
                 fontFamily: typography.fontFamily,
                 background: colors.white,
-                color: colors.mainDark,
+                color: colors.mainDark
               }}
             />
           </div>
 
-          {/* Description */}
           <div style={{ marginBottom: '20px' }}>
-            <label style={{
-              display: 'block',
-              fontSize: typography.sectionHeading,
-              fontWeight: typography.semiBold,
-              color: colors.mainDark,
-              marginBottom: '8px',
-            }}>
-              Description
+            <label style={{ display: 'block', fontSize: typography.sectionHeading, fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '8px' }}>
+              Category *
+            </label>
+            <select
+              name="category"
+              value={formData.category}
+              onChange={handleChange}
+              style={{
+                width: '100%',
+                height: '42px',
+                padding: '0 14px',
+                border: `1px solid ${colors.subtleBorder}`,
+                borderRadius: borderRadius.sm,
+                fontSize: typography.bodyText,
+                background: colors.white
+              }}
+            >
+              {categoryOptions.map((cat) => (
+                <option key={cat.value} value={cat.value}>
+                  {cat.icon} {cat.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div style={{ marginBottom: '20px' }}>
+            <label style={{ display: 'block', fontSize: typography.sectionHeading, fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '8px' }}>
+              Description *
             </label>
             <textarea
               name="description"
               value={formData.description}
               onChange={handleChange}
               rows={5}
+              required
               style={{
                 width: '100%',
                 padding: '12px 14px',
@@ -219,41 +306,55 @@ export default function EditReportPage() {
                 fontFamily: typography.fontFamily,
                 background: colors.white,
                 color: colors.mainDark,
-                resize: 'vertical',
+                resize: 'vertical'
               }}
             />
           </div>
 
-          {/* Priority */}
           <div style={{ marginBottom: '20px' }}>
-            <label style={{
-              display: 'block',
-              fontSize: typography.sectionHeading,
-              fontWeight: typography.semiBold,
-              color: colors.mainDark,
-              marginBottom: '8px',
-            }}>
+            <label style={{ display: 'block', fontSize: typography.sectionHeading, fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '8px' }}>
+              Location Address
+            </label>
+            <input
+              type="text"
+              name="address"
+              value={formData.address}
+              onChange={handleChange}
+              placeholder="Location address"
+              style={{
+                width: '100%',
+                height: '42px',
+                padding: '0 14px',
+                border: `1px solid ${colors.subtleBorder}`,
+                borderRadius: borderRadius.sm,
+                fontSize: typography.bodyText,
+                background: colors.white
+              }}
+            />
+          </div>
+
+          <div style={{ marginBottom: '20px' }}>
+            <label style={{ display: 'block', fontSize: typography.sectionHeading, fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '8px' }}>
               Priority
             </label>
-            <div style={{ display: 'flex', gap: spacing.md }}>
-              {['low', 'medium', 'high'].map((priority) => (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: spacing.md }}>
+              {['low', 'medium', 'high', 'critical'].map((priority) => (
                 <label
                   key={priority}
                   style={{
-                    flex: 1,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     height: '42px',
                     padding: '0 14px',
-                    border: `1px solid ${colors.subtleBorder}`,
-                    background: formData.priority === priority ? `${colors.primaryGreen}10` : colors.white,
+                    border: `1px solid ${formData.priority === priority ? colors.primaryGreen : colors.subtleBorder}`,
+                    background: formData.priority === priority ? `${colors.primaryGreen}15` : colors.white,
                     borderRadius: borderRadius.sm,
                     fontSize: typography.bodyText,
                     fontWeight: typography.medium,
                     color: formData.priority === priority ? colors.primaryGreen : colors.mainDark,
                     cursor: 'pointer',
-                    textTransform: 'capitalize',
+                    textTransform: 'capitalize'
                   }}
                 >
                   <input
@@ -270,16 +371,9 @@ export default function EditReportPage() {
             </div>
           </div>
 
-          {/* Status - Only for coordinators */}
-          {user?.role === 'coordinator' && (
+          {statusOptions.length > 1 && (
             <div style={{ marginBottom: '20px' }}>
-              <label style={{
-                display: 'block',
-                fontSize: typography.sectionHeading,
-                fontWeight: typography.semiBold,
-                color: colors.mainDark,
-                marginBottom: '8px',
-              }}>
+              <label style={{ display: 'block', fontSize: typography.sectionHeading, fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '8px' }}>
                 Status
               </label>
               <select
@@ -293,29 +387,42 @@ export default function EditReportPage() {
                   border: `1px solid ${colors.subtleBorder}`,
                   borderRadius: borderRadius.sm,
                   fontSize: typography.bodyText,
-                  fontFamily: typography.fontFamily,
-                  background: colors.white,
-                  color: colors.mainDark,
-                  cursor: 'pointer',
+                  background: colors.white
                 }}
               >
-                <option value="draft">Draft</option>
-                <option value="submitted">Open</option>
-                <option value="assigned">Assigned</option>
-                <option value="in_progress">In Progress</option>
-                <option value="resolved">Resolved</option>
-                <option value="rejected">Rejected</option>
+                {statusOptions.map((st) => (
+                  <option key={st} value={st}>
+                    {formatStatusForDisplay(st)}
+                  </option>
+                ))}
               </select>
+            </div>
+          )}
+
+          {formData.status !== originalStatus && (
+            <div style={{ marginBottom: '20px' }}>
+              <label style={{ display: 'block', fontSize: typography.sectionHeading, fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '8px' }}>
+                Workflow Notes {requiresTransitionReason(originalStatus, formData.status) ? '*' : ''}
+              </label>
+              <textarea
+                name="notes"
+                value={formData.notes}
+                onChange={handleChange}
+                rows={2}
+                placeholder="Reason or notes for status change..."
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  border: `1px solid ${colors.subtleBorder}`,
+                  borderRadius: borderRadius.sm,
+                  fontFamily: typography.fontFamily
+                }}
+              />
             </div>
           )}
         </div>
 
-        {/* Form Actions */}
-        <div style={{
-          display: 'flex',
-          gap: spacing.md,
-          marginTop: '24px',
-        }}>
+        <div style={{ display: 'flex', gap: spacing.md, marginTop: '24px' }}>
           <button
             type="button"
             onClick={() => navigate(`/reports/${id}`)}
@@ -328,7 +435,7 @@ export default function EditReportPage() {
               fontSize: typography.bodyText,
               fontWeight: typography.semiBold,
               color: colors.mainDark,
-              cursor: 'pointer',
+              cursor: 'pointer'
             }}
           >
             Cancel
@@ -346,7 +453,7 @@ export default function EditReportPage() {
               fontSize: typography.bodyText,
               fontWeight: typography.semiBold,
               color: colors.white,
-              cursor: saving ? 'not-allowed' : 'pointer',
+              cursor: saving ? 'not-allowed' : 'pointer'
             }}
           >
             {saving ? 'Saving...' : 'Save changes'}

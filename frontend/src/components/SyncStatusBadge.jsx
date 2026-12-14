@@ -1,10 +1,17 @@
 import React from 'react';
-import { Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { Clock, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
 import { colors, typography, borderRadius, spacing } from '../theme/designSystem';
 
 export const SyncStatusBadge = ({ syncStatus, onRetry, showRetryButton = false }) => {
   const getSyncStatusConfig = (status) => {
     const configs = {
+      queued: {
+        label: 'Queued',
+        color: colors.activityAmber,
+        bgColor: '#FEF3C7',
+        icon: Clock,
+        description: 'Queued locally for synchronization'
+      },
       pending_initial_sync: {
         label: 'Pending',
         color: colors.activityAmber,
@@ -19,6 +26,34 @@ export const SyncStatusBadge = ({ syncStatus, onRetry, showRetryButton = false }
         icon: Clock,
         description: 'Changes pending sync'
       },
+      pending_retry: {
+        label: 'Pending Retry',
+        color: colors.activityAmber,
+        bgColor: '#FEF3C7',
+        icon: RefreshCw,
+        description: 'Scheduled for automatic retry'
+      },
+      synchronizing: {
+        label: 'Synchronizing',
+        color: colors.activityBlue,
+        bgColor: '#EFF6FF',
+        icon: RefreshCw,
+        description: 'Synchronizing with server'
+      },
+      in_sync: {
+        label: 'Synchronizing',
+        color: colors.activityBlue,
+        bgColor: '#EFF6FF',
+        icon: RefreshCw,
+        description: 'Syncing now'
+      },
+      synchronized: {
+        label: 'Synchronized',
+        color: colors.primaryGreen,
+        bgColor: '#D1FAE5',
+        icon: CheckCircle,
+        description: 'Synchronized with server'
+      },
       synced: {
         label: 'Synchronized',
         color: colors.primaryGreen,
@@ -26,19 +61,19 @@ export const SyncStatusBadge = ({ syncStatus, onRetry, showRetryButton = false }
         icon: CheckCircle,
         description: 'Synced with server'
       },
-      in_sync: {
-        label: 'Syncing',
-        color: colors.activityBlue,
-        bgColor: '#EFF6FF',
-        icon: Clock,
-        description: 'Syncing now'
-      },
       failed: {
         label: 'Failed',
         color: colors.priorityText,
         bgColor: colors.priorityBackground,
         icon: AlertCircle,
         description: 'Sync failed - tap to retry'
+      },
+      conflict: {
+        label: 'Conflict',
+        color: colors.priorityText,
+        bgColor: colors.priorityBackground,
+        icon: AlertCircle,
+        description: 'Version conflict detected'
       },
       conflicted: {
         label: 'Conflict',
@@ -49,7 +84,7 @@ export const SyncStatusBadge = ({ syncStatus, onRetry, showRetryButton = false }
       }
     };
 
-    return configs[status] || configs.synced;
+    return configs[status] || configs.synchronized;
   };
 
   const config = getSyncStatusConfig(syncStatus);
@@ -67,26 +102,16 @@ export const SyncStatusBadge = ({ syncStatus, onRetry, showRetryButton = false }
         borderRadius: borderRadius.pill,
         fontSize: typography.supporting,
         fontWeight: typography.semiBold,
-        cursor: syncStatus === 'failed' && showRetryButton ? 'pointer' : 'default',
+        cursor: (syncStatus === 'failed' || syncStatus === 'pending_retry') && showRetryButton ? 'pointer' : 'default',
         transition: 'all 0.2s',
         border: `1px solid ${config.color}20`
       }}
       title={config.description}
-      onClick={() => syncStatus === 'failed' && showRetryButton && onRetry?.()}
-      onMouseEnter={(e) => {
-        if (syncStatus === 'failed' && showRetryButton) {
-          e.currentTarget.style.opacity = '0.8';
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (syncStatus === 'failed' && showRetryButton) {
-          e.currentTarget.style.opacity = '1';
-        }
-      }}
+      onClick={() => (syncStatus === 'failed' || syncStatus === 'pending_retry') && showRetryButton && onRetry?.()}
     >
       <Icon size={14} strokeWidth={2} />
       <span>{config.label}</span>
-      {syncStatus === 'failed' && showRetryButton && <span>?</span>}
+      {syncStatus === 'failed' && showRetryButton && <span>↻</span>}
     </div>
   );
 };

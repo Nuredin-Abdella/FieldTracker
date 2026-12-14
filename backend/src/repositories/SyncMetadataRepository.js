@@ -10,15 +10,23 @@ class SyncMetadataRepository {
       report_id,
       local_version_number = 1,
       server_version_number = 1,
-      device_id
+      device_id = null,
+      last_sync_at = null,
+      pending_sync = false
     } = data;
 
     const id = uuidv4();
     const query = `
       INSERT INTO sync_metadata (
         id, report_id, local_version_number, server_version_number,
-        last_sync_device_id, pending_sync, sync_attempt_count
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+        last_sync_at, last_sync_device_id, pending_sync, sync_attempt_count
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      ON CONFLICT (report_id) DO UPDATE SET
+        local_version_number = EXCLUDED.local_version_number,
+        server_version_number = EXCLUDED.server_version_number,
+        last_sync_at = EXCLUDED.last_sync_at,
+        last_sync_device_id = EXCLUDED.last_sync_device_id,
+        pending_sync = EXCLUDED.pending_sync
       RETURNING *
     `;
 
@@ -27,8 +35,9 @@ class SyncMetadataRepository {
       report_id,
       local_version_number,
       server_version_number,
+      last_sync_at,
       device_id,
-      false,
+      pending_sync,
       0
     ];
 
@@ -55,6 +64,7 @@ class SyncMetadataRepository {
       pending_sync,
       sync_attempt_count,
       last_sync_at,
+      last_synced_at,
       next_retry_at,
       device_id
     } = data;
@@ -64,37 +74,38 @@ class SyncMetadataRepository {
     let paramNum = 1;
 
     if (local_version_number !== undefined) {
-      fields.push(`local_version_number = $` + paramNum);
+      fields.push(`local_version_number = $${paramNum}`);
       values.push(local_version_number);
       paramNum++;
     }
     if (server_version_number !== undefined) {
-      fields.push(`server_version_number = $` + paramNum);
+      fields.push(`server_version_number = $${paramNum}`);
       values.push(server_version_number);
       paramNum++;
     }
     if (pending_sync !== undefined) {
-      fields.push(`pending_sync = $` + paramNum);
+      fields.push(`pending_sync = $${paramNum}`);
       values.push(pending_sync);
       paramNum++;
     }
     if (sync_attempt_count !== undefined) {
-      fields.push(`sync_attempt_count = $` + paramNum);
+      fields.push(`sync_attempt_count = $${paramNum}`);
       values.push(sync_attempt_count);
       paramNum++;
     }
-    if (last_sync_at !== undefined) {
-      fields.push(`last_sync_at = $` + paramNum);
-      values.push(last_sync_at);
+    const syncTimestamp = last_sync_at !== undefined ? last_sync_at : last_synced_at;
+    if (syncTimestamp !== undefined) {
+      fields.push(`last_sync_at = $${paramNum}`);
+      values.push(syncTimestamp);
       paramNum++;
     }
     if (next_retry_at !== undefined) {
-      fields.push(`next_retry_at = $` + paramNum);
+      fields.push(`next_retry_at = $${paramNum}`);
       values.push(next_retry_at);
       paramNum++;
     }
     if (device_id !== undefined) {
-      fields.push(`last_sync_device_id = $` + paramNum);
+      fields.push(`last_sync_device_id = $${paramNum}`);
       values.push(device_id);
       paramNum++;
     }
@@ -104,7 +115,7 @@ class SyncMetadataRepository {
     }
 
     values.push(reportId);
-    const query = `UPDATE sync_metadata SET $` + fields.join(", ") + ` WHERE report_id = $` + paramNum + ` RETURNING *`;
+    const query = `UPDATE sync_metadata SET ${fields.join(", ")} WHERE report_id = $${paramNum} RETURNING *`;
     const result = await pool.query(query, values);
     return result.rows[0];
   }

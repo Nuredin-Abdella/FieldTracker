@@ -1,5 +1,6 @@
 ﻿export default {
-  globals: true,
-  environment: 'node',
-  testEnvironment: 'node'
-}
+  test: {
+    globals: true,
+    environment: 'node'
+  }
+};

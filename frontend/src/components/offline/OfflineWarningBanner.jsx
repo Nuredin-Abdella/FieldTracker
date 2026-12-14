@@ -1,38 +1,110 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
-import { useOffline } from '../../context/OfflineContext';
+import networkStatusMonitor from '../../services/offline/NetworkStatusMonitor.js';
+import operationQueue from '../../services/offline/OperationQueue.js';
 import './OfflineWarningBanner.css';
 
-export default function OfflineWarningBanner() {
-  const { isOnline, pendingOperations } = useOffline();
+export default function OfflineWarningBanner({ className = '' }) {
+  const getInitialOnline = () => {
+    const info = networkStatusMonitor.getStatusInfo?.();
+    if (info && typeof info.isOnline === 'boolean') return info.isOnline;
+    if (typeof networkStatusMonitor.isOnlineFn === 'function') {
+      return networkStatusMonitor.isOnlineFn();
+    }
+    return true;
+  };
+
+  const [isOnline, setIsOnline] = useState(getInitialOnline);
+  const [pendingOperations, setPendingOperations] = useState(0);
   const [isDismissed, setIsDismissed] = useState(false);
 
-  // Reset dismissed state when going offline
   useEffect(() => {
-    if (!isOnline) {
-      setIsDismissed(false);
-    }
-  }, [isOnline]);
+    setIsOnline(getInitialOnline());
+
+    const unsubscribe = networkStatusMonitor.subscribe((newStatus) => {
+      const online = newStatus === 'online';
+      setIsOnline(online);
+      if (!online) {
+        setIsDismissed(false);
+      }
+    });
+
+    return () => {
+      unsubscribe?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const refreshCount = async () => {
+      try {
+        const count = await operationQueue.getCount();
+        if (active) {
+          setPendingOperations(count || 0);
+        }
+      } catch (err) {
+        console.error('[OfflineWarningBanner] Failed to load pending count:', err);
+      }
+    };
+
+    refreshCount();
+
+    const unsub1 = operationQueue.subscribe('operation-enqueued', refreshCount);
+    const unsub2 = operationQueue.subscribe('operation-dequeued', refreshCount);
+    const unsub3 = operationQueue.subscribe('operation-completed', refreshCount);
+
+    return () => {
+      active = false;
+      unsub1?.();
+      unsub2?.();
+      unsub3?.();
+    };
+  }, []);
 
   if (isOnline || isDismissed) return null;
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setIsDismissed(true);
+    }
+  };
+
   return (
-    <div className="offline-warning-banner" role="alert" aria-live="assertive">
+    <div
+      className={`offline-warning-banner ${className}`.trim()}
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        zIndex: 1000
+      }}
+    >
       <div className="offline-warning-content">
-        <AlertTriangle size={20} className="offline-warning-icon" />
+        <AlertTriangle size={20} className="offline-warning-icon" aria-hidden="true" />
         <div className="offline-warning-text">
-          <strong>You're offline</strong>
-          <span> - Your changes will sync when you're back online</span>
+          <span>You&apos;re offline - changes will sync when back online</span>
           {pendingOperations > 0 && (
-            <span className="offline-warning-pending"> ({pendingOperations} pending)</span>
+            <span
+              className="offline-warning-pending"
+              aria-label={`${pendingOperations} pending operations`}
+            >
+              {' '}({pendingOperations} pending)
+            </span>
           )}
         </div>
         <button
+          type="button"
           className="offline-warning-close"
           onClick={() => setIsDismissed(true)}
+          onKeyDown={handleKeyDown}
           aria-label="Dismiss offline warning"
         >
-          <X size={18} />
+          <X size={18} aria-hidden="true" />
         </button>
       </div>
     </div>

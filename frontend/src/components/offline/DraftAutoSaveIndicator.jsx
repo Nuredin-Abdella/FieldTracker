@@ -2,53 +2,107 @@
 import { Check, Loader, AlertCircle } from 'lucide-react';
 import './DraftAutoSaveIndicator.css';
 
-export default function DraftAutoSaveIndicator({ 
-  lastSaveTime, 
-  isSaving = false, 
-  saveError = null 
+function formatRelativeTime(timestamp) {
+  const diffMs = Math.max(0, Date.now() - timestamp);
+  const diffSeconds = Math.floor(diffMs / 1000);
+
+  if (diffSeconds < 5) {
+    return 'just now';
+  }
+  if (diffSeconds < 60) {
+    return `${diffSeconds} ${diffSeconds === 1 ? 'second' : 'seconds'} ago`;
+  }
+  const diffMinutes = Math.floor(diffSeconds / 60);
+  if (diffMinutes < 60) {
+    return `${diffMinutes} ${diffMinutes === 1 ? 'minute' : 'minutes'} ago`;
+  }
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) {
+    return `${diffHours} ${diffHours === 1 ? 'hour' : 'hours'} ago`;
+  }
+  const diffDays = Math.floor(diffHours / 24);
+  return `${diffDays} ${diffDays === 1 ? 'day' : 'days'} ago`;
+}
+
+export default function DraftAutoSaveIndicator({
+  lastSaveTime = null,
+  isSaving = false,
+  saveError = null,
+  position = 'corner',
+  className = '',
+  draftId
 }) {
-  const [timeAgo, setTimeAgo] = useState('');
-  const [showSaved, setShowSaved] = useState(false);
+  const [relativeTime, setRelativeTime] = useState('');
+  const [isFading, setIsFading] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
 
   useEffect(() => {
-    if (!lastSaveTime) {
-      setTimeAgo('');
+    if (!lastSaveTime || isSaving || saveError) {
+      setRelativeTime('');
       return;
     }
 
-    const updateTimeAgo = () => {
-      const now = Date.now();
-      const diff = now - lastSaveTime;
-      
-      if (diff < 5000) {
-        setTimeAgo('just now');
-      } else if (diff < 60000) {
-        setTimeAgo(`${Math.floor(diff / 1000)}s ago`);
-      } else if (diff < 3600000) {
-        setTimeAgo(`${Math.floor(diff / 60000)}m ago`);
-      } else {
-        setTimeAgo(`${Math.floor(diff / 3600000)}h ago`);
-      }
+    const update = () => {
+      setRelativeTime(formatRelativeTime(lastSaveTime));
     };
 
-    updateTimeAgo();
-    const interval = setInterval(updateTimeAgo, 10000); // Update every 10s
-
+    update();
+    const interval = setInterval(update, 10000);
     return () => clearInterval(interval);
-  }, [lastSaveTime]);
+  }, [lastSaveTime, isSaving, saveError]);
 
   useEffect(() => {
-    if (!isSaving && lastSaveTime && !saveError) {
-      setShowSaved(true);
-      const timer = setTimeout(() => setShowSaved(false), 3000);
-      return () => clearTimeout(timer);
+    if (isSaving || saveError || !lastSaveTime) {
+      setIsFading(false);
+      setIsHidden(false);
+      return;
     }
-  }, [isSaving, lastSaveTime, saveError]);
+
+    setIsFading(false);
+    setIsHidden(false);
+
+    const fadeTimer = setTimeout(() => {
+      setIsFading(true);
+    }, 3000);
+
+    const hideTimer = setTimeout(() => {
+      setIsHidden(true);
+    }, 3500);
+
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(hideTimer);
+    };
+  }, [isSaving, saveError, lastSaveTime]);
+
+  if (!isSaving && !saveError && (!lastSaveTime || isHidden)) {
+    return null;
+  }
+
+  const positionStyle =
+    position === 'inline'
+      ? { display: 'inline-block' }
+      : { position: 'absolute', top: '16px', right: '16px' };
+
+  const opacityStyle = !isSaving && !saveError && isFading ? { opacity: 0 } : { opacity: 1 };
+
+  const baseStyle = {
+    ...positionStyle,
+    ...opacityStyle,
+    transition: 'opacity 0.5s ease'
+  };
 
   if (saveError) {
     return (
-      <div className="draft-autosave-indicator error" role="alert">
-        <AlertCircle size={14} />
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label={`Save error: ${saveError}`}
+        data-draft-id={draftId}
+        className={`draft-autosave-indicator error ${className}`.trim()}
+        style={baseStyle}
+      >
+        <AlertCircle size={14} aria-hidden="true" />
         <span>Save failed: {saveError}</span>
       </div>
     );
@@ -56,29 +110,33 @@ export default function DraftAutoSaveIndicator({
 
   if (isSaving) {
     return (
-      <div className="draft-autosave-indicator saving" aria-live="polite">
-        <Loader size={14} className="spinner" />
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label="Saving draft"
+        data-draft-id={draftId}
+        className={`draft-autosave-indicator saving ${className}`.trim()}
+        style={baseStyle}
+      >
+        <Loader size={14} className="spinner" aria-hidden="true" />
         <span>Saving...</span>
       </div>
     );
   }
 
-  if (showSaved) {
-    return (
-      <div className="draft-autosave-indicator saved" role="status" aria-live="polite">
-        <Check size={14} />
-        <span>Saved</span>
-      </div>
-    );
-  }
+  const displayRelative = relativeTime || formatRelativeTime(lastSaveTime);
 
-  if (timeAgo) {
-    return (
-      <div className="draft-autosave-indicator idle">
-        <span>Last saved {timeAgo}</span>
-      </div>
-    );
-  }
-
-  return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={`Draft saved ${displayRelative}`}
+      data-draft-id={draftId}
+      className={`draft-autosave-indicator saved ${className}`.trim()}
+      style={baseStyle}
+    >
+      <Check size={14} aria-hidden="true" />
+      <span>Saved ({displayRelative})</span>
+    </div>
+  );
 }
