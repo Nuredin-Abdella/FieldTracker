@@ -11,8 +11,7 @@ import {
   AlertTriangle,
   Clock,
   PlusCircle,
-  Shield,
-  Activity
+  Shield
 } from 'lucide-react';
 import { adminAPI } from '../../services/api';
 import { RoleBadge, AccountStatusBadge } from '../../components/RoleAndStatusBadges';

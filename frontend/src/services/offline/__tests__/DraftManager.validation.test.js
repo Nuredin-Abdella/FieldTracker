@@ -711,7 +711,7 @@ describe('DraftManager - Auto-Save Timer (Task 7)', () => {
       
       DraftManager.stopAutoSave('draft-id');
     });
-  });;
+  });
 
   describe('Auto-save error handling', () => {
     it('should not throw error if draft deleted during auto-save', async () => {

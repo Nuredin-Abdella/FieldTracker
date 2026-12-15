@@ -1,5 +1,5 @@
 ﻿import React, { useState, useEffect, useContext } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Edit3, AlertCircle, CheckCircle } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { AdminLayout } from '../components/admin/AdminLayout';
@@ -22,7 +22,6 @@ import { colors, typography, components, spacing, borderRadius } from '../theme/
 
 export default function ReportDetailsPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { user } = useAuth();
   const offlineContext = useContext(OfflineContext);
   const persistenceLayer = offlineContext?.persistenceLayer;

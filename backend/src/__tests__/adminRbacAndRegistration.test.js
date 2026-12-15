@@ -504,14 +504,16 @@ describe("RBAC, Public Registration, Approval Workflow & Admin User Management",
         const unauthRes = await request(app)[ep.method](ep.path);
         expect(unauthRes.status).toBe(401);
 
-        const coordRes = await request(app)
-          [ep.method](ep.path)
-          .set("Authorization", `Bearer ${coordToken}`);
+        const coordRes = await request(app)[ep.method](ep.path).set(
+          "Authorization",
+          `Bearer ${coordToken}`
+        );
         expect(coordRes.status).toBe(403);
 
-        const workerRes = await request(app)
-          [ep.method](ep.path)
-          .set("Authorization", `Bearer ${workerToken}`);
+        const workerRes = await request(app)[ep.method](ep.path).set(
+          "Authorization",
+          `Bearer ${workerToken}`
+        );
         expect(workerRes.status).toBe(403);
       }
     });

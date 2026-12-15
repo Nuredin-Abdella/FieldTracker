@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import PendingOperationsCounter from './PendingOperationsCounter.jsx';
 import operationQueue from '../../services/offline/OperationQueue.js';
 
@@ -720,7 +720,9 @@ describe('PendingOperationsCounter Component', () => {
       operationQueue.getAllOperations.mockResolvedValue([newOperation]);
 
       if (enqueuedCallback) {
-        enqueuedCallback(newOperation);
+        await act(async () => {
+          await enqueuedCallback(newOperation);
+        });
       }
 
       await waitFor(() => {
@@ -760,7 +762,9 @@ describe('PendingOperationsCounter Component', () => {
       operationQueue.getAllOperations.mockResolvedValue([]);
 
       if (completedCallback) {
-        completedCallback({});
+        await act(async () => {
+          await completedCallback({});
+        });
       }
 
       await waitFor(() => {

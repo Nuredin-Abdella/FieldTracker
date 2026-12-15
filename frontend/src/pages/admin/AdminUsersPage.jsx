@@ -16,7 +16,7 @@ import {
 import { adminAPI } from '../../services/api';
 import { useAuth } from '../../hooks/useAuth';
 import { RoleBadge, AccountStatusBadge } from '../../components/RoleAndStatusBadges';
-import { colors, typography, components, spacing, borderRadius } from '../../theme/designSystem';
+import { colors, typography, components, borderRadius } from '../../theme/designSystem';
 
 export default function AdminUsersPage() {
   const { user: currentUser } = useAuth();
