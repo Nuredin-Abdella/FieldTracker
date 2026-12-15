@@ -1,421 +1,467 @@
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { Mail, Lock, User, AlertCircle, Loader, CheckCircle, Briefcase } from "lucide-react";
+﻿import React, { useState } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { Mail, Lock, User, Phone, AlertCircle, Loader, CheckCircle, Info } from "lucide-react";
 import { authAPI } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
+import { getDashboardPathForRole } from "../utils/roleHelpers";
 import { colors, typography, spacing, borderRadius } from "../theme/designSystem";
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
+    fullName: "",
     email: "",
+    phoneNumber: "",
     password: "",
-    firstName: "",
-    lastName: "",
-    role: "field_worker"
+    confirmPassword: "",
   });
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [submittedEmail, setSubmittedEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
-  const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuth();
+
+  if (isAuthenticated) {
+    if (user?.mustChangePassword) {
+      return <Navigate to="/change-password" replace />;
+    }
+    return <Navigate to={getDashboardPathForRole(user?.role)} replace />;
+  }
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
+    setSubmittedEmail("");
+
+    const trimmedName = formData.fullName.trim();
+    const trimmedEmail = formData.email.trim();
+
+    if (trimmedName.length < 2) {
+      setError("Please enter your full name (at least 2 characters).");
+      return;
+    }
+
+    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmedEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (
+      formData.password.length < 8 ||
+      !/[A-Za-z]/.test(formData.password) ||
+      !/\d/.test(formData.password)
+    ) {
+      setError(
+        "Password must be at least 8 characters and include at least one letter and one number."
+      );
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      await authAPI.register(formData);
-      
-      const loginResponse = await authAPI.login({
-        email: formData.email,
-        password: formData.password
+      await authAPI.register({
+        fullName: trimmedName,
+        email: trimmedEmail,
+        phoneNumber: formData.phoneNumber.trim() || undefined,
+        password: formData.password,
+        confirmPassword: formData.confirmPassword,
       });
-      
-      const { user, accessToken, refreshToken } = loginResponse.data.data;
-      login(user, accessToken, refreshToken);
-      setSuccess("Account created successfully! Redirecting...");
-      
-      setTimeout(() => {
-        navigate("/dashboard");
-      }, 1000);
+
+      setSubmittedEmail(trimmedEmail);
+      setFormData({
+        fullName: "",
+        email: "",
+        phoneNumber: "",
+        password: "",
+        confirmPassword: "",
+      });
     } catch (err) {
-      const errorMsg = err.response?.data?.error?.message || err.message || "Registration failed";
+      const errorMsg =
+        err.response?.data?.error?.details?.[0]?.message ||
+        err.response?.data?.error?.message ||
+        err.response?.data?.message ||
+        err.message ||
+        "Registration failed";
       setError(errorMsg);
     } finally {
       setLoading(false);
     }
   };
 
+  const inputWrapperStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: spacing.md,
+    padding: "0 16px",
+    height: "48px",
+    background: colors.metadataSurface,
+    border: `1px solid ${colors.subtleBorder}`,
+    borderRadius: borderRadius.sm,
+  };
+
+  const inputStyle = {
+    flex: 1,
+    border: "none",
+    outline: "none",
+    background: "transparent",
+    fontSize: typography.bodyText,
+    fontFamily: typography.fontFamily,
+    color: colors.mainDark,
+  };
+
   return (
-    <div style={{
-      minHeight: "100vh",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      background: `linear-gradient(135deg, ${colors.sidebarBackground} 0%, ${colors.primaryGreen} 100%)`,
-      fontFamily: typography.fontFamily,
-      padding: spacing.xl,
-    }}>
-      {/* Auth Card */}
-      <div style={{
-        width: "100%",
-        maxWidth: "520px",
-        background: colors.white,
-        borderRadius: "16px",
-        padding: "48px 40px",
-        boxShadow: "0 20px 60px rgba(14, 37, 34, 0.3)",
-      }}>
-        {/* Brand */}
-        <div style={{ textAlign: "center", marginBottom: "32px" }}>
-          <div style={{
-            width: "56px",
-            height: "56px",
-            background: colors.primaryGreen,
-            borderRadius: "14px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            margin: "0 auto 16px",
-          }}>
-            <span style={{
-              fontSize: "28px",
-              fontWeight: typography.bold,
-              color: colors.brightLime,
-            }}>
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: `linear-gradient(135deg, ${colors.sidebarBackground} 0%, ${colors.primaryGreen} 100%)`,
+        fontFamily: typography.fontFamily,
+        padding: spacing.xl,
+      }}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: "500px",
+          background: colors.white,
+          borderRadius: "16px",
+          padding: "40px 36px",
+          boxShadow: "0 20px 60px rgba(14, 37, 34, 0.3)",
+        }}
+      >
+        <div style={{ textAlign: "center", marginBottom: "24px" }}>
+          <div
+            style={{
+              width: "56px",
+              height: "56px",
+              background: colors.primaryGreen,
+              borderRadius: "14px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              margin: "0 auto 16px",
+            }}
+          >
+            <span
+              style={{
+                fontSize: "28px",
+                fontWeight: typography.bold,
+                color: colors.brightLime,
+              }}
+            >
               F
             </span>
           </div>
-          <h1 style={{
-            fontSize: "24px",
-            fontWeight: typography.bold,
-            color: colors.mainDark,
-            margin: "0 0 8px 0",
-          }}>
-            Create your account
+          <h1
+            style={{
+              fontSize: "24px",
+              fontWeight: typography.bold,
+              color: colors.mainDark,
+              margin: "0 0 8px 0",
+            }}
+          >
+            Field Worker Registration
           </h1>
-          <p style={{
-            fontSize: typography.bodyText,
-            color: colors.mutedSecondary,
-            margin: 0,
-          }}>
-            Join FieldTracks today
+          <p
+            style={{
+              fontSize: typography.bodyText,
+              color: colors.mutedSecondary,
+              margin: 0,
+            }}
+          >
+            Register for a FieldTracks Field Worker account
           </p>
         </div>
 
-        {/* Error Alert */}
-        {error && (
-          <div style={{
-            padding: spacing.lg,
-            background: colors.priorityBackground,
+        <div
+          style={{
+            padding: "12px 14px",
+            background: "#EFF6FF",
+            border: "1px solid #BFDBFE",
             borderRadius: borderRadius.sm,
             marginBottom: spacing.xl,
             display: "flex",
-            alignItems: "center",
-            gap: spacing.md,
-          }}>
-            <AlertCircle size={18} color={colors.priorityText} />
-            <span style={{
-              fontSize: typography.bodyText,
-              color: colors.priorityText,
-            }}>
+            alignItems: "flex-start",
+            gap: "10px",
+          }}
+        >
+          <Info size={18} color="#1D4ED8" style={{ flexShrink: 0, marginTop: "2px" }} />
+          <span style={{ fontSize: typography.metadata, color: "#1E40AF", lineHeight: 1.5 }}>
+            Public registration creates a <strong>Field Worker</strong> account with{" "}
+            <strong>Pending</strong> status. An Administrator must approve your registration
+            before you can sign in.
+          </span>
+        </div>
+
+        {error && (
+          <div
+            style={{
+              padding: spacing.lg,
+              background: colors.priorityBackground,
+              borderRadius: borderRadius.sm,
+              marginBottom: spacing.xl,
+              display: "flex",
+              alignItems: "center",
+              gap: spacing.md,
+            }}
+          >
+            <AlertCircle size={18} color={colors.priorityText} style={{ flexShrink: 0 }} />
+            <span style={{ fontSize: typography.bodyText, color: colors.priorityText }}>
               {error}
             </span>
           </div>
         )}
 
-        {/* Success Alert */}
-        {success && (
-          <div style={{
-            padding: spacing.lg,
-            background: "#D1FAE5",
-            borderRadius: borderRadius.sm,
-            marginBottom: spacing.xl,
-            display: "flex",
-            alignItems: "center",
-            gap: spacing.md,
-          }}>
-            <CheckCircle size={18} color={colors.primaryGreen} />
-            <span style={{
-              fontSize: typography.bodyText,
-              color: colors.primaryGreen,
-            }}>
-              {success}
-            </span>
-          </div>
-        )}
-
-        {/* Form */}
-        <form onSubmit={handleSubmit}>
-          {/* Name Fields */}
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: spacing.lg,
-            marginBottom: spacing.xl,
-          }}>
-            <div>
-              <label style={{
-                display: "block",
-                fontSize: typography.sectionHeading,
-                fontWeight: typography.semiBold,
+        {submittedEmail ? (
+          <div
+            style={{
+              padding: "24px",
+              background: "#ECFDF5",
+              border: "1px solid #A7F3D0",
+              borderRadius: borderRadius.md,
+              textAlign: "center",
+            }}
+          >
+            <CheckCircle
+              size={40}
+              color={colors.primaryGreen}
+              style={{ margin: "0 auto 12px", display: "block" }}
+            />
+            <h2
+              style={{
+                fontSize: "18px",
+                fontWeight: typography.bold,
                 color: colors.mainDark,
                 marginBottom: "8px",
-              }}>
-                First Name
-              </label>
-              <div style={{
-                display: "flex",
-                alignItems: "center",
-                gap: spacing.md,
-                padding: "0 16px",
-                height: "48px",
-                background: colors.metadataSurface,
-                border: `1px solid ${colors.subtleBorder}`,
-                borderRadius: borderRadius.sm,
-              }}>
-                <User size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
-                <input
-                  type="text"
-                  name="firstName"
-                  placeholder="John"
-                  value={formData.firstName}
-                  onChange={handleChange}
-                  required
-                  style={{
-                    flex: 1,
-                    border: "none",
-                    outline: "none",
-                    background: "transparent",
-                    fontSize: typography.bodyText,
-                    fontFamily: typography.fontFamily,
-                    color: colors.mainDark,
-                  }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label style={{
-                display: "block",
-                fontSize: typography.sectionHeading,
-                fontWeight: typography.semiBold,
+              }}
+            >
+              Registration Pending Approval
+            </h2>
+            <p
+              style={{
+                fontSize: typography.bodyText,
                 color: colors.mainDark,
-                marginBottom: "8px",
-              }}>
-                Last Name
-              </label>
-              <div style={{
-                display: "flex",
+                lineHeight: 1.6,
+                marginBottom: "18px",
+              }}
+            >
+              Your Field Worker account for <strong>{submittedEmail}</strong> has been created
+              with <strong>Pending</strong> status. An Administrator must review and approve your
+              request before you can log in.
+            </p>
+            <Link
+              to="/login"
+              style={{
+                display: "inline-flex",
                 alignItems: "center",
-                gap: spacing.md,
-                padding: "0 16px",
-                height: "48px",
-                background: colors.metadataSurface,
-                border: `1px solid ${colors.subtleBorder}`,
+                justifyContent: "center",
+                height: "44px",
+                padding: "0 24px",
+                background: colors.primaryGreen,
+                color: colors.white,
                 borderRadius: borderRadius.sm,
-              }}>
-                <User size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
-                <input
-                  type="text"
-                  name="lastName"
-                  placeholder="Doe"
-                  value={formData.lastName}
-                  onChange={handleChange}
-                  required
-                  style={{
-                    flex: 1,
-                    border: "none",
-                    outline: "none",
-                    background: "transparent",
-                    fontSize: typography.bodyText,
-                    fontFamily: typography.fontFamily,
-                    color: colors.mainDark,
-                  }}
-                />
-              </div>
-            </div>
+                textDecoration: "none",
+                fontSize: typography.bodyText,
+                fontWeight: typography.semiBold,
+              }}
+            >
+              Return to Sign In
+            </Link>
           </div>
-
-          {/* Email Input */}
-          <div style={{ marginBottom: spacing.xl }}>
-            <label style={{
-              display: "block",
-              fontSize: typography.sectionHeading,
-              fontWeight: typography.semiBold,
-              color: colors.mainDark,
-              marginBottom: "8px",
-            }}>
-              Email
-            </label>
-            <div style={{
-              display: "flex",
-              alignItems: "center",
-              gap: spacing.md,
-              padding: "0 16px",
-              height: "48px",
-              background: colors.metadataSurface,
-              border: `1px solid ${colors.subtleBorder}`,
-              borderRadius: borderRadius.sm,
-            }}>
-              <Mail size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
-              <input
-                type="email"
-                name="email"
-                placeholder="your@example.com"
-                value={formData.email}
-                onChange={handleChange}
-                required
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <div style={{ marginBottom: spacing.lg }}>
+              <label
+                htmlFor="reg-fullName"
                 style={{
-                  flex: 1,
-                  border: "none",
-                  outline: "none",
-                  background: "transparent",
-                  fontSize: typography.bodyText,
-                  fontFamily: typography.fontFamily,
+                  display: "block",
+                  fontSize: typography.sectionHeading,
+                  fontWeight: typography.semiBold,
                   color: colors.mainDark,
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Password Input */}
-          <div style={{ marginBottom: spacing.xl }}>
-            <label style={{
-              display: "block",
-              fontSize: typography.sectionHeading,
-              fontWeight: typography.semiBold,
-              color: colors.mainDark,
-              marginBottom: "8px",
-            }}>
-              Password
-            </label>
-            <div style={{
-              display: "flex",
-              alignItems: "center",
-              gap: spacing.md,
-              padding: "0 16px",
-              height: "48px",
-              background: colors.metadataSurface,
-              border: `1px solid ${colors.subtleBorder}`,
-              borderRadius: borderRadius.sm,
-            }}>
-              <Lock size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
-              <input
-                type="password"
-                name="password"
-                placeholder="Enter your password"
-                value={formData.password}
-                onChange={handleChange}
-                required
-                style={{
-                  flex: 1,
-                  border: "none",
-                  outline: "none",
-                  background: "transparent",
-                  fontSize: typography.bodyText,
-                  fontFamily: typography.fontFamily,
-                  color: colors.mainDark,
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Role Select */}
-          <div style={{ marginBottom: "24px" }}>
-            <label style={{
-              display: "block",
-              fontSize: typography.sectionHeading,
-              fontWeight: typography.semiBold,
-              color: colors.mainDark,
-              marginBottom: "8px",
-            }}>
-              Role
-            </label>
-            <div style={{
-              display: "flex",
-              alignItems: "center",
-              gap: spacing.md,
-              padding: "0 16px",
-              height: "48px",
-              background: colors.metadataSurface,
-              border: `1px solid ${colors.subtleBorder}`,
-              borderRadius: borderRadius.sm,
-            }}>
-              <Briefcase size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
-              <select
-                name="role"
-                value={formData.role}
-                onChange={handleChange}
-                style={{
-                  flex: 1,
-                  border: "none",
-                  outline: "none",
-                  background: "transparent",
-                  fontSize: typography.bodyText,
-                  fontFamily: typography.fontFamily,
-                  color: colors.mainDark,
-                  cursor: "pointer",
+                  marginBottom: "8px",
                 }}
               >
-                <option value="field_worker">Field Worker</option>
-                <option value="coordinator">Coordinator</option>
-              </select>
+                Full Name *
+              </label>
+              <div style={inputWrapperStyle}>
+                <User size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
+                <input
+                  id="reg-fullName"
+                  type="text"
+                  name="fullName"
+                  placeholder="John Doe"
+                  value={formData.fullName}
+                  onChange={handleChange}
+                  required
+                  style={inputStyle}
+                />
+              </div>
             </div>
-          </div>
 
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              width: "100%",
-              height: "48px",
-              background: loading ? colors.mutedSecondary : colors.primaryGreen,
-              color: colors.white,
-              border: "none",
-              borderRadius: borderRadius.sm,
-              fontSize: typography.bodyText,
-              fontWeight: typography.semiBold,
-              cursor: loading ? "not-allowed" : "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: spacing.sm,
-              transition: "all 0.2s",
-            }}
-            onMouseEnter={(e) => !loading && (e.currentTarget.style.background = colors.sidebarBackground)}
-            onMouseLeave={(e) => !loading && (e.currentTarget.style.background = colors.primaryGreen)}
-          >
-            {loading ? (
-              <>
-                <Loader size={18} style={{ animation: "spin 1s linear infinite" }} />
-                <span>Creating account...</span>
-              </>
-            ) : (
-              "Create account"
-            )}
-          </button>
-        </form>
+            <div style={{ marginBottom: spacing.lg }}>
+              <label
+                htmlFor="reg-email"
+                style={{
+                  display: "block",
+                  fontSize: typography.sectionHeading,
+                  fontWeight: typography.semiBold,
+                  color: colors.mainDark,
+                  marginBottom: "8px",
+                }}
+              >
+                Email Address *
+              </label>
+              <div style={inputWrapperStyle}>
+                <Mail size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
+                <input
+                  id="reg-email"
+                  type="email"
+                  name="email"
+                  placeholder="worker@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  style={inputStyle}
+                />
+              </div>
+            </div>
 
-        {/* Login Link */}
-        <div style={{
-          marginTop: "24px",
-          paddingTop: "24px",
-          borderTop: `1px solid ${colors.subtleBorder}`,
-          textAlign: "center",
-        }}>
-          <span style={{
-            fontSize: typography.bodyText,
-            color: colors.mutedSecondary,
-          }}>
-            Already have an account?{" "}
+            <div style={{ marginBottom: spacing.lg }}>
+              <label
+                htmlFor="reg-phoneNumber"
+                style={{
+                  display: "block",
+                  fontSize: typography.sectionHeading,
+                  fontWeight: typography.semiBold,
+                  color: colors.mainDark,
+                  marginBottom: "8px",
+                }}
+              >
+                Phone Number (Optional)
+              </label>
+              <div style={inputWrapperStyle}>
+                <Phone size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
+                <input
+                  id="reg-phoneNumber"
+                  type="tel"
+                  name="phoneNumber"
+                  placeholder="+1 555 0199"
+                  value={formData.phoneNumber}
+                  onChange={handleChange}
+                  style={inputStyle}
+                />
+              </div>
+            </div>
+
+            <div style={{ marginBottom: spacing.lg }}>
+              <label
+                htmlFor="reg-password"
+                style={{
+                  display: "block",
+                  fontSize: typography.sectionHeading,
+                  fontWeight: typography.semiBold,
+                  color: colors.mainDark,
+                  marginBottom: "8px",
+                }}
+              >
+                Password *
+              </label>
+              <div style={inputWrapperStyle}>
+                <Lock size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
+                <input
+                  id="reg-password"
+                  type="password"
+                  name="password"
+                  placeholder="Min. 8 characters (letters & numbers)"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  style={inputStyle}
+                />
+              </div>
+            </div>
+
+            <div style={{ marginBottom: "24px" }}>
+              <label
+                htmlFor="reg-confirmPassword"
+                style={{
+                  display: "block",
+                  fontSize: typography.sectionHeading,
+                  fontWeight: typography.semiBold,
+                  color: colors.mainDark,
+                  marginBottom: "8px",
+                }}
+              >
+                Confirm Password *
+              </label>
+              <div style={inputWrapperStyle}>
+                <Lock size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
+                <input
+                  id="reg-confirmPassword"
+                  type="password"
+                  name="confirmPassword"
+                  placeholder="Re-enter your password"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  required
+                  style={inputStyle}
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              style={{
+                width: "100%",
+                height: "48px",
+                background: loading ? colors.mutedSecondary : colors.primaryGreen,
+                color: colors.white,
+                border: "none",
+                borderRadius: borderRadius.sm,
+                fontSize: typography.bodyText,
+                fontWeight: typography.semiBold,
+                cursor: loading ? "not-allowed" : "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: spacing.sm,
+                transition: "all 0.2s",
+              }}
+            >
+              {loading ? (
+                <>
+                  <Loader size={18} style={{ animation: "spin 1s linear infinite" }} />
+                  <span>Submitting registration...</span>
+                </>
+              ) : (
+                "Submit Registration"
+              )}
+            </button>
+          </form>
+        )}
+
+        <div
+          style={{
+            marginTop: "24px",
+            paddingTop: "20px",
+            borderTop: `1px solid ${colors.subtleBorder}`,
+            textAlign: "center",
+          }}
+        >
+          <span style={{ fontSize: typography.bodyText, color: colors.mutedSecondary }}>
+            Already have an approved account?{" "}
             <Link
               to="/login"
               style={{
@@ -424,13 +470,12 @@ export default function RegisterPage() {
                 textDecoration: "none",
               }}
             >
-              Login here
+              Sign in here
             </Link>
           </span>
         </div>
       </div>
 
-      {/* Add spinner animation */}
       <style>{`
         @keyframes spin {
           from { transform: rotate(0deg); }

@@ -1,164 +1,263 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { 
-  LayoutDashboard, Users, FileText, Settings, 
-  BarChart3, Shield, LogOut, Bell, Search
+import {
+  LayoutDashboard,
+  Users,
+  UserCheck,
+  FileText,
+  History,
+  RefreshCw,
+  Settings,
+  Shield,
+  LogOut,
+  Menu,
+  X
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { colors, typography, spacing, borderRadius } from '../../theme/designSystem';
+import { adminAPI } from '../../services/api';
+import { RoleBadge } from '../RoleAndStatusBadges';
+import { colors, typography, borderRadius } from '../../theme/designSystem';
 
-export const AdminLayout = ({ children }) => {
+export const AdminLayout = ({ children, pendingCountOverride }) => {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pendingRegistrations, setPendingRegistrations] = useState(0);
 
-  const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
+  useEffect(() => {
+    if (typeof pendingCountOverride === 'number') {
+      setPendingRegistrations(pendingCountOverride);
+      return;
+    }
+    let mounted = true;
+    adminAPI
+      .getDashboardStats()
+      .then((res) => {
+        if (mounted) {
+          setPendingRegistrations(res.data?.data?.users?.pending || 0);
+        }
+      })
+      .catch(() => {
+        // Non-fatal in sidebar badge fetch
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [location.pathname, pendingCountOverride]);
+
+  const isActive = (path) => {
+    if (path === '/admin/dashboard') {
+      return location.pathname === '/admin/dashboard' || location.pathname === '/admin';
+    }
+    return location.pathname === path || location.pathname.startsWith(path + '/');
+  };
 
   const navigationItems = [
-    { label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
-    { label: 'All Issues', path: '/admin/issues', icon: FileText },
-    { label: 'Users', path: '/admin/users', icon: Users },
-    { label: 'Analytics', path: '/admin/analytics', icon: BarChart3 },
-    { label: 'Settings', path: '/admin/settings', icon: Settings },
+    { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard },
+    { label: 'User Management', path: '/admin/users', icon: Users },
+    {
+      label: 'Registration Requests',
+      path: '/admin/registrations',
+      icon: UserCheck,
+      badge: pendingRegistrations
+    },
+    { label: 'All Reports', path: '/admin/reports', icon: FileText },
+    { label: 'Activity Logs', path: '/admin/activity', icon: History },
+    { label: 'Synchronization Monitoring', path: '/admin/sync', icon: RefreshCw },
+    { label: 'Settings', path: '/admin/settings', icon: Settings }
   ];
 
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
+
+  const getPageLabel = () => {
+    if (location.pathname.startsWith('/admin/users/create')) return 'Create User';
+    if (location.pathname.startsWith('/admin/users/')) return 'User Details';
+    if (location.pathname === '/admin/users') return 'User Management';
+    if (location.pathname === '/admin/registrations') return 'Registration Requests';
+    if (location.pathname.startsWith('/admin/reports')) return 'All Reports';
+    if (location.pathname === '/admin/activity') return 'Activity Logs';
+    if (location.pathname === '/admin/sync') return 'Synchronization Monitoring';
+    if (location.pathname === '/admin/settings') return 'Settings';
+    if (location.pathname.startsWith('/reports/')) return 'Report Details';
+    return 'Overview';
+  };
+
   return (
-    <div style={{
-      display: 'flex',
-      minHeight: '100vh',
-      fontFamily: typography.fontFamily,
-      background: colors.workspaceBackground,
-    }}>
+    <div
+      className="app-shell"
+      style={{
+        fontFamily: typography.fontFamily,
+        background: colors.workspaceBackground
+      }}
+    >
+      {/* Mobile Backdrop */}
+      <div
+        className={`sidebar-backdrop ${mobileMenuOpen ? 'open' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+      />
+
       {/* Admin Sidebar */}
-      <aside style={{
-        width: '280px',
-        background: colors.white,
-        borderRight: `1px solid ${colors.activityAmber}`,
-        display: 'flex',
-        flexDirection: 'column',
-      }}>
-        {/* Admin Brand */}
-        <div style={{
-          padding: '28px 24px',
-          borderBottom: `1px solid ${colors.activityAmber}`,
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-            <div style={{
-              width: '40px',
-              height: '40px',
-              background: colors.primaryGreen,
-              borderRadius: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              <Shield size={22} strokeWidth={2} color={colors.white} />
-            </div>
+      <aside
+        className={`app-sidebar ${mobileMenuOpen ? 'open' : ''}`}
+        style={{
+          width: '264px',
+          minWidth: '264px',
+          background: colors.sidebarBackground,
+          padding: '24px 18px',
+          justifyContent: 'space-between'
+        }}
+      >
+        <div>
+          {/* Brand */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '26px' }}>
             <div>
-              <div style={{
-                fontSize: '18px',
-                fontWeight: typography.bold,
-                color: colors.mainDark,
-              }}>
-                Admin Panel
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
+                <div
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    background: colors.brightLime,
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: colors.sidebarBackground
+                  }}
+                >
+                  <Shield size={19} strokeWidth={2.2} />
+                </div>
+                <span style={{ color: colors.white, fontSize: '17px', fontWeight: typography.bold }}>
+                  fieldtrack
+                </span>
               </div>
-              <div style={{
-                fontSize: typography.supporting,
-                color: colors.mutedSecondary,
-              }}>
-                FieldTracks
+              <div
+                style={{
+                  fontSize: '9px',
+                  fontWeight: typography.semiBold,
+                  color: colors.brightLime,
+                  letterSpacing: '1.1px'
+                }}
+              >
+                ADMINISTRATION
               </div>
             </div>
+
+            <button
+              className="mobile-menu-toggle"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close admin menu"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: colors.white,
+                cursor: 'pointer',
+                padding: '4px'
+              }}
+            >
+              <X size={20} />
+            </button>
           </div>
+
+          <div
+            style={{
+              fontSize: '9px',
+              fontWeight: typography.semiBold,
+              color: colors.sidebarSecondary,
+              letterSpacing: '1.1px',
+              marginBottom: '12px'
+            }}
+          >
+            ADMIN CONTROL CENTER
+          </div>
+
+          <nav aria-label="Admin navigation">
+            {navigationItems.map((item) => {
+              const active = isActive(item.path);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setMobileMenuOpen(false)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    background: active ? colors.selectedNav : 'transparent',
+                    color: active ? colors.white : colors.sidebarSecondary,
+                    textDecoration: 'none',
+                    fontSize: '13px',
+                    fontWeight: active ? typography.semiBold : typography.medium,
+                    marginBottom: '4px'
+                  }}
+                >
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <Icon
+                      size={17}
+                      strokeWidth={1.6}
+                      color={active ? colors.brightLime : colors.sidebarSecondary}
+                    />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge > 0 && (
+                    <span
+                      style={{
+                        background: colors.activityAmber,
+                        color: colors.mainDark,
+                        borderRadius: '999px',
+                        padding: '1px 8px',
+                        fontSize: '11px',
+                        fontWeight: typography.bold
+                      }}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
 
-        {/* Navigation */}
-        <nav style={{ flex: 1, padding: '20px 16px' }}>
-          {navigationItems.map((item) => {
-            const active = isActive(item.path);
-            const Icon = item.icon;
-            
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '12px 16px',
-                  borderRadius: borderRadius.sm,
-                  background: active ? `10` : 'transparent',
-                  color: active ? colors.primaryGreen : colors.mainDark,
-                  textDecoration: 'none',
-                  fontSize: typography.bodyText,
-                  fontWeight: active ? typography.semiBold : typography.medium,
-                  marginBottom: '4px',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => !active && (e.currentTarget.style.background = colors.metadataSurface)}
-                onMouseLeave={(e) => !active && (e.currentTarget.style.background = 'transparent')}
-              >
-                <Icon size={20} strokeWidth={1.5} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* User Profile */}
-        <div style={{
-          padding: '20px 24px',
-          borderTop: `1px solid ${colors.activityAmber}`,
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-            <div style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              background: colors.primaryGreen,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: colors.white,
-              fontSize: '16px',
-              fontWeight: typography.semiBold,
-            }}>
-              {user?.email?.charAt(0).toUpperCase() || 'A'}
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{
-                fontSize: typography.bodyText,
-                fontWeight: typography.semiBold,
-                color: colors.mainDark,
-              }}>
-                {user?.fullName || 'Admin User'}
-              </div>
-              <div style={{
-                fontSize: typography.supporting,
-                color: colors.mutedSecondary,
-                textTransform: 'capitalize',
-              }}>
-                {user?.role}
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={logout}
+        {/* Admin User Footer + Logout */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '24px' }}>
+          <div
             style={{
-              width: '100%',
+              background: '#1A3A35',
+              borderRadius: '12px',
+              padding: '12px'
+            }}
+          >
+            <div style={{ fontSize: '13px', fontWeight: typography.semiBold, color: colors.white, marginBottom: '2px' }}>
+              {user?.fullName || 'Administrator'}
+            </div>
+            <div style={{ fontSize: '11px', color: colors.sidebarSecondary, marginBottom: '8px', wordBreak: 'break-all' }}>
+              {user?.email}
+            </div>
+            <RoleBadge role={user?.role || 'admin'} />
+          </div>
+
+          <button
+            onClick={handleLogout}
+            style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              padding: '10px',
+              padding: '10px 12px',
+              borderRadius: '10px',
+              border: '1px solid rgba(255,255,255,0.18)',
               background: 'transparent',
-              border: `1px solid ${colors.activityAmber}`,
-              borderRadius: borderRadius.sm,
-              color: colors.mutedSecondary,
-              fontSize: typography.bodyText,
+              color: colors.sidebarSecondary,
+              fontSize: '13px',
               fontWeight: typography.medium,
-              cursor: 'pointer',
+              cursor: 'pointer'
             }}
           >
             <LogOut size={16} />
@@ -167,96 +266,87 @@ export const AdminLayout = ({ children }) => {
         </div>
       </aside>
 
-      {/* Main Admin Content */}
-      <main style={{ flex: 1, overflow: 'auto' }}>
-        {/* Top Bar */}
-        <header style={{
-          height: '72px',
-          background: colors.white,
-          borderBottom: `1px solid ${colors.activityAmber}`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 32px',
-        }}>
-          {/* Search */}
-          <div style={{ position: 'relative', width: '400px' }}>
-            <Search 
-              size={18} 
-              strokeWidth={2}
-              style={{ 
-                position: 'absolute', 
-                left: '14px', 
-                top: '50%', 
-                transform: 'translateY(-50%)', 
-                color: colors.mutedSecondary 
-              }} 
-            />
-            <input
-              type="text"
-              placeholder="Search issues, users..."
-              style={{
-                width: '100%',
-                height: '42px',
-                padding: '0 14px 0 42px',
-                border: `1px solid ${colors.activityAmber}`,
-                borderRadius: borderRadius.sm,
-                fontSize: typography.bodyText,
-                fontFamily: typography.fontFamily,
-                background: colors.metadataSurface,
-                color: colors.mainDark,
-              }}
-            />
-          </div>
-
-          {/* Right Actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
-            {/* Back to Field App */}
-            <button
-              onClick={() => navigate('/dashboard')}
-              style={{
-                padding: '10px 16px',
-                background: 'transparent',
-                border: `1px solid ${colors.activityAmber}`,
-                borderRadius: borderRadius.sm,
-                fontSize: typography.bodyText,
-                fontWeight: typography.medium,
-                color: colors.mainDark,
-                cursor: 'pointer',
-              }}
-            >
-              Back to Field App
-            </button>
-
-            {/* Notifications */}
-            <button style={{
-              width: '42px',
-              height: '42px',
-              background: colors.metadataSurface,
-              border: 'none',
-              borderRadius: borderRadius.sm,
+      {/* Main Content */}
+      <main className="app-main">
+        <div style={{ padding: '20px 28px 44px', maxWidth: '1340px', margin: '0 auto' }}>
+          {/* Top Bar */}
+          <header
+            style={{
               display: 'flex',
+              justifyContent: 'space-between',
               alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              position: 'relative',
-            }}>
-              <Bell size={20} strokeWidth={1.5} color={colors.mainDark} />
-              <div style={{
-                position: 'absolute',
-                top: '8px',
-                right: '8px',
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: colors.priorityText,
-              }} />
-            </button>
-          </div>
-        </header>
+              flexWrap: 'wrap',
+              gap: '12px',
+              minHeight: '52px',
+              marginBottom: '24px',
+              paddingBottom: '14px',
+              borderBottom: `1px solid ${colors.subtleBorder}`
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px' }}>
+              <button
+                className="mobile-menu-toggle"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open admin menu"
+                style={{
+                  padding: '8px',
+                  background: colors.white,
+                  border: `1px solid ${colors.subtleBorder}`,
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <Menu size={18} color={colors.mainDark} />
+              </button>
+              <span style={{ color: colors.mutedSecondary }}>Admin Console</span>
+              <span style={{ color: colors.subtleBorder }}>/</span>
+              <span style={{ color: colors.mainDark, fontWeight: typography.semiBold }}>
+                {getPageLabel()}
+              </span>
+            </div>
 
-        {/* Page Content */}
-        <div style={{ padding: '32px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <Link
+                to="/admin/registrations"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 14px',
+                  background: colors.white,
+                  border: `1px solid ${colors.subtleBorder}`,
+                  borderRadius: borderRadius.sm,
+                  fontSize: '12px',
+                  fontWeight: typography.semiBold,
+                  color: colors.mainDark,
+                  textDecoration: 'none'
+                }}
+              >
+                <UserCheck size={15} color={colors.primaryGreen} />
+                <span>Pending Approvals ({pendingRegistrations})</span>
+              </Link>
+              <Link
+                to="/admin/users/create"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 16px',
+                  background: colors.primaryGreen,
+                  borderRadius: borderRadius.sm,
+                  fontSize: '12px',
+                  fontWeight: typography.semiBold,
+                  color: colors.white,
+                  textDecoration: 'none'
+                }}
+              >
+                + Create User
+              </Link>
+            </div>
+          </header>
+
           {children}
         </div>
       </main>

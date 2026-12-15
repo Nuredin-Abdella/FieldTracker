@@ -34,7 +34,11 @@ const StatusIndicator = ({ isDebugMode = false, className = '' }) => {
   useEffect(() => {
     // Update initial status
     const statusInfo = networkStatusMonitor.getStatusInfo();
-    setIsOnline(statusInfo.isOnline);
+    const initialOnline =
+      typeof networkStatusMonitor.isOnlineFn === 'function'
+        ? networkStatusMonitor.isOnlineFn()
+        : statusInfo.isOnline;
+    setIsOnline(initialOnline);
 
     // Subscribe to status changes
     const unsubscribe = networkStatusMonitor.subscribe((newStatus) => {
@@ -163,9 +167,9 @@ const StatusIndicator = ({ isDebugMode = false, className = '' }) => {
         onClick={handleClick}
         onKeyDown={handleKeyDown}
         aria-label={
-          isOnline 
-            ? 'Online status' 
-            : `Offline status - ${pendingCount} pending operation${pendingCount !== 1 ? 's' : ''}`
+          isOnline
+            ? 'Online status'
+            : 'Offline status'
         }
         aria-expanded={showTooltip}
         aria-haspopup="true"

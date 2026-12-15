@@ -1,22 +1,29 @@
 /**
  * SyncService
  * Handles bidirectional synchronization of field reports
- * Processes operation queues from clients with conflict detection and duplicate prevention
+ * Processes operation queues from clients with conflict detection,
+ * database-backed idempotency, and duplicate prevention.
  */
 
-const uuid = require('uuid');
-const ReportRepository = require('../repositories/ReportRepository');
-const ActivityLogRepository = require('../repositories/ActivityLogRepository');
-const SyncMetadataRepository = require('../repositories/SyncMetadataRepository');
+const uuid = require("uuid");
+const ReportRepository = require("../repositories/ReportRepository");
+const ActivityLogRepository = require("../repositories/ActivityLogRepository");
+const SyncMetadataRepository = require("../repositories/SyncMetadataRepository");
+const ProcessedOperationRepository = require("../repositories/ProcessedOperationRepository");
+const ReportService = require("./ReportService");
+const { validateCategory } = require("../utils/categoryHelpers");
+const { STATUS, validateStatusTransition } = require("../utils/statusHelpers");
 
 class SyncService {
   /**
    * Process a batch of operations from a client
    * @param {Array} operations - Array of operations to process
    * @param {string} userId - ID of user performing sync
-   * @returns {Promise<Object>} - Sync result with detailed status for each operation
+   * @param {string} userRole - Role of user performing sync
+   * @param {string} deviceId - Client device ID
+   * @returns {Promise<Object>}
    */
-  static async processOperations(operations, userId) {
+  static async processOperations(operations, userId, userRole = "field_worker", deviceId = "web") {
     if (!Array.isArray(operations) || operations.length === 0) {
       return {
         success: true,
@@ -37,23 +44,22 @@ class SyncService {
     let conflictCount = 0;
     let failureCount = 0;
 
-    // Process each operation in sequence to maintain data consistency
     for (const operation of operations) {
       try {
-        const result = await this._processOperation(operation, userId, syncId);
+        const result = await this._processOperation(operation, userId, userRole, syncId, deviceId);
         results.push(result);
 
-        if (result.status === 'success') {
+        if (result.status === "success") {
           successCount++;
-        } else if (result.status === 'conflict') {
+        } else if (result.status === "conflict") {
           conflictCount++;
-        } else if (result.status === 'failure') {
+        } else {
           failureCount++;
         }
       } catch (error) {
         results.push({
           operationId: operation.id,
-          status: 'failure',
+          status: "failure",
           reportId: operation.reportId,
           error: error.message
         });
@@ -75,102 +81,199 @@ class SyncService {
   }
 
   /**
-   * Process a single operation
+   * Process a single operation with idempotency check
    * @private
    */
-  static async _processOperation(operation, userId, syncId) {
-    const { id: operationId, reportId, operationType, reportData, localVersionNumber, serverVersionNumber, idempotencyKey } = operation;
+  static async _processOperation(operation, userId, userRole, syncId, deviceId) {
+    const operationId = operation.id || uuid.v4();
+    const reportId = operation.reportId;
+    const operationType = operation.operationType;
+    const reportData = operation.reportData || operation.data || {};
+    const idempotencyKey =
+      operation.idempotencyKey || `${reportId}_${operationType}_${operationId}`;
 
-    // Check for duplicate operation (idempotency)
+    // Database-backed idempotency check
     const existingOp = await this._checkIdempotency(idempotencyKey, operationId);
     if (existingOp) {
+      const savedPayload =
+        typeof existingOp.response_payload === "string"
+          ? JSON.parse(existingOp.response_payload)
+          : existingOp.response_payload;
+
       return {
+        ...savedPayload,
         operationId,
-        status: 'success',
-        reportId: existingOp.reportId,
-        message: 'Operation already processed (idempotent)',
-        serverVersion: existingOp.serverVersionNumber
+        reportId: existingOp.report_id || reportId,
+        status: existingOp.result_status,
+        serverVersion: existingOp.server_version ?? savedPayload?.serverVersion,
+        idempotent: true,
+        message: "Operation already processed (idempotent)"
       };
     }
 
+    const normalizedOperation = {
+      ...operation,
+      id: operationId,
+      reportData,
+      idempotencyKey
+    };
+
+    let result;
     try {
       switch (operationType) {
-        case 'create':
-          return await this._processCreate(operation, userId, syncId);
-        case 'update':
-          return await this._processUpdate(operation, userId, syncId);
-        case 'delete':
-          return await this._processDelete(operation, userId, syncId);
+        case "create":
+          result = await this._processCreate(normalizedOperation, userId, syncId, deviceId);
+          break;
+        case "update":
+          result = await this._processUpdate(normalizedOperation, userId, userRole, syncId, deviceId);
+          break;
+        case "delete":
+          result = await this._processDelete(normalizedOperation, userId, userRole, syncId, deviceId);
+          break;
         default:
           return {
             operationId,
-            status: 'failure',
+            status: "failure",
             reportId,
             error: `Unknown operation type: ${operationType}`
           };
       }
     } catch (error) {
-      return {
+      result = {
         operationId,
-        status: 'failure',
+        status: "failure",
         reportId,
         error: error.message
       };
     }
+
+    // Persist idempotency record for deterministic retries on success/conflict
+    if (result.status === "success" || result.status === "conflict") {
+      try {
+        await ProcessedOperationRepository.record({
+          idempotencyKey,
+          operationId,
+          reportId: result.reportId || reportId,
+          userId,
+          operationType,
+          resultStatus: result.status,
+          serverVersion: result.serverVersion ?? null,
+          responsePayload: result
+        });
+      } catch (recordErr) {
+        // Non-fatal if record races; unique constraint protects against duplicates
+        console.warn("[SyncService] Failed to record processed operation:", recordErr.message);
+      }
+    }
+
+    return result;
   }
 
   /**
    * Process create operation
    * @private
    */
-  static async _processCreate(operation, userId, syncId) {
+  static async _processCreate(operation, userId, syncId, deviceId) {
     const { id: operationId, reportData, reportId } = operation;
 
-    // Check if report already exists (duplicate prevention)
+    if (!reportId) {
+      return {
+        operationId,
+        status: "failure",
+        reportId: null,
+        error: "reportId is required for create sync"
+      };
+    }
+
+    // Duplicate prevention by client-generated UUID
     const existingReport = await ReportRepository.findById(reportId);
     if (existingReport) {
       return {
         operationId,
-        status: 'success',
+        status: "success",
         reportId,
-        message: 'Report already exists (duplicate prevented)',
-        serverVersion: existingReport.server_version_number
+        message: "Report already exists (duplicate prevented)",
+        serverVersion: existingReport.server_version_number,
+        report: ReportService.formatReport(existingReport)
       };
     }
 
-    // Create report
+    // Validate required fields before DB insert
+    const title = (reportData.title || "").trim();
+    const description = (reportData.description || "").trim();
+    if (title.length < 10 || title.length > 200) {
+      return {
+        operationId,
+        status: "failure",
+        reportId,
+        error: "Title must be between 10 and 200 characters"
+      };
+    }
+    if (description.length < 20 || description.length > 2000) {
+      return {
+        operationId,
+        status: "failure",
+        reportId,
+        error: "Description must be between 20 and 2000 characters"
+      };
+    }
+    const categoryCheck = validateCategory(reportData.category);
+    if (!categoryCheck.valid) {
+      return {
+        operationId,
+        status: "failure",
+        reportId,
+        error: categoryCheck.error
+      };
+    }
+
+    const allowedCreateStatuses = [STATUS.DRAFT, STATUS.SUBMITTED];
+    const requestedStatus = reportData.status || STATUS.SUBMITTED;
+    const initialStatus = allowedCreateStatuses.includes(requestedStatus)
+      ? requestedStatus
+      : STATUS.SUBMITTED;
+
     const report = await ReportRepository.create({
-      id: reportId,
       ...reportData,
-      creator_id: userId,
-      server_version_number: 1,
-      local_version_number: 1
+      id: reportId,
+      title,
+      description,
+      status: initialStatus,
+      creatorId: userId,
+      deviceId: reportData.deviceId || deviceId,
+      createdNetworkStatus: reportData.createdNetworkStatus || "offline",
+      serverVersionNumber: 1,
+      localVersionNumber: operation.localVersionNumber || reportData.localVersionNumber || 1
     });
 
-    // Update sync metadata
     await SyncMetadataRepository.create({
       report_id: reportId,
-      local_version_number: 1,
+      local_version_number: operation.localVersionNumber || 1,
       server_version_number: 1,
-      sync_status: 'synced',
-      last_synced_at: new Date(),
-      has_conflict: false
+      device_id: reportData.deviceId || deviceId,
+      last_sync_at: new Date(),
+      pending_sync: false
     });
 
-    // Log activity
     await ActivityLogRepository.create(
       reportId,
-      'sync',
+      "sync",
       userId,
-      'sync',
-      { syncId, action: 'create', message: 'Report created via sync' }
+      reportData.deviceId || deviceId,
+      {
+        syncId,
+        syncStatus: "success",
+        newValue: "create",
+        networkStatus: "online"
+      }
     );
 
     return {
       operationId,
-      status: 'success',
+      status: "success",
       reportId,
-      serverVersion: 1
+      serverVersion: report.server_version_number,
+      report: ReportService.formatReport(report)
     };
   }
 
@@ -178,66 +281,104 @@ class SyncService {
    * Process update operation
    * @private
    */
-  static async _processUpdate(operation, userId, syncId) {
+  static async _processUpdate(operation, userId, userRole, syncId, deviceId) {
     const { id: operationId, reportId, reportData, serverVersionNumber } = operation;
 
-    // Get current report
     const report = await ReportRepository.findById(reportId);
     if (!report) {
       return {
         operationId,
-        status: 'failure',
+        status: "failure",
         reportId,
-        error: 'Report not found'
+        error: "Report not found"
       };
     }
 
-    // Detect conflict: check if server version is newer than client's last known version
-    if (report.server_version_number > serverVersionNumber) {
+    if (userRole === "field_worker" && report.creator_id !== userId) {
       return {
         operationId,
-        status: 'conflict',
+        status: "failure",
         reportId,
-        conflict: {
-          serverData: report,
-          clientData: reportData,
-          serverVersion: report.server_version_number,
-          clientVersion: serverVersionNumber
-        },
-        error: 'Version conflict: server has newer version'
+        error: "Forbidden: cannot update another user's report"
       };
     }
 
-    // Update report
+    // Conflict detection
+    const knownServerVersion =
+      serverVersionNumber ?? operation.lastKnownServerVersionNumber ?? report.server_version_number;
+    if (report.server_version_number > knownServerVersion) {
+      await ActivityLogRepository.create(reportId, "sync", userId, deviceId, {
+        syncId,
+        syncStatus: "failed",
+        newValue: "Version conflict detected",
+        networkStatus: "online"
+      });
+      return {
+        operationId,
+        status: "conflict",
+        reportId,
+        serverVersion: report.server_version_number,
+        conflict: {
+          serverData: ReportService.formatReport(report),
+          clientData: reportData,
+          serverVersion: report.server_version_number,
+          clientVersion: knownServerVersion
+        },
+        error: "Version conflict: server has newer version"
+      };
+    }
+
+    if (reportData.status && reportData.status !== report.status) {
+      const transition = validateStatusTransition(report.status, reportData.status, userRole);
+      if (!transition.valid) {
+        await ActivityLogRepository.create(reportId, "sync", userId, deviceId, {
+          syncId,
+          syncStatus: "failed",
+          newValue: transition.error,
+          networkStatus: "online"
+        });
+        return {
+          operationId,
+          status: "failure",
+          reportId,
+          error: transition.error
+        };
+      }
+    }
+
     const updatedReport = await ReportRepository.update(reportId, {
       ...reportData,
-      last_modifier_id: userId,
-      server_version_number: report.server_version_number + 1,
-      modified_at: new Date()
+      lastModifierId: userId,
+      localVersionNumber: operation.localVersionNumber || report.local_version_number
     });
 
-    // Update sync metadata
     await SyncMetadataRepository.update(reportId, {
-      server_version_number: report.server_version_number + 1,
-      last_synced_at: new Date(),
-      has_conflict: false,
-      sync_status: 'synced'
+      local_version_number: operation.localVersionNumber || updatedReport.local_version_number,
+      server_version_number: updatedReport.server_version_number,
+      last_sync_at: new Date(),
+      pending_sync: false,
+      device_id: deviceId
     });
 
-    // Log activity
     await ActivityLogRepository.create(
       reportId,
-      'sync',
+      "sync",
       userId,
-      'sync',
-      { syncId, action: 'update', message: 'Report updated via sync' }
+      deviceId,
+      {
+        syncId,
+        syncStatus: "success",
+        newValue: "update",
+        networkStatus: "online"
+      }
     );
 
     return {
       operationId,
-      status: 'success',
+      status: "success",
       reportId,
-      serverVersion: updatedReport.server_version_number
+      serverVersion: updatedReport.server_version_number,
+      report: ReportService.formatReport(updatedReport)
     };
   }
 
@@ -245,48 +386,112 @@ class SyncService {
    * Process delete operation
    * @private
    */
-  static async _processDelete(operation, userId, syncId) {
+  static async _processDelete(operation, userId, userRole, syncId, deviceId) {
     const { id: operationId, reportId, serverVersionNumber } = operation;
 
-    // Get current report
     const report = await ReportRepository.findById(reportId);
     if (!report) {
       return {
         operationId,
-        status: 'success',
+        status: "success",
         reportId,
-        message: 'Report not found, treating as already deleted'
+        message: "Report not found, treating as already deleted"
       };
     }
 
-    // Detect conflict
-    if (report.server_version_number > serverVersionNumber) {
+    if (userRole === "field_worker" && report.creator_id !== userId) {
       return {
         operationId,
-        status: 'conflict',
+        status: "failure",
         reportId,
-        error: 'Version conflict: cannot delete outdated report version'
+        error: "Forbidden: cannot delete another user's report"
       };
     }
 
-    // Soft delete
-    const deletedReport = await ReportRepository.softDelete(reportId, userId, 'Deleted via sync');
+    const knownServerVersion =
+      serverVersionNumber ?? operation.lastKnownServerVersionNumber ?? report.server_version_number;
+    if (report.server_version_number > knownServerVersion) {
+      return {
+        operationId,
+        status: "conflict",
+        reportId,
+        serverVersion: report.server_version_number,
+        conflict: {
+          serverData: ReportService.formatReport(report),
+          clientData: null,
+          serverVersion: report.server_version_number,
+          clientVersion: knownServerVersion
+        },
+        error: "Version conflict: cannot delete outdated report version"
+      };
+    }
 
-    // Log activity
+    await ReportRepository.softDelete(reportId, userId, "Deleted via sync");
+
     await ActivityLogRepository.create(
       reportId,
-      'delete',
+      "delete",
       userId,
-      'sync',
-      { syncId, action: 'delete', message: 'Report deleted via sync' }
+      deviceId,
+      {
+        syncId,
+        syncStatus: "success",
+        newValue: "Deleted via sync",
+        networkStatus: "online"
+      }
     );
 
     return {
       operationId,
-      status: 'success',
+      status: "success",
       reportId,
-      message: 'Report soft deleted'
+      message: "Report soft deleted"
     };
+  }
+
+  /**
+   * Resolve a synchronization conflict explicitly
+   */
+  static async resolveConflict(reportId, strategy, clientData, userId, userRole) {
+    const report = await ReportRepository.findById(reportId);
+    if (!report) {
+      const err = new Error("Report not found");
+      err.code = "NOT_FOUND";
+      throw err;
+    }
+
+    if (userRole === "field_worker" && report.creator_id !== userId) {
+      const err = new Error("Forbidden");
+      err.code = "FORBIDDEN";
+      throw err;
+    }
+
+    let resolvedReport = report;
+    if (strategy === "local_wins" || strategy === "merged") {
+      resolvedReport = await ReportRepository.update(reportId, {
+        ...(clientData || {}),
+        lastModifierId: userId
+      });
+    }
+
+    await SyncMetadataRepository.update(reportId, {
+      server_version_number: resolvedReport.server_version_number,
+      last_sync_at: new Date(),
+      pending_sync: false
+    });
+
+    await ActivityLogRepository.create(
+      reportId,
+      "conflict_resolution",
+      userId,
+      "web",
+      {
+        newValue: strategy || "server_wins",
+        networkStatus: "online"
+      }
+    );
+
+    return ReportService.formatReport(resolvedReport);
   }
 
   /**
@@ -294,9 +499,14 @@ class SyncService {
    * @private
    */
   static async _checkIdempotency(idempotencyKey, operationId) {
-    // In a production system, you would check a processed_operations table
-    // or similar. For now, returning null means not yet processed.
-    // This should be implemented based on your database design.
+    const byKey = await ProcessedOperationRepository.findByIdempotencyKey(idempotencyKey);
+    if (byKey) return byKey;
+
+    if (operationId) {
+      const byOpId = await ProcessedOperationRepository.findByOperationId(operationId);
+      if (byOpId) return byOpId;
+    }
+
     return null;
   }
 }

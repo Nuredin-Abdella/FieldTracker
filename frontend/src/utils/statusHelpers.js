@@ -51,27 +51,29 @@ export function getStatusBackgroundColor(status) {
   return STATUS_BG_COLORS[status] || '#F7F9F7';
 }
 
+export function requiresTransitionReason(currentStatus, newStatus) {
+  if (newStatus === STATUS.REJECTED) return true;
+  if (currentStatus === STATUS.RESOLVED && newStatus === STATUS.IN_PROGRESS) return true;
+  if (currentStatus === STATUS.REJECTED && newStatus === STATUS.SUBMITTED) return true;
+  return false;
+}
+
 export function getAllowedTransitions(currentStatus, userRole = 'field_worker') {
+  const coordinatorTransitions = {
+    [STATUS.DRAFT]: [STATUS.SUBMITTED],
+    [STATUS.SUBMITTED]: [STATUS.ASSIGNED, STATUS.REJECTED],
+    [STATUS.ASSIGNED]: [STATUS.IN_PROGRESS, STATUS.REJECTED, STATUS.SUBMITTED],
+    [STATUS.IN_PROGRESS]: [STATUS.RESOLVED, STATUS.REJECTED, STATUS.ASSIGNED],
+    [STATUS.RESOLVED]: [STATUS.IN_PROGRESS],
+    [STATUS.REJECTED]: [STATUS.SUBMITTED]
+  };
+
   const transitions = {
     field_worker: {
       [STATUS.DRAFT]: [STATUS.SUBMITTED]
     },
-    coordinator: {
-      [STATUS.DRAFT]: [STATUS.SUBMITTED],
-      [STATUS.SUBMITTED]: [STATUS.ASSIGNED, STATUS.REJECTED],
-      [STATUS.ASSIGNED]: [STATUS.IN_PROGRESS, STATUS.SUBMITTED],
-      [STATUS.IN_PROGRESS]: [STATUS.RESOLVED, STATUS.ASSIGNED],
-      [STATUS.RESOLVED]: [STATUS.SUBMITTED],
-      [STATUS.REJECTED]: [STATUS.SUBMITTED]
-    },
-    admin: {
-      [STATUS.DRAFT]: [STATUS.SUBMITTED],
-      [STATUS.SUBMITTED]: [STATUS.ASSIGNED, STATUS.REJECTED],
-      [STATUS.ASSIGNED]: [STATUS.IN_PROGRESS, STATUS.SUBMITTED],
-      [STATUS.IN_PROGRESS]: [STATUS.RESOLVED, STATUS.ASSIGNED],
-      [STATUS.RESOLVED]: [STATUS.SUBMITTED],
-      [STATUS.REJECTED]: [STATUS.SUBMITTED]
-    }
+    coordinator: coordinatorTransitions,
+    admin: coordinatorTransitions
   };
 
   return transitions[userRole]?.[currentStatus] || [];

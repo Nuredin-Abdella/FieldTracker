@@ -5,6 +5,7 @@ import operationQueue from '../services/offline/OperationQueue.js';
 import SyncMetadataManager from '../services/offline/SyncMetadataManager.js';
 import NetworkStatusMonitor from '../services/offline/NetworkStatusMonitor.js';
 import DraftManager from '../services/offline/DraftManager.js';
+import FrontendSyncService from '../services/FrontendSyncService.js';
 
 const OfflineContext = createContext();
 
@@ -23,12 +24,12 @@ class OfflineEventEmitter {
 
   off(eventName, callback) {
     if (!this.listeners[eventName]) return;
-    this.listeners[eventName] = this.listeners[eventName].filter(cb => cb !== callback);
+    this.listeners[eventName] = this.listeners[eventName].filter((cb) => cb !== callback);
   }
 
   emit(eventName, data) {
     if (!this.listeners[eventName]) return;
-    this.listeners[eventName].forEach(callback => {
+    this.listeners[eventName].forEach((callback) => {
       try {
         callback(data);
       } catch (error) {
@@ -38,10 +39,36 @@ class OfflineEventEmitter {
   }
 }
 
+function generateUUID() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+function resolveUserId(reportData) {
+  if (reportData?.userId) return reportData.userId;
+  if (reportData?.creatorId) return reportData.creatorId;
+  if (reportData?.creator_id) return reportData.creator_id;
+  if (reportData?.creator?.id) return reportData.creator.id;
+  try {
+    const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
+    return storedUser?.id || null;
+  } catch {
+    return null;
+  }
+}
+
 export function OfflineContextProvider({ children }) {
   const [isOnline, setIsOnline] = useState(true);
   const [pendingOperationCount, setPendingOperationCount] = useState(0);
+  const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState(null);
+  const [lastSyncError, setLastSyncError] = useState(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [initError, setInitError] = useState(null);
   const [offlineTime, setOfflineTime] = useState(0);
@@ -58,6 +85,15 @@ export function OfflineContextProvider({ children }) {
   const currentUserIdRef = useRef(null);
   const cleanupSubscriptionsRef = useRef(null);
 
+  const syncNow = useCallback(async (options = {}) => {
+    const result = await FrontendSyncService.processPendingQueue(options);
+    if (operationQueueRef.current) {
+      const count = await operationQueueRef.current.getCount();
+      setPendingOperationCount(count);
+    }
+    return result;
+  }, []);
+
   // Initialize all offline services on mount
   useEffect(() => {
     const initializeOfflineServices = async () => {
@@ -70,50 +106,90 @@ export function OfflineContextProvider({ children }) {
         networkMonitorRef.current = NetworkStatusMonitor;
         draftManagerRef.current = DraftManager;
 
-        // PersistenceLayer doesn't need initialization
         await operationQueueRef.current.initialize();
         await syncMetadataRef.current.initialize();
         await draftManagerRef.current.initialize();
 
         networkMonitorRef.current.start();
-        setIsOnline(networkMonitorRef.current.isOnline);
+        const onlineNow = networkMonitorRef.current.isOnline;
+        setIsOnline(onlineNow);
 
         const count = await operationQueueRef.current.getCount();
         setPendingOperationCount(count);
 
-        networkMonitorRef.current.subscribe((newStatus) => {
+        const refreshCount = async () => {
+          const newCount = await operationQueueRef.current.getCount();
+          setPendingOperationCount(newCount);
+        };
+
+        const unsubscribeNet = networkMonitorRef.current.subscribe((newStatus) => {
           const isOnlineNow = newStatus === 'online';
           setIsOnline(isOnlineNow);
           eventEmitterRef.current.emit('status-changed', { isOnline: isOnlineNow });
+          if (isOnlineNow) {
+            FrontendSyncService.processPendingQueue();
+          }
         });
 
-        const unsubscribeOpQueue = operationQueueRef.current.subscribe('operation-enqueued', async () => {
-          const count = await operationQueueRef.current.getCount();
-          setPendingOperationCount(count);
-        });
+        const unsubscribeOpEnqueued = operationQueueRef.current.subscribe('operation-enqueued', refreshCount);
+        const unsubscribeOpDequeued = operationQueueRef.current.subscribe('operation-dequeued', refreshCount);
+        const unsubscribeOpCompleted = operationQueueRef.current.subscribe('operation-completed', refreshCount);
+        const unsubscribeOpFailed = operationQueueRef.current.subscribe('operation-failed', refreshCount);
+        const unsubscribeOpRetrying = operationQueueRef.current.subscribe('operation-retrying', refreshCount);
+        const unsubscribeOpStatus = operationQueueRef.current.subscribe('operation-status-changed', refreshCount);
 
-        const unsubscribeOpCompleted = operationQueueRef.current.subscribe('operation-completed', async () => {
-          const count = await operationQueueRef.current.getCount();
-          setPendingOperationCount(count);
+        const unsubscribeSyncService = FrontendSyncService.subscribe(async (event, data) => {
+          if (event === 'sync-started') {
+            setIsSyncing(true);
+            setLastSyncError(null);
+          } else if (event === 'sync-completed') {
+            setIsSyncing(false);
+            setLastSyncTime(new Date().toISOString());
+            await refreshCount();
+            eventEmitterRef.current.emit('sync-completed', data);
+          } else if (event === 'sync-failed') {
+            setIsSyncing(false);
+            setLastSyncError(data?.error || 'Synchronization failed');
+            await refreshCount();
+            eventEmitterRef.current.emit('sync-failed', data);
+          }
         });
 
         const unsubscribeDraft = draftManagerRef.current.subscribe(async (eventName) => {
           if (['draft-created', 'draft-deleted', 'draft-converted'].includes(eventName)) {
             if (currentUserIdRef.current) {
-              const count = await draftManagerRef.current.getDraftCount(currentUserIdRef.current);
-              setDraftCount(count);
+              const dCount = await draftManagerRef.current.getDraftCount(currentUserIdRef.current);
+              setDraftCount(dCount);
             }
           }
         });
 
+        const handleVisibilityChange = () => {
+          if (document.visibilityState === 'visible' && networkMonitorRef.current?.isOnline) {
+            FrontendSyncService.processPendingQueue();
+          }
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
         cleanupSubscriptionsRef.current = () => {
-          unsubscribeOpQueue();
+          unsubscribeNet();
+          unsubscribeOpEnqueued();
+          unsubscribeOpDequeued();
           unsubscribeOpCompleted();
+          unsubscribeOpFailed();
+          unsubscribeOpRetrying();
+          unsubscribeOpStatus();
+          unsubscribeSyncService();
           unsubscribeDraft();
+          document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
 
         setIsInitialized(true);
-        console.log('[OfflineContext] Offline services initialized successfully');
+
+        // Trigger initial sync on app startup if online and pending operations exist
+        if (onlineNow && count > 0) {
+          FrontendSyncService.processPendingQueue();
+        }
       } catch (error) {
         console.error('[OfflineContext] Failed to initialize offline services:', error);
         setInitError(error.message);
@@ -202,7 +278,6 @@ export function OfflineContextProvider({ children }) {
       if (networkMonitorRef.current) {
         setOfflineTime(networkMonitorRef.current.getTimeOffline());
       }
-      console.log('[OfflineContext] Refreshed offline state');
     } catch (error) {
       console.error('[OfflineContext] Error refreshing offline state:', error);
     }
@@ -213,14 +288,48 @@ export function OfflineContextProvider({ children }) {
       throw new Error('Offline services not initialized');
     }
 
+    const userId = resolveUserId(reportData);
+    if (!userId) {
+      throw new Error('Authenticated user ID is required to create a report');
+    }
+    currentUserIdRef.current = userId;
+
+    const reportId = reportData.id || generateUUID();
+    const now = reportData.createdAt || new Date().toISOString();
+    const networkState = networkMonitorRef.current?.isOnline ? 'online' : 'offline';
+
+    const locationObj =
+      reportData.location && typeof reportData.location === 'object'
+        ? {
+            lat: reportData.location.lat ?? reportData.location.latitude ?? reportData.location_lat ?? null,
+            lng: reportData.location.lng ?? reportData.location.longitude ?? reportData.location_lng ?? null,
+            address: reportData.location.address ?? reportData.locationAddress ?? ''
+          }
+        : {
+            lat: reportData.locationLat ?? reportData.location_lat ?? null,
+            lng: reportData.locationLng ?? reportData.location_lng ?? null,
+            address: reportData.locationAddress ?? (typeof reportData.location === 'string' ? reportData.location : '')
+          };
+
     const report = {
-      id: generateUUID(),
-      ...reportData,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      id: reportId,
+      title: reportData.title,
+      description: reportData.description,
+      category: reportData.category,
+      priority: reportData.priority || 'medium',
+      status: reportData.status || 'draft',
+      location: locationObj,
+      location_lat: locationObj.lat,
+      location_lng: locationObj.lng,
+      userId,
+      creatorId: userId,
+      createdNetworkStatus: networkState,
+      deviceId: FrontendSyncService.getDeviceId(),
+      createdAt: now,
+      updatedAt: now,
       localVersionNumber: 1,
       serverVersionNumber: 0,
-      syncStatus: 'pending_initial_sync'
+      syncStatus: 'queued'
     };
 
     await persistenceLayerRef.current.reports.createReport(report);
@@ -228,26 +337,27 @@ export function OfflineContextProvider({ children }) {
       reportId: report.id,
       localVersionNumber: 1,
       serverVersionNumber: 0,
-      syncStatus: 'pending_initial_sync',
+      syncStatus: 'queued',
       lastSyncedAt: null,
       hasConflict: false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      createdAt: now,
+      updatedAt: now
     });
 
     const operation = {
       id: generateUUID(),
       reportId: report.id,
-      userId: reportData.creator?.id,
+      userId,
       operationType: 'create',
-      timestamp: new Date().toISOString(),
+      timestamp: now,
       reportData: report,
       changes: null,
-      localVersionNumber: 1,
-      serverVersionNumber: 0,
-      lastKnownServerVersionNumber: 0,
-      timestamp_of_edit: new Date().toISOString(),
-      idempotencyKey: `${report.id}_create_${Date.now()}`,
+      metadata: {
+        localVersionNumber: 1,
+        serverVersionNumber: 0,
+        timestamp: Date.now()
+      },
+      idempotencyKey: `${report.id}_create_${generateUUID()}`,
       status: 'pending',
       retryCount: 0
     };
@@ -257,6 +367,12 @@ export function OfflineContextProvider({ children }) {
     setPendingOperationCount(count);
     eventEmitterRef.current.emit('operation-queued', { operation });
     eventEmitterRef.current.emit('report-created', { report });
+
+    if (networkMonitorRef.current?.isOnline) {
+      // Trigger automatic sync immediately when online
+      FrontendSyncService.processPendingQueue();
+    }
+
     return report;
   }, []);
 
@@ -265,9 +381,26 @@ export function OfflineContextProvider({ children }) {
       throw new Error('Offline services not initialized');
     }
 
-    const report = await persistenceLayerRef.current.reports.readReport(reportId);
+    let report = await persistenceLayerRef.current.reports.readReport(reportId);
+    const userId = resolveUserId({ ...report, ...updates });
+
     if (!report) {
-      throw new Error(`Report ${reportId} not found`);
+      report = {
+        id: reportId,
+        ...updates,
+        userId,
+        creatorId: userId,
+        localVersionNumber: updates.localVersionNumber || 1,
+        serverVersionNumber: updates.serverVersionNumber || 1,
+        createdAt: updates.createdAt || new Date().toISOString()
+      };
+      await persistenceLayerRef.current.reports.createReport(report);
+      await syncMetadataRef.current.createMetadata(reportId, {
+        reportId,
+        localVersionNumber: report.localVersionNumber,
+        serverVersionNumber: report.serverVersionNumber,
+        syncStatus: 'queued'
+      });
     }
 
     const changes = {};
@@ -280,26 +413,29 @@ export function OfflineContextProvider({ children }) {
     const updatedReport = {
       ...report,
       ...updates,
+      syncStatus: 'queued',
       updatedAt: new Date().toISOString()
     };
 
     await persistenceLayerRef.current.reports.updateReport(updatedReport);
     await syncMetadataRef.current.incrementLocalVersion(reportId);
+    await syncMetadataRef.current.updateSyncStatus(reportId, 'queued');
     const metadata = await syncMetadataRef.current.readMetadata(reportId);
 
     const operation = {
       id: generateUUID(),
       reportId,
-      userId: report.creator?.id,
+      userId,
       operationType: 'update',
       timestamp: new Date().toISOString(),
       reportData: updates,
       changes,
-      localVersionNumber: metadata?.localVersionNumber || report.localVersionNumber + 1,
-      serverVersionNumber: metadata?.serverVersionNumber || report.serverVersionNumber,
-      lastKnownServerVersionNumber: metadata?.serverVersionNumber || 0,
-      timestamp_of_edit: new Date().toISOString(),
-      idempotencyKey: `${reportId}_update_${Date.now()}`,
+      metadata: {
+        localVersionNumber: metadata?.localVersionNumber || (report.localVersionNumber || 1) + 1,
+        serverVersionNumber: metadata?.serverVersionNumber || report.serverVersionNumber || 0,
+        timestamp: Date.now()
+      },
+      idempotencyKey: `${reportId}_update_${generateUUID()}`,
       status: 'pending',
       retryCount: 0
     };
@@ -309,6 +445,11 @@ export function OfflineContextProvider({ children }) {
     setPendingOperationCount(count);
     eventEmitterRef.current.emit('operation-queued', { operation });
     eventEmitterRef.current.emit('report-updated', { report: updatedReport });
+
+    if (networkMonitorRef.current?.isOnline) {
+      FrontendSyncService.processPendingQueue();
+    }
+
     return updatedReport;
   }, []);
 
@@ -318,25 +459,30 @@ export function OfflineContextProvider({ children }) {
     }
 
     const report = await persistenceLayerRef.current.reports.readReport(reportId);
-    if (!report) {
-      throw new Error(`Report ${reportId} not found`);
-    }
+    const userId = resolveUserId(report);
+    const metadata = await syncMetadataRef.current.readMetadata(reportId);
 
-    await persistenceLayerRef.current.reports.deleteReport(reportId);
+    if (report) {
+      await persistenceLayerRef.current.reports.updateReport({
+        ...report,
+        isDeleted: true,
+        syncStatus: 'queued'
+      });
+    }
 
     const operation = {
       id: generateUUID(),
       reportId,
-      userId: report.creator?.id,
+      userId,
       operationType: 'delete',
       timestamp: new Date().toISOString(),
-      reportData: report,
-      changes: null,
-      localVersionNumber: report.localVersionNumber,
-      serverVersionNumber: report.serverVersionNumber,
-      lastKnownServerVersionNumber: report.serverVersionNumber,
-      timestamp_of_edit: new Date().toISOString(),
-      idempotencyKey: `${reportId}_delete_${Date.now()}`,
+      reportData: {},
+      metadata: {
+        localVersionNumber: metadata?.localVersionNumber || 1,
+        serverVersionNumber: metadata?.serverVersionNumber || report?.serverVersionNumber || 0,
+        timestamp: Date.now()
+      },
+      idempotencyKey: `${reportId}_delete_${generateUUID()}`,
       status: 'pending',
       retryCount: 0
     };
@@ -345,8 +491,10 @@ export function OfflineContextProvider({ children }) {
     const count = await operationQueueRef.current.getCount();
     setPendingOperationCount(count);
     eventEmitterRef.current.emit('operation-queued', { operation });
-    eventEmitterRef.current.emit('report-deleted', { reportId });
-    return true;
+
+    if (networkMonitorRef.current?.isOnline) {
+      FrontendSyncService.processPendingQueue();
+    }
   }, []);
 
   const saveDraft = useCallback(async (userId, draftData) => {
@@ -384,7 +532,9 @@ export function OfflineContextProvider({ children }) {
     isOnline,
     pendingOperationCount,
     pendingOperations: pendingOperationCount,
+    isSyncing,
     lastSyncTime,
+    lastSyncError,
     isInitialized,
     initError,
     offlineTime,
@@ -401,6 +551,7 @@ export function OfflineContextProvider({ children }) {
     saveDraft,
     getOperations,
     removeOperation,
+    syncNow,
     refreshOfflineState,
     on: (eventName, callback) => eventEmitterRef.current.on(eventName, callback),
     off: (eventName, callback) => eventEmitterRef.current.off(eventName, callback),
@@ -429,22 +580,16 @@ export function useOffline() {
   return {
     isOnline: context.isOnline,
     pendingOperations: context.pendingOperations,
+    isSyncing: context.isSyncing,
+    lastSyncTime: context.lastSyncTime,
+    lastSyncError: context.lastSyncError,
     offlineTime: context.offlineTime,
     draftCount: context.draftCount,
     storageQuota: context.storageQuota,
+    getOperations: context.getOperations,
+    syncNow: context.syncNow,
     refreshOfflineState: context.refreshOfflineState
   };
 }
 
-function generateUUID() {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-    const r = Math.random() * 16 | 0;
-    const v = c === 'x' ? r : (r & 0x3 | 0x8);
-    return v.toString(16);
-  });
-}
-
 export default OfflineContext;
-
-
-

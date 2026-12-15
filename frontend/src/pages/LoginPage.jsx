@@ -1,17 +1,25 @@
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+﻿import React, { useState } from "react";
+import { useNavigate, Link, Navigate } from "react-router-dom";
 import { Mail, Lock, AlertCircle, Loader } from "lucide-react";
 import { authAPI } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
-import { colors, typography, spacing, borderRadius, components } from "../theme/designSystem";
+import { getDashboardPathForRole } from "../utils/roleHelpers";
+import { colors, typography, spacing, borderRadius } from "../theme/designSystem";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
+
+  if (isAuthenticated) {
+    if (user?.mustChangePassword) {
+      return <Navigate to="/change-password" replace />;
+    }
+    return <Navigate to={getDashboardPathForRole(user?.role)} replace />;
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,11 +28,20 @@ export default function LoginPage() {
 
     try {
       const response = await authAPI.login({ email, password });
-      const { user, accessToken, refreshToken } = response.data.data;
-      login(user, accessToken, refreshToken);
-      navigate("/dashboard");
+      const { user: loggedInUser, accessToken, refreshToken } = response.data.data;
+      login(loggedInUser, accessToken, refreshToken);
+      if (loggedInUser.mustChangePassword) {
+        navigate("/change-password", { replace: true });
+      } else {
+        navigate(getDashboardPathForRole(loggedInUser.role), { replace: true });
+      }
     } catch (err) {
-      setError(err.response?.data?.error?.message || "Login failed");
+      setError(
+        err.response?.data?.error?.message ||
+          err.response?.data?.message ||
+          err.message ||
+          "Login failed"
+      );
     } finally {
       setLoading(false);
     }
@@ -40,7 +57,6 @@ export default function LoginPage() {
       fontFamily: typography.fontFamily,
       padding: spacing.xl,
     }}>
-      {/* Auth Card */}
       <div style={{
         width: "100%",
         maxWidth: "420px",
@@ -49,7 +65,6 @@ export default function LoginPage() {
         padding: "48px 40px",
         boxShadow: "0 20px 60px rgba(14, 37, 34, 0.3)",
       }}>
-        {/* Brand */}
         <div style={{ textAlign: "center", marginBottom: "32px" }}>
           <div style={{
             width: "56px",
@@ -86,7 +101,6 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Error Alert */}
         {error && (
           <div style={{
             padding: spacing.lg,
@@ -107,9 +121,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Form */}
         <form onSubmit={handleSubmit}>
-          {/* Email Input */}
           <div style={{ marginBottom: spacing.xl }}>
             <label style={{
               display: "block",
@@ -150,7 +162,6 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Password Input */}
           <div style={{ marginBottom: "24px" }}>
             <label style={{
               display: "block",
@@ -191,7 +202,6 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
@@ -225,7 +235,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Register Link */}
         <div style={{
           marginTop: "24px",
           paddingTop: "24px",
@@ -236,7 +245,7 @@ export default function LoginPage() {
             fontSize: typography.bodyText,
             color: colors.mutedSecondary,
           }}>
-            Don\'t have an account?{" "}
+            Don&apos;t have an account?{" "}
             <Link
               to="/register"
               style={{
@@ -251,7 +260,6 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Add spinner animation */}
       <style>{`
         @keyframes spin {
           from { transform: rotate(0deg); }

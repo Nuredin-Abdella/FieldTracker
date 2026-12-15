@@ -89,7 +89,7 @@ class OfflineDatabase {
 
       // Try to access the database to verify it's truly available
       // This catches cases where IndexedDB might be disabled or quota exceeded
-      const count = await this.db.reports.count();
+      await this.db.reports.count();
       return true;
     } catch (err) {
       console.error('[OfflineDatabase] IndexedDB availability check failed:', err.message);

@@ -1,43 +1,69 @@
-import React, { useState, useEffect } from 'react';
-import { History, Calendar, User, FileText, Filter } from 'lucide-react';
+import React, { useState, useEffect, useContext } from 'react';
+import { Link } from 'react-router-dom';
+import { History, FileText, Edit3, CheckCircle, Zap, Trash2 } from 'lucide-react';
 import { Layout } from '../components/Layout';
-import { useAuth } from '../hooks/useAuth';
-import api from '../services/api';
+import OfflineContext from '../context/OfflineContext';
+import { reportAPI } from '../services/api';
+import { colors, typography, components, borderRadius } from '../theme/designSystem';
 import './ActivityHistoryPage.css';
 
 export default function ActivityHistoryPage() {
-  const { user } = useAuth();
+  const offlineContext = useContext(OfflineContext);
+  const isOnline = offlineContext?.isOnline !== false;
+  const getOperations = offlineContext?.getOperations;
+
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [filter, setFilter] = useState('all'); // all, create, update, delete
+  const [filter, setFilter] = useState('all');
 
   useEffect(() => {
     loadActivities();
-  }, [filter]);
+  }, [filter, isOnline]);
 
   const loadActivities = async () => {
     try {
       setLoading(true);
       setError(null);
-      
-      // In a real implementation, this would fetch from an activity/audit log API
-      // For now, we'll show a placeholder
-      const response = await api.get('/reports', {
-        params: { userId: user.id }
-      });
-      
-      // Transform reports into activity entries
-      const reportActivities = response.data.reports.map(report => ({
-        id: report.id,
-        type: 'create',
-        reportId: report.id,
-        reportTitle: report.title,
-        timestamp: report.createdAt,
-        user: report.creator
-      }));
-      
-      setActivities(reportActivities);
+
+      let serverActivities = [];
+      if (isOnline) {
+        try {
+          const response = await reportAPI.getAllActivity({
+            actionType: filter === 'all' ? undefined : filter,
+            limit: 50
+          });
+          serverActivities = response.data?.data || [];
+        } catch (apiErr) {
+          console.warn('[ActivityHistory] Server activity fetch failed:', apiErr.message);
+          setError('Unable to reach server; showing local sync queue events only.');
+        }
+      }
+
+      let localEvents = [];
+      if (getOperations) {
+        const ops = await getOperations();
+        localEvents = (ops || [])
+          .filter((op) => filter === 'all' || filter === 'sync' || op.operationType === filter)
+          .map((op) => ({
+            id: `local-${op.id}`,
+            reportId: op.reportId,
+            reportTitle: op.reportData?.title || `Report ${op.reportId?.slice(0, 8)}`,
+            actionType: op.status === 'failed' ? 'sync' : op.operationType,
+            description:
+              op.status === 'failed'
+                ? `Local sync error: ${op.error || 'Failed to sync'}`
+                : `Queued offline (${op.operationType}) - ${op.status}`,
+            timestamp: new Date(op.createdAt || Date.now()).toISOString(),
+            user: { fullName: 'Local Device Queue' },
+            isLocal: true
+          }));
+      }
+
+      const combined = [...localEvents, ...serverActivities].sort(
+        (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
+      );
+      setActivities(combined);
     } catch (err) {
       console.error('[ActivityHistory] Error loading activities:', err);
       setError('Failed to load activity history');
@@ -48,127 +74,150 @@ export default function ActivityHistoryPage() {
 
   const getActivityIcon = (type) => {
     switch (type) {
-      case 'create': return <FileText size={16} />;
-      case 'update': return <FileText size={16} />;
-      case 'delete': return <FileText size={16} />;
-      default: return <History size={16} />;
+      case 'create':
+        return <FileText size={16} />;
+      case 'update':
+        return <Edit3 size={16} />;
+      case 'status_change':
+        return <CheckCircle size={16} />;
+      case 'sync':
+        return <Zap size={16} />;
+      case 'delete':
+        return <Trash2 size={16} />;
+      default:
+        return <History size={16} />;
     }
-  };
-
-  const getActivityColor = (type) => {
-    switch (type) {
-      case 'create': return 'activity-create';
-      case 'update': return 'activity-update';
-      case 'delete': return 'activity-delete';
-      default: return '';
-    }
-  };
-
-  const formatTimestamp = (timestamp) => {
-    const date = new Date(timestamp);
-    const now = new Date();
-    const diffMs = now - date;
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
-    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
-    if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
-    
-    return date.toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined 
-    });
   };
 
   return (
     <Layout>
       <div className="activity-history-page">
-        <div className="page-header">
-          <div className="header-left">
-            <History size={24} />
-            <h1>Activity History</h1>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <History size={24} color={colors.primaryGreen} />
+            <h1 style={{ margin: 0, fontSize: typography.pageTitle, fontWeight: typography.bold, color: colors.mainDark }}>
+              Activity History
+            </h1>
           </div>
-        </div>
-
-        <div className="activity-filters">
           <button
-            className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
-            onClick={() => setFilter('all')}
+            onClick={loadActivities}
+            style={{
+              padding: '8px 14px',
+              background: colors.white,
+              border: `1px solid ${colors.subtleBorder}`,
+              borderRadius: borderRadius.sm,
+              cursor: 'pointer',
+              fontWeight: typography.semiBold
+            }}
           >
-            All Activities
-          </button>
-          <button
-            className={`filter-btn ${filter === 'create' ? 'active' : ''}`}
-            onClick={() => setFilter('create')}
-          >
-            Created
-          </button>
-          <button
-            className={`filter-btn ${filter === 'update' ? 'active' : ''}`}
-            onClick={() => setFilter('update')}
-          >
-            Updated
-          </button>
-          <button
-            className={`filter-btn ${filter === 'delete' ? 'active' : ''}`}
-            onClick={() => setFilter('delete')}
-          >
-            Deleted
+            Refresh
           </button>
         </div>
 
-        {loading && (
-          <div className="loading-state">
-            <div className="spinner"></div>
-            <p>Loading activity history...</p>
-          </div>
-        )}
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>
+          {[
+            { key: 'all', label: 'All Activities' },
+            { key: 'create', label: 'Created' },
+            { key: 'status_change', label: 'Status Changes' },
+            { key: 'sync', label: 'Synchronization' },
+            { key: 'update', label: 'Updated' },
+            { key: 'delete', label: 'Deleted' }
+          ].map((btn) => (
+            <button
+              key={btn.key}
+              onClick={() => setFilter(btn.key)}
+              style={{
+                padding: '8px 14px',
+                borderRadius: borderRadius.pill,
+                border: `1px solid ${filter === btn.key ? colors.primaryGreen : colors.subtleBorder}`,
+                background: filter === btn.key ? colors.primaryGreen : colors.white,
+                color: filter === btn.key ? colors.white : colors.mainDark,
+                fontSize: typography.metadata,
+                fontWeight: typography.medium,
+                cursor: 'pointer'
+              }}
+            >
+              {btn.label}
+            </button>
+          ))}
+        </div>
 
         {error && (
-          <div className="error-state">
-            <p>{error}</p>
-            <button onClick={loadActivities}>Try Again</button>
+          <div
+            style={{
+              padding: '12px 16px',
+              background: '#FEF3C7',
+              color: '#92400E',
+              borderRadius: borderRadius.sm,
+              marginBottom: '16px',
+              fontSize: typography.metadata
+            }}
+          >
+            {error}
           </div>
         )}
 
-        {!loading && !error && activities.length === 0 && (
-          <div className="empty-state">
-            <History size={48} />
-            <h2>No Activity Yet</h2>
-            <p>Your activity history will appear here as you create and modify reports.</p>
-          </div>
-        )}
-
-        {!loading && !error && activities.length > 0 && (
-          <div className="activity-timeline">
-            {activities.map((activity) => (
-              <div key={activity.id} className={`activity-item ${getActivityColor(activity.type)}`}>
-                <div className="activity-icon">
-                  {getActivityIcon(activity.type)}
-                </div>
-                <div className="activity-content">
-                  <div className="activity-header">
-                    <span className="activity-type">{activity.type}</span>
-                    <span className="activity-time">{formatTimestamp(activity.timestamp)}</span>
+        <div style={components.card}>
+          {loading ? (
+            <div style={{ padding: '40px', textAlign: 'center', color: colors.mutedSecondary }}>
+              Loading activity history...
+            </div>
+          ) : activities.length === 0 ? (
+            <div style={{ padding: '40px', textAlign: 'center', color: colors.mutedSecondary }}>
+              No activity recorded for this filter.
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {activities.map((item) => (
+                <div
+                  key={item.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '12px',
+                    padding: '12px',
+                    borderRadius: borderRadius.sm,
+                    background: colors.metadataSurface
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '50%',
+                      background: colors.white,
+                      border: `1px solid ${colors.subtleBorder}`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: colors.primaryGreen,
+                      flexShrink: 0
+                    }}
+                  >
+                    {getActivityIcon(item.actionType)}
                   </div>
-                  <div className="activity-details">
-                    <strong>{activity.reportTitle}</strong>
-                  </div>
-                  {activity.user && (
-                    <div className="activity-user">
-                      <User size={14} />
-                      <span>{activity.user.fullName || activity.user.email}</span>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: typography.bodyText, fontWeight: typography.semiBold, color: colors.mainDark }}>
+                      {item.description}
+                      {item.reportTitle && (
+                        <>
+                          {' — '}
+                          <Link to={`/reports/${item.reportId}`} style={{ color: colors.primaryGreen, textDecoration: 'none' }}>
+                            {item.reportTitle}
+                          </Link>
+                        </>
+                      )}
                     </div>
-                  )}
+                    <div style={{ fontSize: typography.supporting, color: colors.mutedSecondary, marginTop: '4px' }}>
+                      {item.user?.fullName || item.user?.email || 'System'} •{' '}
+                      {new Date(item.timestamp).toLocaleString()}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </Layout>
   );

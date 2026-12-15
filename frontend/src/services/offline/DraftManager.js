@@ -616,7 +616,7 @@ class DraftManager {
    */
   cleanup() {
     try {
-      for (const [draftId, timerId] of this.autoSaveTimers.entries()) {
+      for (const timerId of this.autoSaveTimers.values()) {
         clearInterval(timerId);
       }
       this.autoSaveTimers.clear();
@@ -832,7 +832,7 @@ class DraftManager {
    */
   stopAllAutoSaves() {
     try {
-      for (const [draftId, timerId] of this.autoSaveTimers.entries()) {
+      for (const timerId of this.autoSaveTimers.values()) {
         clearInterval(timerId);
       }
       this.autoSaveTimers.clear();

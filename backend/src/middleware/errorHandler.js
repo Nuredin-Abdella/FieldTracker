@@ -1,4 +1,4 @@
-const errorHandler = (err, req, res, next) => {
+const errorHandler = (err, req, res, _next) => {
   console.error("Error:", err);
 
   // Validation errors
@@ -19,18 +19,30 @@ const errorHandler = (err, req, res, next) => {
       success: false,
       error: {
         code: "UNAUTHORIZED",
-        message: "Authentication required"
+        message: err.message && err.message !== "Unauthorized" ? err.message : "Authentication required"
       }
     });
   }
 
-  // Authorization errors
+  // Authorization / Account Status errors
   if (err.code === "FORBIDDEN" || err.message === "Forbidden") {
     return res.status(403).json({
       success: false,
       error: {
         code: "FORBIDDEN",
-        message: "Insufficient permissions"
+        subCode: err.subCode || undefined,
+        message: err.message && err.message !== "Forbidden" ? err.message : "Insufficient permissions"
+      }
+    });
+  }
+
+  // PostgreSQL unique violation
+  if (err.code === "23505") {
+    return res.status(409).json({
+      success: false,
+      error: {
+        code: "CONFLICT",
+        message: "A record with this unique value already exists"
       }
     });
   }

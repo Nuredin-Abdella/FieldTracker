@@ -41,11 +41,19 @@ class OperationQueue {
    */
   async initialize() {
     try {
-      // Get the highest operation sequence number to continue from
+      // Recover any interrupted 'syncing' operations back to 'pending'
       const operations = await this.db.getDatabase().operations.toArray();
       if (operations.length > 0) {
         const maxSequence = Math.max(...operations.map(op => op.operationSequenceNumber || 0));
         this.operationSequenceCounter = maxSequence;
+
+        const interrupted = operations.filter(op => op.status === 'syncing');
+        for (const op of interrupted) {
+          await this.db.getDatabase().operations.update(op.id, { status: 'pending' });
+        }
+        if (interrupted.length > 0) {
+          console.log(`[OperationQueue] Recovered ${interrupted.length} interrupted sync operation(s)`);
+        }
       }
       console.log('[OperationQueue] Initialized with sequence counter:', this.operationSequenceCounter);
     } catch (err) {
@@ -93,13 +101,15 @@ class OperationQueue {
       }
 
       // Generate operation ID and idempotency key
-      const operationId = uuidv4();
+      const operationId = operation.id || uuidv4();
       const now = Date.now();
-      const idempotencyKey = this.generateIdempotencyKey(
-        operation.reportId,
-        operation.operationType,
-        now
-      );
+      const idempotencyKey =
+        operation.idempotencyKey ||
+        this.generateIdempotencyKey(
+          operation.reportId,
+          operation.operationType,
+          now
+        );
 
       // Increment sequence counter for FIFO ordering
       this.operationSequenceCounter++;
@@ -108,6 +118,7 @@ class OperationQueue {
       const fullOperation = {
         id: operationId,
         reportId: operation.reportId,
+        userId: operation.userId || null,
         operationType: operation.operationType,
         reportData: operation.reportData || {},
         changes: operation.changes || null,
@@ -116,6 +127,7 @@ class OperationQueue {
         status: 'pending',
         retryCount: 0,
         lastRetryAt: null,
+        nextRetryAt: null,
         error: null,
         metadata: {
           localVersionNumber: operation.metadata?.localVersionNumber || 1,
@@ -241,16 +253,60 @@ class OperationQueue {
   async getCount() {
     try {
       const db = this.db.getDatabase();
-      const count = await db.operations
-        .where('status')
-        .equals('pending')
-        .count();
-
-      return count;
+      const all = await db.operations.toArray();
+      return all.filter(op => ['pending', 'retrying', 'syncing'].includes(op.status)).length;
     } catch (err) {
       console.error('[OperationQueue] Error getting operation count:', err);
       return 0;
     }
+  }
+
+  async getOperations(options = {}) {
+    try {
+      const db = this.db.getDatabase();
+      let operations = await db.operations.toArray();
+
+      if (options.status) {
+        if (Array.isArray(options.status)) {
+          operations = operations.filter(op => options.status.includes(op.status));
+        } else {
+          operations = operations.filter(op => op.status === options.status);
+        }
+      }
+
+      if (options.reportId) {
+        operations = operations.filter(op => op.reportId === options.reportId);
+      }
+
+      operations.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      return operations;
+    } catch (err) {
+      console.error('[OperationQueue] Error getting operations:', err);
+      return [];
+    }
+  }
+
+  async getRetryableOperations(now = Date.now()) {
+    try {
+      const db = this.db.getDatabase();
+      const operations = await db.operations.toArray();
+      return operations
+        .filter(op => {
+          if (op.status === 'pending') return true;
+          if (op.status === 'retrying') {
+            return !op.nextRetryAt || op.nextRetryAt <= now;
+          }
+          return false;
+        })
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    } catch (err) {
+      console.error('[OperationQueue] Error getting retryable operations:', err);
+      return [];
+    }
+  }
+
+  async removeOperation(operationId) {
+    return this.dequeue(operationId);
   }
 
   /**
@@ -296,7 +352,7 @@ class OperationQueue {
    * @returns {Promise<void>}
    * @throws {Error} If operation update fails
    */
-  async markAsRetrying(operationId, error = null) {
+  async markAsRetrying(operationId, error = null, nextRetryAt = null) {
     try {
       const db = this.db.getDatabase();
       const now = Date.now();
@@ -312,6 +368,7 @@ class OperationQueue {
         status: 'retrying',
         retryCount: (operation.retryCount || 0) + 1,
         lastRetryAt: now,
+        nextRetryAt: nextRetryAt || now + 2000,
         error: error || operation.error
       });
 
