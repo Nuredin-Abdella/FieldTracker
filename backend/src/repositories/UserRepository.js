@@ -61,18 +61,19 @@ class UserRepository {
     firstNameArg,
     lastNameArg,
     roleArg = "field_worker",
-    client = pool
+    clientArg = pool
   ) {
-    const payload =
-      typeof emailOrPayload === "object" && emailOrPayload !== null
-        ? emailOrPayload
-        : {
-            email: emailOrPayload,
-            password: passwordArg,
-            firstName: firstNameArg,
-            lastName: lastNameArg,
-            role: roleArg
-          };
+    const isObjectPayload = typeof emailOrPayload === "object" && emailOrPayload !== null;
+    const client = isObjectPayload ? passwordArg || pool : clientArg;
+    const payload = isObjectPayload
+      ? emailOrPayload
+      : {
+          email: emailOrPayload,
+          password: passwordArg,
+          firstName: firstNameArg,
+          lastName: lastNameArg,
+          role: roleArg
+        };
 
     const {
       email,
