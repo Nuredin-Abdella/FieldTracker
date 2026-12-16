@@ -81,11 +81,11 @@ export default function SyncCenterPage() {
 
   return (
     <Layout>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+      <div className="responsive-page-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <RefreshCw size={24} color={colors.primaryGreen} />
           <div>
-            <h1 style={{ margin: 0, fontSize: typography.pageTitle, fontWeight: typography.bold, color: colors.mainDark }}>
+            <h1 className="responsive-page-title" style={{ margin: 0 }}>
               Sync Center
             </h1>
             <p style={{ margin: 0, fontSize: typography.metadata, color: colors.mutedSecondary }}>
@@ -146,7 +146,7 @@ export default function SyncCenterPage() {
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px', marginBottom: '24px' }}>
         <div style={components.card}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
             {isOnline ? <CheckCircle size={20} color={colors.primaryGreen} /> : <AlertCircle size={20} color={colors.priorityText} />}

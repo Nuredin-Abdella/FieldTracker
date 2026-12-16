@@ -47,6 +47,17 @@ const errorHandler = (err, req, res, _next) => {
     });
   }
 
+  // PostgreSQL foreign key constraint violation
+  if (err.code === "23503") {
+    return res.status(409).json({
+      success: false,
+      error: {
+        code: "CONFLICT",
+        message: "Cannot delete or modify this record because related historical records exist"
+      }
+    });
+  }
+
   // Conflict errors
   if (err.code === "CONFLICT") {
     return res.status(409).json({

@@ -56,6 +56,7 @@ export const adminAPI = {
   createUser: (data) => api.post("/admin/users", data),
   updateUser: (id, data) => api.patch(`/admin/users/${id}`, data),
   updateUserStatus: (id, data) => api.patch(`/admin/users/${id}/status`, data),
+  deleteUser: (id, data) => api.delete(`/admin/users/${id}`, { data }),
   resetUserPassword: (id, data) => api.post(`/admin/users/${id}/reset-password`, data),
   getRegistrations: (params) => api.get("/admin/registrations", { params }),
   approveRegistration: (id) => api.patch(`/admin/registrations/${id}/approve`),

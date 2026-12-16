@@ -224,6 +224,17 @@ describe("RBAC, Public Registration, Approval Workflow & Admin User Management",
       return count;
     });
 
+    vi.spyOn(UserRepository, "hasBlockingReferences").mockResolvedValue(false);
+
+    vi.spyOn(UserRepository, "deleteById").mockImplementation(async (id) => {
+      const existing = dbUsers.get(id);
+      if (!existing) return null;
+      dbUsers.delete(id);
+      const safe = { ...existing };
+      delete safe.password_hash;
+      return safe;
+    });
+
     vi.spyOn(UserRepository, "findPaginated").mockImplementation(
       async ({ search, role, accountStatus, limit = 20, offset = 0 }) => {
         let list = Array.from(dbUsers.values()).map((u) => {
@@ -484,6 +495,65 @@ describe("RBAC, Public Registration, Approval Workflow & Admin User Management",
         });
       expect(allowed.status).toBe(201);
       expect(allowed.body.data.role).toBe("admin");
+    });
+
+    it("allows Administrator to delete users without historical records while enforcing self/last-admin/reference guards", async () => {
+      const adminToken = makeToken(dbUsers.get(adminId));
+
+      // Cannot delete own account
+      const selfDeleteRes = await request(app)
+        .delete(`/api/v1/admin/users/${adminId}`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ reason: "Self delete attempt" });
+      expect(selfDeleteRes.status).toBe(403);
+
+      // Cannot delete user with historical reports / audit references
+      vi.spyOn(UserRepository, "hasBlockingReferences").mockResolvedValueOnce(true);
+      const blockedDeleteRes = await request(app)
+        .delete(`/api/v1/admin/users/${workerId}`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ reason: "Cleanup" });
+      expect(blockedDeleteRes.status).toBe(409);
+      expect(blockedDeleteRes.body.error.code).toBe("CONFLICT");
+      expect(dbUsers.has(workerId)).toBe(true);
+
+      // Delete pending user cleanly
+      const deletePendingRes = await request(app)
+        .delete(`/api/v1/admin/users/${pendingId}`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ reason: "Duplicate test account" });
+      expect(deletePendingRes.status).toBe(200);
+      expect(deletePendingRes.body.success).toBe(true);
+      expect(dbUsers.has(pendingId)).toBe(false);
+      expect(adminLogs.some((l) => l.actionType === "user_deleted" && l.details.email === "pending@fieldtracks.org")).toBe(true);
+
+      // Non-admin roles cannot delete users
+      const coordToken = makeToken(dbUsers.get(coordId));
+      const coordDeleteRes = await request(app)
+        .delete(`/api/v1/admin/users/${workerId}`)
+        .set("Authorization", `Bearer ${coordToken}`);
+      expect(coordDeleteRes.status).toBe(403);
+
+      // Cannot delete the last active Administrator (verified from a second admin's removal or when only one active admin exists)
+      const secondAdmin = await UserRepository.create({
+        email: "admin-last@fieldtracks.org",
+        password: "Password123",
+        firstName: "Last",
+        lastName: "Admin",
+        role: "admin",
+        accountStatus: "active",
+        isActive: true
+      });
+      // Suspend original admin so secondAdmin is the last active admin
+      await request(app)
+        .patch(`/api/v1/admin/users/${adminId}/status`)
+        .set("Authorization", `Bearer ${makeToken(secondAdmin)}`)
+        .send({ status: "suspended" });
+      // Original admin (even with token check would fail auth, so test countActiveAdmins guard directly via service)
+      const AdminService = require("../services/AdminService");
+      await expect(AdminService.deleteUser(secondAdmin.id, "test", adminId)).rejects.toMatchObject({
+        code: "CONFLICT"
+      });
     });
   });
 

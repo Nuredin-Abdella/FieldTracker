@@ -136,6 +136,20 @@ class AdminController {
     }
   }
 
+  static async deleteUser(req, res, next) {
+    try {
+      const { reason } = req.validatedBody || req.body || {};
+      const deletedUser = await AdminService.deleteUser(req.params.id, reason, req.user.id);
+      res.json({
+        success: true,
+        data: deletedUser,
+        message: "User deleted successfully"
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async listRegistrations(req, res, next) {
     try {
       const { status = "pending", search, page, limit } = req.query;

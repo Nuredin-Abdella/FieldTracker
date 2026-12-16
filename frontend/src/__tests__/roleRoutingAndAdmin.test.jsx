@@ -29,7 +29,8 @@ vi.mock('../services/api', () => ({
     approveRegistration: vi.fn(),
     rejectRegistration: vi.fn(),
     updateUserStatus: vi.fn(),
-    updateUser: vi.fn()
+    updateUser: vi.fn(),
+    deleteUser: vi.fn()
   },
   reportAPI: {
     getReports: vi.fn()
@@ -272,6 +273,68 @@ describe('Role-Based Routing, Public Registration & Admin Dashboard UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Approve$/i }));
     await waitFor(() => {
       expect(adminAPI.approveRegistration).toHaveBeenCalledWith('p-1');
+    });
+  });
+
+  it('supports deleting a non-self user from AdminUsersPage with confirmation modal', async () => {
+    adminAPI.getDashboardStats.mockResolvedValue({ data: { data: { users: { pending: 0 } } } });
+    adminAPI.getUsers.mockResolvedValue({
+      data: {
+        data: {
+          users: [
+            {
+              id: 'a1',
+              fullName: 'Alice Admin',
+              email: 'admin@test.com',
+              role: 'admin',
+              accountStatus: 'active',
+              createdAt: '2026-12-01T00:00:00.000Z'
+            },
+            {
+              id: 'u-2',
+              fullName: 'Sam Worker',
+              email: 'sam@fieldtracks.org',
+              role: 'field_worker',
+              accountStatus: 'suspended',
+              createdAt: '2026-12-02T00:00:00.000Z'
+            }
+          ],
+          pagination: { total: 2, page: 1, limit: 15, totalPages: 1 }
+        }
+      }
+    });
+    adminAPI.deleteUser.mockResolvedValue({ data: { success: true } });
+
+    renderWithAuth(
+      <Routes>
+        <Route path="/admin/users" element={<AdminUsersPage />} />
+      </Routes>,
+      {
+        isAuthenticated: true,
+        user: { id: 'a1', email: 'admin@test.com', role: 'admin', accountStatus: 'active' },
+        initialEntries: ['/admin/users']
+      }
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Sam Worker')).toBeInTheDocument();
+    });
+
+    // Only one Delete button should exist (hidden for current signed-in admin 'a1')
+    const deleteButtons = screen.getAllByRole('button', { name: /Delete/i });
+    expect(deleteButtons).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /Activate/i })).toBeInTheDocument();
+
+    fireEvent.click(deleteButtons[0]);
+
+    expect(screen.getByText('Delete User Account')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText(/Enter reason for audit log/i), {
+      target: { value: 'Unused test user' }
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Delete User/i }));
+
+    await waitFor(() => {
+      expect(adminAPI.deleteUser).toHaveBeenCalledWith('u-2', { reason: 'Unused test user' });
     });
   });
 });

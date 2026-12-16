@@ -104,9 +104,9 @@ export default function AdminDashboardPage() {
 
   return (
     <AdminLayout pendingCountOverride={stats.users.pending}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+      <div className="responsive-page-header" style={{ alignItems: 'flex-start' }}>
         <div>
-          <h1 style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.mainDark, marginBottom: '6px' }}>
+          <h1 className="responsive-page-title" style={{ marginBottom: '6px' }}>
             Administrator Overview
           </h1>
           <p style={{ fontSize: typography.bodyText, color: colors.mutedSecondary }}>
@@ -167,7 +167,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Top KPI Summary Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: spacing.lg, marginBottom: '24px' }}>
+      <div className="admin-kpi-grid">
         <div style={{ ...components.card, background: `linear-gradient(135deg, ${colors.sidebarBackground} 0%, ${colors.primaryGreen} 100%)`, color: colors.white, border: 'none' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
             <span style={{ fontSize: '12px', opacity: 0.9 }}>Total Users</span>
@@ -214,13 +214,13 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Detailed Statistics Overview Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: spacing.lg, marginBottom: '24px' }}>
+      <div className="admin-overview-grid">
         {/* User Statistics */}
         <div style={components.card}>
           <h2 style={{ fontSize: typography.cardHeading, fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '16px' }}>
             User & Account Status Overview
           </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+          <div className="admin-subgrid-2">
             {[
               { label: 'Administrators', value: stats.users.admins, color: '#6D28D9' },
               { label: 'Coordinators', value: stats.users.coordinators, color: '#1D4ED8' },
@@ -244,7 +244,7 @@ export default function AdminDashboardPage() {
           <h2 style={{ fontSize: typography.cardHeading, fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '16px' }}>
             Report Status Overview
           </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+          <div className="admin-subgrid-2">
             {[
               { label: 'Draft', value: stats.reports.draft, color: colors.mutedSecondary },
               { label: 'Submitted', value: stats.reports.submitted, color: colors.activityBlue },
@@ -297,7 +297,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Pending Registrations & Recent Users */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: spacing.lg, marginBottom: '24px' }}>
+      <div className="admin-two-col-grid">
         {/* Pending Registration Requests */}
         <div style={components.card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
@@ -380,7 +380,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Recently Created Reports & Recent Administrative Activities */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: spacing.lg }}>
+      <div className="admin-two-col-grid" style={{ marginBottom: 0 }}>
         {/* Recent Reports */}
         <div style={components.card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>

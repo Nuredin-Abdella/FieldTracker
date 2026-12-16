@@ -35,9 +35,9 @@ export default function AdminSyncPage() {
 
   return (
     <AdminLayout>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+      <div className="responsive-page-header">
         <div>
-          <h1 style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.mainDark, marginBottom: '6px' }}>
+          <h1 className="responsive-page-title" style={{ marginBottom: '6px' }}>
             Synchronization Monitoring
           </h1>
           <p style={{ fontSize: typography.bodyText, color: colors.mutedSecondary }}>
@@ -55,7 +55,7 @@ export default function AdminSyncPage() {
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: '16px', marginBottom: '24px' }}>
         {[
           { label: 'Pending Syncs', value: syncData.stats.pendingOperations, icon: Clock, color: '#B45309' },
           { label: 'Successful Syncs', value: syncData.stats.successfulOperations, icon: CheckCircle, color: '#15803D' },
@@ -96,39 +96,39 @@ export default function AdminSyncPage() {
             <p>No processed synchronization operations recorded yet.</p>
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '720px' }}>
+          <div className="responsive-table-surface" style={{ border: 'none' }}>
+            <table className="responsive-data-table">
               <thead>
-                <tr style={{ borderBottom: `1px solid ${colors.subtleBorder}` }}>
-                  <th style={{ padding: '10px 12px', fontSize: '11px', color: colors.mutedSecondary, textTransform: 'uppercase' }}>Operation</th>
-                  <th style={{ padding: '10px 12px', fontSize: '11px', color: colors.mutedSecondary, textTransform: 'uppercase' }}>Report</th>
-                  <th style={{ padding: '10px 12px', fontSize: '11px', color: colors.mutedSecondary, textTransform: 'uppercase' }}>User</th>
-                  <th style={{ padding: '10px 12px', fontSize: '11px', color: colors.mutedSecondary, textTransform: 'uppercase' }}>Result</th>
-                  <th style={{ padding: '10px 12px', fontSize: '11px', color: colors.mutedSecondary, textTransform: 'uppercase' }}>Version</th>
-                  <th style={{ padding: '10px 12px', fontSize: '11px', color: colors.mutedSecondary, textTransform: 'uppercase' }}>Timestamp</th>
+                <tr>
+                  <th>Operation</th>
+                  <th>Report</th>
+                  <th>User</th>
+                  <th>Result</th>
+                  <th>Version</th>
+                  <th>Timestamp</th>
                 </tr>
               </thead>
               <tbody>
                 {syncData.operations.map((op) => (
-                  <tr key={op.id} style={{ borderBottom: `1px solid ${colors.subtleBorder}` }}>
-                    <td style={{ padding: '10px 12px', fontSize: '12px', textTransform: 'capitalize', fontWeight: typography.medium }}>{op.operationType}</td>
-                    <td style={{ padding: '10px 12px', fontSize: '12px' }}>
+                  <tr key={op.id}>
+                    <td className="table-card-primary" data-label="Operation" style={{ fontSize: '12px', textTransform: 'capitalize', fontWeight: typography.medium }}>{op.operationType}</td>
+                    <td data-label="Report" style={{ fontSize: '12px' }}>
                       {op.reportId ? (
                         <Link to={`/reports/${op.reportId}`} style={{ color: colors.primaryGreen, textDecoration: 'none' }}>
                           {op.reportTitle || op.reportId.slice(0, 8)}
                         </Link>
                       ) : '—'}
                     </td>
-                    <td style={{ padding: '10px 12px', fontSize: '12px', color: colors.mutedSecondary }}>
+                    <td data-label="User" style={{ fontSize: '12px', color: colors.mutedSecondary }}>
                       {op.user?.fullName || op.user?.email || '—'}
                     </td>
-                    <td style={{ padding: '10px 12px', fontSize: '12px', fontWeight: typography.semiBold, textTransform: 'capitalize', color: op.resultStatus === 'success' ? '#15803D' : op.resultStatus === 'conflict' ? '#B45309' : '#B91C1C' }}>
+                    <td data-label="Result" style={{ fontSize: '12px', fontWeight: typography.semiBold, textTransform: 'capitalize', color: op.resultStatus === 'success' ? '#15803D' : op.resultStatus === 'conflict' ? '#B45309' : '#B91C1C' }}>
                       {op.resultStatus}
                     </td>
-                    <td style={{ padding: '10px 12px', fontSize: '12px', color: colors.mutedSecondary }}>
+                    <td data-label="Version" style={{ fontSize: '12px', color: colors.mutedSecondary }}>
                       {op.serverVersion ?? '—'}
                     </td>
-                    <td style={{ padding: '10px 12px', fontSize: '12px', color: colors.mutedSecondary }}>
+                    <td data-label="Timestamp" style={{ fontSize: '12px', color: colors.mutedSecondary }}>
                       {new Date(op.createdAt).toLocaleString()}
                     </td>
                   </tr>

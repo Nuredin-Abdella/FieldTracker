@@ -81,6 +81,10 @@ const adminValidators = {
     reason: Joi.string().trim().max(500).allow("", null).optional()
   }),
 
+  deleteUser: Joi.object({
+    reason: Joi.string().trim().max(500).allow("", null).optional()
+  }).default({}),
+
   resetPassword: Joi.object({
     temporaryPassword: passwordSchema.required(),
     mustChangePassword: Joi.boolean().default(true)

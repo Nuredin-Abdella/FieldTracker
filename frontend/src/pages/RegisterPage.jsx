@@ -120,24 +120,16 @@ export default function RegisterPage() {
 
   return (
     <div
+      className="auth-card-shell"
       style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
         background: `linear-gradient(135deg, ${colors.sidebarBackground} 0%, ${colors.primaryGreen} 100%)`,
         fontFamily: typography.fontFamily,
-        padding: spacing.xl,
       }}
     >
       <div
+        className="auth-card"
         style={{
-          width: "100%",
           maxWidth: "500px",
-          background: colors.white,
-          borderRadius: "16px",
-          padding: "40px 36px",
-          boxShadow: "0 20px 60px rgba(14, 37, 34, 0.3)",
         }}
       >
         <div style={{ textAlign: "center", marginBottom: "24px" }}>

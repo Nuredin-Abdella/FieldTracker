@@ -30,9 +30,9 @@ export default function AdminActivityPage() {
 
   return (
     <AdminLayout>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+      <div className="responsive-page-header">
         <div>
-          <h1 style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.mainDark, marginBottom: '6px' }}>
+          <h1 className="responsive-page-title" style={{ marginBottom: '6px' }}>
             Activity Logs
           </h1>
           <p style={{ fontSize: typography.bodyText, color: colors.mutedSecondary }}>
@@ -44,7 +44,7 @@ export default function AdminActivityPage() {
         </button>
       </div>
 
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>
         <button
           onClick={() => setTab('admin')}
           style={{
@@ -103,6 +103,13 @@ export default function AdminActivityPage() {
                           <Link to={`/admin/users/${log.targetUser.id}`} style={{ color: colors.primaryGreen, textDecoration: 'none' }}>
                             {log.targetUser.fullName} ({log.targetUser.email})
                           </Link>
+                        </>
+                      ) : log.details?.email ? (
+                        <>
+                          {' — '}
+                          <span style={{ color: colors.mutedSecondary }}>
+                            {log.details.fullName || log.details.email} ({log.details.email})
+                          </span>
                         </>
                       ) : null}
                     </div>

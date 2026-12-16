@@ -268,21 +268,9 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
 
       {/* Main Content */}
       <main className="app-main">
-        <div style={{ padding: '20px 28px 44px', maxWidth: '1340px', margin: '0 auto' }}>
+        <div className="admin-content-container">
           {/* Top Bar */}
-          <header
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '12px',
-              minHeight: '52px',
-              marginBottom: '24px',
-              paddingBottom: '14px',
-              borderBottom: `1px solid ${colors.subtleBorder}`
-            }}
-          >
+          <header className="admin-topbar">
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px' }}>
               <button
                 className="mobile-menu-toggle"
@@ -307,7 +295,7 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
               </span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div className="admin-topbar-actions">
               <Link
                 to="/admin/registrations"
                 style={{

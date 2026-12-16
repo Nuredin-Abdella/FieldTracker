@@ -7,6 +7,7 @@ import { CategoryBadge } from '../../components/CategoryBadge';
 import { getCategoryOptions } from '../../utils/categoryHelpers';
 import { getStatusColor, getStatusBackgroundColor, formatStatusForDisplay } from '../../utils/statusHelpers';
 import { colors, typography, components, borderRadius } from '../../theme/designSystem';
+import './AdminUsersPage.css';
 
 export default function AdminReportsPage() {
   const [reports, setReports] = useState([]);
@@ -48,9 +49,9 @@ export default function AdminReportsPage() {
 
   return (
     <AdminLayout>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+      <div className="responsive-page-header">
         <div>
-          <h1 style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.mainDark, marginBottom: '6px' }}>
+          <h1 className="responsive-page-title" style={{ marginBottom: '6px' }}>
             All Field Reports
           </h1>
           <p style={{ fontSize: typography.bodyText, color: colors.mutedSecondary }}>
@@ -62,8 +63,8 @@ export default function AdminReportsPage() {
         </button>
       </div>
 
-      <div style={{ ...components.card, marginBottom: '20px', display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-        <div style={{ position: 'relative', flex: '1 1 240px' }}>
+      <div className="responsive-filter-bar">
+        <div className="responsive-filter-search">
           <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: colors.mutedSecondary }} />
           <input
             type="text"
@@ -77,30 +78,32 @@ export default function AdminReportsPage() {
           />
         </div>
 
-        <select value={status} onChange={(e) => { setStatus(e.target.value); setOffset(0); }} style={{ height: '40px', padding: '0 12px', border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm, background: colors.white, fontSize: '12px' }}>
-          <option value="all">All Statuses</option>
-          <option value="draft">Draft</option>
-          <option value="submitted">Submitted</option>
-          <option value="assigned">Assigned</option>
-          <option value="in_progress">In Progress</option>
-          <option value="resolved">Resolved</option>
-          <option value="rejected">Rejected</option>
-        </select>
+        <div className="responsive-filter-controls">
+          <select value={status} onChange={(e) => { setStatus(e.target.value); setOffset(0); }} className="responsive-filter-control">
+            <option value="all">All Statuses</option>
+            <option value="draft">Draft</option>
+            <option value="submitted">Submitted</option>
+            <option value="assigned">Assigned</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="rejected">Rejected</option>
+          </select>
 
-        <select value={category} onChange={(e) => { setCategory(e.target.value); setOffset(0); }} style={{ height: '40px', padding: '0 12px', border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm, background: colors.white, fontSize: '12px' }}>
-          <option value="all">All Categories</option>
-          {categoryOptions.map((c) => (
-            <option key={c.value} value={c.value}>{c.label}</option>
-          ))}
-        </select>
+          <select value={category} onChange={(e) => { setCategory(e.target.value); setOffset(0); }} className="responsive-filter-control">
+            <option value="all">All Categories</option>
+            {categoryOptions.map((c) => (
+              <option key={c.value} value={c.value}>{c.label}</option>
+            ))}
+          </select>
 
-        <select value={priority} onChange={(e) => { setPriority(e.target.value); setOffset(0); }} style={{ height: '40px', padding: '0 12px', border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm, background: colors.white, fontSize: '12px' }}>
-          <option value="all">All Priorities</option>
-          <option value="low">Low</option>
-          <option value="medium">Medium</option>
-          <option value="high">High</option>
-          <option value="critical">Critical</option>
-        </select>
+          <select value={priority} onChange={(e) => { setPriority(e.target.value); setOffset(0); }} className="responsive-filter-control">
+            <option value="all">All Priorities</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
       </div>
 
       {error && (
@@ -117,48 +120,48 @@ export default function AdminReportsPage() {
           <p style={{ color: colors.mutedSecondary }}>No reports found for the selected filters.</p>
         </div>
       ) : (
-        <div style={{ background: colors.white, borderRadius: '16px', border: `1px solid ${colors.subtleBorder}`, overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '860px' }}>
+        <div className="responsive-table-surface">
+          <table className="responsive-data-table">
             <thead>
-              <tr style={{ borderBottom: `1px solid ${colors.subtleBorder}`, background: colors.metadataSurface }}>
-                <th style={{ padding: '14px 16px', fontSize: '11px', textTransform: 'uppercase', color: colors.mutedSecondary }}>Title</th>
-                <th style={{ padding: '14px 16px', fontSize: '11px', textTransform: 'uppercase', color: colors.mutedSecondary }}>Category</th>
-                <th style={{ padding: '14px 16px', fontSize: '11px', textTransform: 'uppercase', color: colors.mutedSecondary }}>Reporter</th>
-                <th style={{ padding: '14px 16px', fontSize: '11px', textTransform: 'uppercase', color: colors.mutedSecondary }}>Assigned To</th>
-                <th style={{ padding: '14px 16px', fontSize: '11px', textTransform: 'uppercase', color: colors.mutedSecondary }}>Priority</th>
-                <th style={{ padding: '14px 16px', fontSize: '11px', textTransform: 'uppercase', color: colors.mutedSecondary }}>Status</th>
-                <th style={{ padding: '14px 16px', fontSize: '11px', textTransform: 'uppercase', color: colors.mutedSecondary }}>Created</th>
+              <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Reporter</th>
+                <th>Assigned To</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Created</th>
               </tr>
             </thead>
             <tbody>
               {reports.map((r) => (
-                <tr key={r.id} style={{ borderBottom: `1px solid ${colors.subtleBorder}` }}>
-                  <td style={{ padding: '14px 16px' }}>
+                <tr key={r.id}>
+                  <td className="table-card-primary">
                     <Link to={`/reports/${r.id}`} style={{ fontWeight: typography.semiBold, color: colors.primaryGreen, textDecoration: 'none', fontSize: '13px' }}>
                       {r.title}
                     </Link>
                     {r.location?.address && (
-                      <div style={{ fontSize: '11px', color: colors.mutedSecondary }}>{r.location.address}</div>
+                      <div style={{ fontSize: '11px', color: colors.mutedSecondary, marginTop: '2px' }}>{r.location.address}</div>
                     )}
                   </td>
-                  <td style={{ padding: '14px 16px' }}>
+                  <td data-label="Category">
                     {r.category && <CategoryBadge category={r.category} />}
                   </td>
-                  <td style={{ padding: '14px 16px', fontSize: '12px', color: colors.mainDark }}>
+                  <td data-label="Reporter" style={{ fontSize: '12px', color: colors.mainDark }}>
                     {r.creator?.fullName || r.creator?.email || 'Unknown'}
                   </td>
-                  <td style={{ padding: '14px 16px', fontSize: '12px', color: colors.mutedSecondary }}>
+                  <td data-label="Assigned To" style={{ fontSize: '12px', color: colors.mutedSecondary }}>
                     {r.assignedUser?.fullName || r.assignedUser?.email || 'Unassigned'}
                   </td>
-                  <td style={{ padding: '14px 16px', fontSize: '12px', textTransform: 'capitalize' }}>
+                  <td data-label="Priority" style={{ fontSize: '12px', textTransform: 'capitalize' }}>
                     {r.priority}
                   </td>
-                  <td style={{ padding: '14px 16px' }}>
+                  <td data-label="Status">
                     <span style={{ padding: '4px 10px', borderRadius: borderRadius.pill, fontSize: '11px', fontWeight: typography.semiBold, background: getStatusBackgroundColor(r.status), color: getStatusColor(r.status) }}>
                       {formatStatusForDisplay(r.status)}
                     </span>
                   </td>
-                  <td style={{ padding: '14px 16px', fontSize: '12px', color: colors.mutedSecondary }}>
+                  <td data-label="Created" style={{ fontSize: '12px', color: colors.mutedSecondary }}>
                     {new Date(r.createdAt).toLocaleDateString()}
                   </td>
                 </tr>
@@ -166,13 +169,13 @@ export default function AdminReportsPage() {
             </tbody>
           </table>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', borderTop: `1px solid ${colors.subtleBorder}`, fontSize: '12px', color: colors.mutedSecondary }}>
+          <div className="users-pagination" style={{ marginTop: '12px' }}>
             <span>Showing {reports.length} of {pagination.total} report(s)</span>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))} style={{ padding: '6px 12px', border: `1px solid ${colors.subtleBorder}`, borderRadius: '8px', background: colors.white, cursor: offset === 0 ? 'not-allowed' : 'pointer' }}>
+            <div className="users-pagination-controls">
+              <button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))} className="users-page-btn">
                 Previous
               </button>
-              <button disabled={!pagination.hasMore} onClick={() => setOffset(offset + 20)} style={{ padding: '6px 12px', border: `1px solid ${colors.subtleBorder}`, borderRadius: '8px', background: colors.white, cursor: !pagination.hasMore ? 'not-allowed' : 'pointer' }}>
+              <button disabled={!pagination.hasMore} onClick={() => setOffset(offset + 20)} className="users-page-btn">
                 Next
               </button>
             </div>

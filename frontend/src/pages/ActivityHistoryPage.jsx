@@ -5,7 +5,6 @@ import { Layout } from '../components/Layout';
 import OfflineContext from '../context/OfflineContext';
 import { reportAPI } from '../services/api';
 import { colors, typography, components, borderRadius } from '../theme/designSystem';
-import './ActivityHistoryPage.css';
 
 export default function ActivityHistoryPage() {
   const offlineContext = useContext(OfflineContext);
@@ -91,11 +90,11 @@ export default function ActivityHistoryPage() {
 
   return (
     <Layout>
-      <div className="activity-history-page">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+        <div className="responsive-page-header" style={{ marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <History size={24} color={colors.primaryGreen} />
-            <h1 style={{ margin: 0, fontSize: typography.pageTitle, fontWeight: typography.bold, color: colors.mainDark }}>
+            <h1 className="responsive-page-title" style={{ margin: 0 }}>
               Activity History
             </h1>
           </div>

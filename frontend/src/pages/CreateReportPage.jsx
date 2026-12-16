@@ -145,16 +145,9 @@ export default function CreateReportPage() {
 
   return (
     <Layout>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+      <div className="responsive-page-header" style={{ alignItems: 'flex-start' }}>
         <div>
-          <h1
-            style={{
-              fontSize: typography.pageTitle,
-              fontWeight: typography.bold,
-              color: colors.mainDark,
-              marginBottom: '8px'
-            }}
-          >
+          <h1 className="responsive-page-title" style={{ marginBottom: '8px' }}>
             Report new issue
           </h1>
           <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
@@ -392,6 +385,7 @@ export default function CreateReportPage() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                flexWrap: 'wrap',
                 gap: spacing.md,
                 padding: spacing.md,
                 background: colors.metadataSurface,
@@ -436,7 +430,7 @@ export default function CreateReportPage() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.md, marginTop: '24px' }}>
+        <div className="responsive-form-actions">
           <button
             type="button"
             onClick={() => navigate('/reports/my')}

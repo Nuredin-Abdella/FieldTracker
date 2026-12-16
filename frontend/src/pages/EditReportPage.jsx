@@ -209,7 +209,7 @@ export default function EditReportPage() {
       </div>
 
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: typography.pageTitle, fontWeight: typography.bold, color: colors.mainDark, marginBottom: '8px' }}>
+        <h1 className="responsive-page-title" style={{ marginBottom: '8px' }}>
           Edit issue
         </h1>
         <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
@@ -422,7 +422,7 @@ export default function EditReportPage() {
           )}
         </div>
 
-        <div style={{ display: 'flex', gap: spacing.md, marginTop: '24px' }}>
+        <div className="responsive-form-actions">
           <button
             type="button"
             onClick={() => navigate(`/reports/${id}`)}

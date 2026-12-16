@@ -102,9 +102,9 @@ export default function DashboardPage() {
 
   return (
     <Layout>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+      <div className="responsive-page-header">
         <div>
-          <h1 style={{ fontSize: typography.pageTitle, fontWeight: typography.bold, color: colors.mainDark, marginBottom: '4px' }}>
+          <h1 className="responsive-page-title" style={{ marginBottom: '4px' }}>
             {isCoordinator ? 'Coordinator Dashboard' : 'Field Worker Dashboard'}
           </h1>
           <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
@@ -164,7 +164,7 @@ export default function DashboardPage() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
           gap: spacing.lg,
           marginBottom: '32px'
         }}
@@ -257,7 +257,7 @@ export default function DashboardPage() {
                   color: 'inherit'
                 }}
               >
-                <div style={{ flex: 1, minWidth: '200px' }}>
+                <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                   <div style={{ fontSize: typography.bodyText, fontWeight: typography.medium, color: colors.mainDark, marginBottom: '4px' }}>
                     {report.title}
                   </div>

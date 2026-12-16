@@ -145,12 +145,12 @@ export const ActivityTimeline = ({ activities = [], loading = false, onLoadMore 
                 </div>
 
                 {/* Content */}
-                <div style={{ flex: 1, paddingTop: '4px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '4px' }}>
+                <div style={{ flex: 1, minWidth: 0, paddingTop: '4px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '4px 10px', marginBottom: '4px' }}>
                     <span style={{ fontSize: typography.bodyText, fontWeight: typography.medium, color: colors.mainDark }}>
                       {description}
                     </span>
-                    <span style={{ fontSize: typography.supporting, color: colors.mutedSecondary, whiteSpace: 'nowrap', marginLeft: spacing.md }}>
+                    <span style={{ fontSize: typography.supporting, color: colors.mutedSecondary, whiteSpace: 'nowrap' }}>
                       {formatRelativeTime(activity.timestamp)}
                     </span>
                   </div>

@@ -413,6 +413,81 @@ class AdminService {
     return UserRepository.formatSafeUser(updated);
   }
 
+  static async deleteUser(targetUserId, reason, actorId) {
+    if (targetUserId === actorId) {
+      const err = new Error("You cannot delete your own account");
+      err.code = "FORBIDDEN";
+      throw err;
+    }
+
+    const existing = await UserRepository.findById(targetUserId);
+    if (!existing) {
+      const err = new Error("User not found");
+      err.code = "NOT_FOUND";
+      throw err;
+    }
+
+    const finalReason =
+      typeof reason === "string" && reason.trim() ? reason.trim() : null;
+
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+
+      if (existing.role === "admin") {
+        const remainingAdmins = await UserRepository.countActiveAdmins(targetUserId, client);
+        if (remainingAdmins < 1) {
+          const err = new Error("Cannot delete the last active Administrator");
+          err.code = "CONFLICT";
+          throw err;
+        }
+      }
+
+      const hasBlocking = await UserRepository.hasBlockingReferences(targetUserId, client);
+      if (hasBlocking) {
+        const err = new Error(
+          "Cannot permanently delete this user because they have existing reports or audit records. Suspend their account instead to revoke access while preserving historical records."
+        );
+        err.code = "CONFLICT";
+        throw err;
+      }
+
+      const deleted = await UserRepository.deleteById(targetUserId, client);
+
+      await AdminRepository.logAdminActivity(
+        {
+          actorId,
+          targetUserId: null,
+          actionType: "user_deleted",
+          details: {
+            deletedUserId: targetUserId,
+            email: existing.email,
+            fullName: [existing.first_name, existing.last_name].filter(Boolean).join(" ").trim() || existing.email,
+            role: existing.role,
+            previousStatus: existing.account_status || (existing.is_active === false ? "suspended" : "active"),
+            reason: finalReason
+          }
+        },
+        client
+      );
+
+      await client.query("COMMIT");
+      return UserRepository.formatSafeUser(deleted || existing);
+    } catch (err) {
+      await client.query("ROLLBACK");
+      if (err.code === "23503") {
+        const conflictErr = new Error(
+          "Cannot permanently delete this user because they have existing reports or audit records. Suspend their account instead to revoke access while preserving historical records."
+        );
+        conflictErr.code = "CONFLICT";
+        throw conflictErr;
+      }
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
   static async listRegistrations({ status = "pending", search, page = 1, limit = 20 }) {
     const allowedStatuses = ["pending", "rejected", "active", "all"];
     const effectiveStatus = allowedStatuses.includes(status) ? status : "pending";

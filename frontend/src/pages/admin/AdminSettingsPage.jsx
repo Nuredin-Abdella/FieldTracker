@@ -64,9 +64,9 @@ export default function AdminSettingsPage() {
     <AdminLayout>
       <div style={{ maxWidth: '780px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
-          <SettingsIcon size={26} color={colors.primaryGreen} />
+          <SettingsIcon size={26} color={colors.primaryGreen} style={{ flexShrink: 0 }} />
           <div>
-            <h1 style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.mainDark }}>
+            <h1 className="responsive-page-title">
               Administrative Settings
             </h1>
             <p style={{ fontSize: typography.bodyText, color: colors.mutedSecondary }}>
@@ -150,7 +150,7 @@ export default function AdminSettingsPage() {
                         security_policy: { ...s.security_policy, minPasswordLength: parseInt(e.target.value, 10) || 8 }
                       }))
                     }
-                    style={{ width: '140px', height: '38px', padding: '0 12px', border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm }}
+                    style={{ width: '100%', maxWidth: '160px', height: '38px', padding: '0 12px', border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm }}
                   />
                 </div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -189,7 +189,7 @@ export default function AdminSettingsPage() {
                         sync_policy: { ...s.sync_policy, maxBatchSize: parseInt(e.target.value, 10) || 1000 }
                       }))
                     }
-                    style={{ width: '160px', height: '38px', padding: '0 12px', border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm }}
+                    style={{ width: '100%', maxWidth: '160px', height: '38px', padding: '0 12px', border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm }}
                   />
                 </div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -208,7 +208,7 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <div>
+            <div className="responsive-form-actions" style={{ marginTop: 0 }}>
               <button
                 type="submit"
                 disabled={saving}

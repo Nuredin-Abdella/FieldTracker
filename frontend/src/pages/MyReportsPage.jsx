@@ -88,16 +88,9 @@ export default function MyReportsPage() {
 
   return (
     <Layout>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+      <div className="responsive-page-header">
         <div>
-          <h1
-            style={{
-              fontSize: typography.pageTitle,
-              fontWeight: typography.bold,
-              color: colors.mainDark,
-              marginBottom: '6px'
-            }}
-          >
+          <h1 className="responsive-page-title" style={{ marginBottom: '6px' }}>
             My Reports
           </h1>
           <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
@@ -178,7 +171,7 @@ export default function MyReportsPage() {
                 gap: '12px'
               }}
             >
-              <div style={{ flex: 1, minWidth: '240px' }}>
+              <div style={{ flex: '1 1 240px', minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
                   <span style={{ fontSize: typography.cardHeading, fontWeight: typography.semiBold, color: colors.mainDark }}>
                     {report.title}

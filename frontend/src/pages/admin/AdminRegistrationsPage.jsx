@@ -5,6 +5,7 @@ import { UserCheck, Search, CheckCircle, XCircle, AlertCircle } from 'lucide-rea
 import { adminAPI } from '../../services/api';
 import { AccountStatusBadge } from '../../components/RoleAndStatusBadges';
 import { colors, typography, components, borderRadius } from '../../theme/designSystem';
+import './AdminUsersPage.css';
 
 export default function AdminRegistrationsPage() {
   const [registrations, setRegistrations] = useState([]);
@@ -77,7 +78,7 @@ export default function AdminRegistrationsPage() {
   return (
     <AdminLayout>
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.mainDark, marginBottom: '6px' }}>
+        <h1 className="responsive-page-title" style={{ marginBottom: '6px' }}>
           Field Worker Registration Requests
         </h1>
         <p style={{ fontSize: typography.bodyText, color: colors.mutedSecondary }}>
@@ -124,7 +125,7 @@ export default function AdminRegistrationsPage() {
           ))}
         </div>
 
-        <div style={{ position: 'relative', minWidth: '240px', flex: '0 1 300px' }}>
+        <div className="responsive-filter-search" style={{ flex: '1 1 220px' }}>
           <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: colors.mutedSecondary }} />
           <input
             type="text"
@@ -203,8 +204,8 @@ export default function AdminRegistrationsPage() {
       )}
 
       {rejectTarget && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(14,37,34,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200, padding: '16px' }}>
-          <div style={{ width: '100%', maxWidth: '440px', background: colors.white, borderRadius: '16px', padding: '24px' }}>
+        <div className="users-modal-backdrop" role="dialog" aria-modal="true">
+          <div className="users-modal-card" style={{ maxWidth: '440px' }}>
             <h2 style={{ fontSize: '18px', fontWeight: typography.bold, marginBottom: '8px' }}>Reject Registration</h2>
             <p style={{ fontSize: '13px', color: colors.mutedSecondary, marginBottom: '14px' }}>
               Provide a reason for rejecting <strong>{rejectTarget.fullName}</strong> ({rejectTarget.email}).
@@ -217,7 +218,7 @@ export default function AdminRegistrationsPage() {
                 placeholder="Reason for rejection..."
                 style={{ width: '100%', padding: '10px 12px', border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm, marginBottom: '14px', fontFamily: typography.fontFamily }}
               />
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <div className="users-modal-actions">
                 <button type="button" onClick={() => setRejectTarget(null)} style={{ padding: '9px 16px', border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm, background: colors.white, cursor: 'pointer' }}>
                   Cancel
                 </button>

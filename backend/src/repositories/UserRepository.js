@@ -300,6 +300,34 @@ class UserRepository {
     return result.rows[0]?.count || 0;
   }
 
+  static async hasBlockingReferences(userId, client = pool) {
+    const query = `
+      SELECT
+        EXISTS(SELECT 1 FROM reports WHERE creator_id = $1) AS has_reports,
+        EXISTS(SELECT 1 FROM activity_logs WHERE user_id = $1) AS has_activity_logs,
+        EXISTS(SELECT 1 FROM audit_trails WHERE user_id = $1) AS has_audit_trails,
+        EXISTS(SELECT 1 FROM deduplication_requests WHERE created_by = $1) AS has_dedup_requests
+    `;
+    const result = await client.query(query, [userId]);
+    const row = result.rows[0] || {};
+    return Boolean(
+      row.has_reports ||
+      row.has_activity_logs ||
+      row.has_audit_trails ||
+      row.has_dedup_requests
+    );
+  }
+
+  static async deleteById(id, client = pool) {
+    const query = `
+      DELETE FROM users
+      WHERE id = $1
+      RETURNING ${SAFE_USER_COLUMNS}
+    `;
+    const result = await client.query(query, [id]);
+    return result.rows[0] || null;
+  }
+
   static async recordStatusHistory(
     { userId, previousStatus = null, newStatus, changedBy = null, reason = null },
     client = pool

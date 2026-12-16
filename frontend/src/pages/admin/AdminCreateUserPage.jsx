@@ -101,7 +101,7 @@ export default function AdminCreateUserPage() {
       </div>
 
       <div style={{ maxWidth: '640px' }}>
-        <h1 style={{ fontSize: '28px', fontWeight: typography.bold, color: colors.mainDark, marginBottom: '8px' }}>
+        <h1 className="responsive-page-title" style={{ marginBottom: '8px' }}>
           Create User Account
         </h1>
         <p style={{ fontSize: typography.bodyText, color: colors.mutedSecondary, marginBottom: '24px' }}>
@@ -229,7 +229,7 @@ export default function AdminCreateUserPage() {
               </div>
 
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
                   <label style={{ fontSize: '12px', fontWeight: typography.semiBold }}>
                     Temporary / Initial Password *
                   </label>
@@ -260,7 +260,7 @@ export default function AdminCreateUserPage() {
                 <span>Require user to set a new password on first login (recommended for temporary passwords)</span>
               </label>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' }}>
+              <div className="responsive-form-actions" style={{ justifyContent: 'flex-end', marginTop: '8px' }}>
                 <Link to="/admin/users" style={{ padding: '10px 18px', border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm, color: colors.mainDark, textDecoration: 'none', fontSize: '13px', fontWeight: typography.semiBold }}>
                   Cancel
                 </Link>

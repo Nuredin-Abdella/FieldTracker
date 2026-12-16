@@ -272,19 +272,9 @@ export const Layout = ({ children }) => {
       <main className="app-main">
         <OfflineWarningBanner />
 
-        <div style={{ padding: '20px 24px 40px', maxWidth: '1280px', margin: '0 auto' }}>
+        <div className="workspace-content-container">
           {/* Top Bar */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '12px',
-              minHeight: '52px',
-              marginBottom: '20px'
-            }}
-          >
+          <div className="workspace-topbar">
             {/* Left: Mobile toggle + Breadcrumb */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px' }}>
               <button
@@ -311,7 +301,7 @@ export const Layout = ({ children }) => {
             </div>
 
             {/* Right: Network Indicator + Sync Pill + Action */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div className="workspace-topbar-actions">
               <StatusIndicator />
               <button
                 onClick={() => {

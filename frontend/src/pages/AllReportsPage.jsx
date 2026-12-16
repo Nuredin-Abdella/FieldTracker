@@ -59,16 +59,9 @@ export default function AllReportsPage() {
 
   return (
     <Layout>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+      <div className="responsive-page-header">
         <div>
-          <h1
-            style={{
-              fontSize: typography.pageTitle,
-              fontWeight: typography.bold,
-              color: colors.mainDark,
-              marginBottom: '8px'
-            }}
-          >
+          <h1 className="responsive-page-title" style={{ marginBottom: '8px' }}>
             All Field Reports
           </h1>
           <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
@@ -92,8 +85,8 @@ export default function AllReportsPage() {
       </div>
 
       {/* Filters and Search */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.md, marginBottom: '24px' }}>
-        <div style={{ position: 'relative', flex: '1 1 240px' }}>
+      <div className="responsive-filter-bar">
+        <div className="responsive-filter-search">
           <Search
             size={16}
             strokeWidth={2}
@@ -112,7 +105,7 @@ export default function AllReportsPage() {
             onChange={(e) => setSearchTerm(e.target.value)}
             style={{
               width: '100%',
-              height: '42px',
+              height: '40px',
               padding: '0 14px 0 42px',
               border: `1px solid ${colors.subtleBorder}`,
               borderRadius: borderRadius.sm,
@@ -124,85 +117,58 @@ export default function AllReportsPage() {
           />
         </div>
 
-        <input
-          type="text"
-          placeholder="Filter by location..."
-          aria-label="Filter by location"
-          value={filterLocation}
-          onChange={(e) => setFilterLocation(e.target.value)}
-          style={{
-            height: '42px',
-            padding: '0 12px',
-            border: `1px solid ${colors.subtleBorder}`,
-            borderRadius: borderRadius.sm,
-            background: colors.white,
-            fontSize: typography.metadata,
-            minWidth: '160px'
-          }}
-        />
+        <div className="responsive-filter-controls">
+          <input
+            type="text"
+            placeholder="Filter by location..."
+            aria-label="Filter by location"
+            value={filterLocation}
+            onChange={(e) => setFilterLocation(e.target.value)}
+            className="responsive-filter-control"
+          />
 
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          aria-label="Filter by status"
-          style={{
-            height: '42px',
-            padding: '0 12px',
-            border: `1px solid ${colors.subtleBorder}`,
-            borderRadius: borderRadius.sm,
-            background: colors.white,
-            fontSize: typography.metadata
-          }}
-        >
-          <option value="all">All Statuses</option>
-          <option value="draft">Draft</option>
-          <option value="submitted">Submitted</option>
-          <option value="assigned">Assigned</option>
-          <option value="in_progress">In Progress</option>
-          <option value="resolved">Resolved</option>
-          <option value="rejected">Rejected</option>
-        </select>
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            aria-label="Filter by status"
+            className="responsive-filter-control"
+          >
+            <option value="all">All Statuses</option>
+            <option value="draft">Draft</option>
+            <option value="submitted">Submitted</option>
+            <option value="assigned">Assigned</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="rejected">Rejected</option>
+          </select>
 
-        <select
-          value={filterCategory}
-          onChange={(e) => setFilterCategory(e.target.value)}
-          aria-label="Filter by category"
-          style={{
-            height: '42px',
-            padding: '0 12px',
-            border: `1px solid ${colors.subtleBorder}`,
-            borderRadius: borderRadius.sm,
-            background: colors.white,
-            fontSize: typography.metadata
-          }}
-        >
-          <option value="all">All Categories</option>
-          {categoryOptions.map((cat) => (
-            <option key={cat.value} value={cat.value}>
-              {cat.label}
-            </option>
-          ))}
-        </select>
+          <select
+            value={filterCategory}
+            onChange={(e) => setFilterCategory(e.target.value)}
+            aria-label="Filter by category"
+            className="responsive-filter-control"
+          >
+            <option value="all">All Categories</option>
+            {categoryOptions.map((cat) => (
+              <option key={cat.value} value={cat.value}>
+                {cat.label}
+              </option>
+            ))}
+          </select>
 
-        <select
-          value={filterPriority}
-          onChange={(e) => setFilterPriority(e.target.value)}
-          aria-label="Filter by priority"
-          style={{
-            height: '42px',
-            padding: '0 12px',
-            border: `1px solid ${colors.subtleBorder}`,
-            borderRadius: borderRadius.sm,
-            background: colors.white,
-            fontSize: typography.metadata
-          }}
-        >
-          <option value="all">All Priorities</option>
-          <option value="low">Low</option>
-          <option value="medium">Medium</option>
-          <option value="high">High</option>
-          <option value="critical">Critical</option>
-        </select>
+          <select
+            value={filterPriority}
+            onChange={(e) => setFilterPriority(e.target.value)}
+            aria-label="Filter by priority"
+            className="responsive-filter-control"
+          >
+            <option value="all">All Priorities</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
       </div>
 
       {error && (
@@ -249,7 +215,7 @@ export default function AllReportsPage() {
                 gap: '12px'
               }}
             >
-              <div style={{ flex: 1, minWidth: '240px' }}>
+              <div style={{ flex: '1 1 240px', minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
                   <span style={{ fontSize: typography.cardHeading, fontWeight: typography.semiBold, color: colors.mainDark }}>
                     {report.title}

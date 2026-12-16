@@ -83,7 +83,271 @@ textarea:focus-visible {
   }
 }
 
-@media (max-width: 768px) {
+.admin-content-container,
+.workspace-content-container {
+  padding: 20px 28px 44px;
+  max-width: 1340px;
+  margin: 0 auto;
+}
+
+.admin-topbar,
+.workspace-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 52px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #E7EEEA;
+}
+
+.workspace-topbar {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 20px;
+}
+
+.admin-topbar-actions,
+.workspace-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Auth Pages */
+.auth-card-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.auth-card {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 40px 36px;
+  box-shadow: 0 20px 60px rgba(14, 37, 34, 0.3);
+}
+
+/* Shared Responsive Page Structure */
+.responsive-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.responsive-page-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #17322E;
+  line-height: 1.25;
+}
+
+.responsive-filter-bar {
+  background: #FFFFFF;
+  border: 1px solid #E7EEEA;
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.responsive-filter-search {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.responsive-filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.responsive-filter-control {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #DCE6E0;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #17322E;
+  font-size: 12.5px;
+}
+
+.responsive-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-subgrid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Responsive Data Table -> Card Grid on Tablet & Phone */
+.responsive-table-surface {
+  background: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid #E7EEEA;
+  overflow: hidden;
+}
+
+.responsive-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.responsive-data-table thead tr {
+  border-bottom: 1px solid #E7EEEA;
+  background: #F7F9F7;
+}
+
+.responsive-data-table th {
+  padding: 13px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6E817B;
+  white-space: nowrap;
+}
+
+.responsive-data-table tbody tr {
+  border-bottom: 1px solid #EDF3EF;
+}
+
+.responsive-data-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.responsive-data-table td {
+  padding: 13px 14px;
+  vertical-align: middle;
+}
+
+.profile-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1023px) {
+  .responsive-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .responsive-filter-search {
+    flex: none;
+    width: 100%;
+  }
+
+  .responsive-filter-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .responsive-filter-control {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .responsive-table-surface {
+    background: transparent;
+    border: none;
+    overflow: visible;
+  }
+
+  .responsive-data-table,
+  .responsive-data-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .responsive-data-table thead {
+    display: none;
+  }
+
+  .responsive-data-table tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .responsive-data-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #FFFFFF;
+    border: 1px solid #E7EEEA;
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .responsive-data-table td {
+    padding: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+
+  .responsive-data-table td.table-card-primary {
+    display: block;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #EEF3EF;
+  }
+
+  .responsive-data-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 600;
+    color: #6E817B;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 960px) {
   .app-sidebar {
     position: fixed;
     top: 0;
@@ -108,5 +372,77 @@ textarea:focus-visible {
 
   .mobile-menu-toggle {
     display: inline-flex;
+  }
+
+  .admin-content-container,
+  .workspace-content-container {
+    padding: 16px 20px 36px;
+  }
+}
+
+@media (max-width: 639px) {
+  .admin-content-container,
+  .workspace-content-container {
+    padding: 14px 14px 32px;
+  }
+
+  .admin-topbar,
+  .workspace-topbar {
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+  }
+
+  .admin-topbar-actions,
+  .workspace-topbar-actions {
+    width: 100%;
+  }
+
+  .admin-topbar-actions > a,
+  .workspace-topbar-actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .auth-card-shell {
+    padding: 14px;
+  }
+
+  .auth-card {
+    padding: 28px 20px;
+  }
+
+  .responsive-page-title {
+    font-size: 22px;
+  }
+
+  .responsive-page-header > a,
+  .responsive-page-header > button {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .responsive-filter-bar {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .responsive-data-table tbody {
+    grid-template-columns: 1fr;
+  }
+
+  .responsive-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .responsive-form-actions > button,
+  .responsive-form-actions > a {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .admin-subgrid-2 {
+    grid-template-columns: 1fr;
   }
 }

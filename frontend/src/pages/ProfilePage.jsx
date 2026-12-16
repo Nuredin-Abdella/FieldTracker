@@ -22,17 +22,18 @@ export default function ProfilePage() {
 
   return (
     <Layout>
-      <div style={{ padding: '24px', maxWidth: '800px', margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '32px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <UserIcon size={32} color={colors.primaryGreen} />
-            <h1 style={{ margin: 0, fontSize: '24px', fontWeight: '600', color: colors.mainDark }}>Profile</h1>
+      <div className="profile-container">
+        <div className="responsive-page-header" style={{ marginBottom: '24px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <UserIcon size={28} color={colors.primaryGreen} />
+            <h1 className="responsive-page-title" style={{ margin: 0 }}>Profile</h1>
           </div>
           <Link
             to="/change-password"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: '6px',
               padding: '9px 14px',
               background: colors.white,
@@ -56,7 +57,7 @@ export default function ProfilePage() {
             <h2 style={{ textAlign: 'center', margin: '0 0 10px', fontSize: '20px', color: colors.mainDark }}>
               {user.fullName || 'User'}
             </h2>
-            <div style={{ display: 'inline-flex', gap: '8px', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ display: 'inline-flex', gap: '8px', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
               <RoleBadge role={user.role} />
               <AccountStatusBadge status={user.accountStatus || 'active'} />
             </div>
@@ -67,17 +68,17 @@ export default function ProfilePage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <Mail size={18} style={{ color: '#6b7280' }} />
-                <div>
+                <Mail size={18} style={{ color: '#6b7280', flexShrink: 0 }} />
+                <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '2px' }}>Email</div>
-                  <div style={{ fontSize: '14px', fontWeight: '500' }}>{user.email}</div>
+                  <div style={{ fontSize: '14px', fontWeight: '500', wordBreak: 'break-word' }}>{user.email}</div>
                 </div>
               </div>
 
               {user.phoneNumber && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <Phone size={18} style={{ color: '#6b7280' }} />
-                  <div>
+                  <Phone size={18} style={{ color: '#6b7280', flexShrink: 0 }} />
+                  <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '2px' }}>Phone Number</div>
                     <div style={{ fontSize: '14px', fontWeight: '500' }}>{user.phoneNumber}</div>
                   </div>
@@ -85,7 +86,7 @@ export default function ProfilePage() {
               )}
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <Shield size={18} style={{ color: '#6b7280' }} />
+                <Shield size={18} style={{ color: '#6b7280', flexShrink: 0 }} />
                 <div>
                   <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '2px' }}>Role</div>
                   <div style={{ fontSize: '14px', fontWeight: '500' }}>
@@ -95,10 +96,10 @@ export default function ProfilePage() {
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <UserIcon size={18} style={{ color: '#6b7280' }} />
-                <div>
+                <UserIcon size={18} style={{ color: '#6b7280', flexShrink: 0 }} />
+                <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '2px' }}>User ID</div>
-                  <div style={{ fontSize: '14px', fontWeight: '500', fontFamily: 'monospace' }}>{user.id}</div>
+                  <div style={{ fontSize: '13px', fontWeight: '500', fontFamily: 'monospace', wordBreak: 'break-all' }}>{user.id}</div>
                 </div>
               </div>
 

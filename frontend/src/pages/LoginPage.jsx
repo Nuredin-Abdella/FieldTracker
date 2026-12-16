@@ -48,23 +48,19 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      background: `linear-gradient(135deg, ${colors.sidebarBackground} 0%, ${colors.primaryGreen} 100%)`,
-      fontFamily: typography.fontFamily,
-      padding: spacing.xl,
-    }}>
-      <div style={{
-        width: "100%",
-        maxWidth: "420px",
-        background: colors.white,
-        borderRadius: "16px",
-        padding: "48px 40px",
-        boxShadow: "0 20px 60px rgba(14, 37, 34, 0.3)",
-      }}>
+    <div
+      className="auth-card-shell"
+      style={{
+        background: `linear-gradient(135deg, ${colors.sidebarBackground} 0%, ${colors.primaryGreen} 100%)`,
+        fontFamily: typography.fontFamily,
+      }}
+    >
+      <div
+        className="auth-card"
+        style={{
+          maxWidth: "420px",
+        }}
+      >
         <div style={{ textAlign: "center", marginBottom: "32px" }}>
           <div style={{
             width: "56px",

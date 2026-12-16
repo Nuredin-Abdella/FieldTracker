@@ -29,6 +29,11 @@ router.post(
   validate(adminValidators.resetPassword),
   AdminController.resetUserPassword
 );
+router.delete(
+  "/users/:id",
+  validate(adminValidators.deleteUser),
+  AdminController.deleteUser
+);
 
 // Registration approval endpoints
 router.get("/registrations", AdminController.listRegistrations);

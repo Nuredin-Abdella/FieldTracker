@@ -245,15 +245,8 @@ export default function ReportDetailsPage() {
           marginBottom: '16px'
         }}
       >
-        <div>
-          <h1
-            style={{
-              fontSize: typography.pageTitle,
-              fontWeight: typography.bold,
-              color: colors.mainDark,
-              margin: '0 0 6px 0'
-            }}
-          >
+        <div style={{ flex: '1 1 280px', minWidth: 0 }}>
+          <h1 className="responsive-page-title" style={{ margin: '0 0 6px 0' }}>
             {report.title}
           </h1>
           <div style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
@@ -409,7 +402,7 @@ export default function ReportDetailsPage() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))',
                 gap: spacing.md
               }}
             >
