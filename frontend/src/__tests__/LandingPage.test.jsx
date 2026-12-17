@@ -1,0 +1,93 @@
+import React from "react";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
+import LandingPage from "../pages/LandingPage";
+
+function renderLanding({ isAuthenticated = false, user = null } = {}) {
+  return render(
+    <AuthContext.Provider
+      value={{
+        user,
+        token: isAuthenticated ? "token" : null,
+        refreshToken: null,
+        loading: false,
+        login: vi.fn(),
+        logout: vi.fn(),
+        updateUser: vi.fn(),
+        isAuthenticated,
+      }}
+    >
+      <MemoryRouter>
+        <LandingPage />
+      </MemoryRouter>
+    </AuthContext.Provider>
+  );
+}
+
+describe("FieldTracks Landing Page", () => {
+  it("renders all required sections, copy, and illustrative notices", () => {
+    renderLanding();
+
+    // Navigation & Hero
+    expect(screen.getAllByText("FieldTracks").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("OFFLINE-FIRST ISSUE TRACKING")).toBeInTheDocument();
+    expect(screen.getByText("Work happens")).toBeInTheDocument();
+    expect(screen.getByText("off the grid.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Report and track field issues wherever the work takes you. Keep going offline, then sync when you’re back in range."
+      )
+    ).toBeInTheDocument();
+
+    // Hero schematic
+    expect(screen.getByText("SAMPLE REPORT")).toBeInTheDocument();
+    expect(screen.getByText("Access road blocked")).toBeInTheDocument();
+    expect(screen.getByText("Saved offline")).toBeInTheDocument();
+    expect(screen.getByText(/not a live map feature/i)).toBeInTheDocument();
+
+    // Capability strip
+    expect(screen.getByText("BUILT FOR LOW-SIGNAL WORK")).toBeInTheDocument();
+    expect(screen.getByText("Report offline · Track status · Sync later.")).toBeInTheDocument();
+
+    // Workflow
+    expect(screen.getByText("From first report to resolution.")).toBeInTheDocument();
+    expect(screen.getByText("Capture the issue")).toBeInTheDocument();
+    expect(screen.getByText("Follow its status")).toBeInTheDocument();
+    expect(screen.getByText("Sync when you reconnect")).toBeInTheDocument();
+
+    // Offline spotlight & Sync Center preview
+    expect(screen.getByText("No signal? Keep working.")).toBeInTheDocument();
+    expect(screen.getByText("Waiting to sync")).toBeInTheDocument();
+    expect(screen.getByText("Synced")).toBeInTheDocument();
+
+    // FAQ with visible answers
+    expect(screen.getByText("Field questions.")).toBeInTheDocument();
+    expect(screen.getByText("Can I report an issue without internet?")).toBeInTheDocument();
+    expect(screen.getByText("How do I add an issue location?")).toBeInTheDocument();
+    expect(screen.getByText("How can I tell whether a report has synced?")).toBeInTheDocument();
+
+    // Closing & Footer
+    expect(screen.getByText("Take FieldTracks with you.")).toBeInTheDocument();
+    expect(screen.getByText("Offline field issue tracking")).toBeInTheDocument();
+  });
+
+  it("links CTAs to /login when logged out and to role dashboard when authenticated", () => {
+    const { unmount } = renderLanding({ isAuthenticated: false });
+    const openLinks = screen.getAllByRole("link", { name: /open (app|fieldtracks)/i });
+    openLinks.forEach((link) => {
+      expect(link).toHaveAttribute("href", "/login");
+    });
+    unmount();
+
+    renderLanding({
+      isAuthenticated: true,
+      user: { id: "u1", role: "admin", accountStatus: "active" },
+    });
+    const authedLinks = screen.getAllByRole("link", { name: /open (app|fieldtracks)/i });
+    authedLinks.forEach((link) => {
+      expect(link).toHaveAttribute("href", "/admin/dashboard");
+    });
+  });
+});

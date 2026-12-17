@@ -11,6 +11,7 @@ import networkStatusMonitor from "./services/offline/NetworkStatusMonitor";
 import operationQueue from "./services/offline/OperationQueue";
 
 // Auth & Shared Pages
+import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
@@ -40,6 +41,18 @@ function RoleHomeRedirect() {
   if (loading) return null;
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+  if (user?.mustChangePassword) {
+    return <Navigate to="/change-password" replace />;
+  }
+  return <Navigate to={getDashboardPathForRole(user?.role)} replace />;
+}
+
+function RootLandingOrDashboard() {
+  const { isAuthenticated, user, loading } = useAuth();
+  if (loading) return null;
+  if (!isAuthenticated) {
+    return <LandingPage />;
   }
   if (user?.mustChangePassword) {
     return <Navigate to="/change-password" replace />;
@@ -141,6 +154,7 @@ function App() {
           </div>
         )}
         <Routes>
+          <Route path="/landing" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
@@ -336,7 +350,7 @@ function App() {
             }
           />
 
-          <Route path="/" element={<RoleHomeRedirect />} />
+          <Route path="/" element={<RootLandingOrDashboard />} />
           <Route path="*" element={<RoleHomeRedirect />} />
         </Routes>
       </AuthProvider>

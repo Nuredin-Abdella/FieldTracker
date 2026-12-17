@@ -1,0 +1,797 @@
+/* FieldTracks Landing Page — Modern Field Notebook Design System */
+
+.ft-landing {
+  --ft-forest: #1f765f;
+  --ft-forest-hover: #185e4b;
+  --ft-ink: #142c24;
+  --ft-ink-muted: #465e55;
+  --ft-paper: #f7f8f1;
+  --ft-paper-elevated: #fcfcf8;
+  --ft-sage: #e8efe5;
+  --ft-lime: #dffaab;
+  --ft-border: rgba(20, 44, 36, 0.14);
+  --ft-border-strong: rgba(20, 44, 36, 0.24);
+  --ft-dark-border: rgba(247, 248, 241, 0.16);
+  --ft-amber-bg: #fef3c7;
+  --ft-amber-border: #f59e0b;
+  --ft-amber-text: #92400e;
+  --ft-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ft-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  background: var(--ft-paper);
+  color: var(--ft-ink);
+  font-family: var(--ft-font-sans);
+  line-height: 1.55;
+}
+
+.ft-landing *,
+.ft-landing *::before,
+.ft-landing *::after {
+  box-sizing: border-box;
+}
+
+.ft-container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.ft-mono {
+  font-family: var(--ft-font-mono);
+}
+
+.ft-section-label {
+  font-family: var(--ft-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ft-forest);
+  display: inline-block;
+}
+
+/* 1. Navigation */
+.ft-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(247, 248, 241, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--ft-border);
+}
+
+.ft-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 72px;
+}
+
+.ft-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ft-ink);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+
+.ft-brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--ft-ink);
+  color: var(--ft-lime);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ft-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.ft-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  list-style: none;
+}
+
+.ft-nav-link {
+  text-decoration: none;
+  color: var(--ft-ink);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.ft-nav-link:hover {
+  color: var(--ft-forest);
+}
+
+/* Buttons */
+.ft-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.ft-btn-nav {
+  min-height: 40px;
+  padding: 8px 16px;
+}
+
+.ft-btn-primary {
+  background: var(--ft-forest);
+  color: #ffffff;
+}
+
+.ft-btn-primary:hover {
+  background: var(--ft-forest-hover);
+}
+
+.ft-btn-outline {
+  background: transparent;
+  color: var(--ft-ink);
+  border-color: var(--ft-border-strong);
+}
+
+.ft-btn-outline:hover {
+  background: rgba(20, 44, 36, 0.05);
+  border-color: var(--ft-ink);
+}
+
+.ft-btn-dark {
+  background: var(--ft-ink);
+  color: var(--ft-paper);
+}
+
+.ft-btn-dark:hover {
+  background: #0d1f19;
+}
+
+/* 2 & 3. Hero */
+.ft-hero {
+  padding: 68px 0 76px;
+}
+
+.ft-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.ft-hero-copy {
+  max-width: 560px;
+}
+
+.ft-hero-title {
+  margin-top: 16px;
+  font-size: 56px;
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ft-ink);
+}
+
+.ft-hero-title-accent {
+  display: block;
+  color: var(--ft-forest);
+}
+
+.ft-hero-desc {
+  margin-top: 22px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ft-ink-muted);
+}
+
+.ft-hero-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Hero Topographic Schematic */
+.ft-schematic-frame {
+  position: relative;
+  border-radius: 16px;
+  background: #10251e;
+  border: 1px solid var(--ft-border-strong);
+  overflow: hidden;
+  box-shadow: 0 20px 44px rgba(20, 44, 36, 0.14);
+}
+
+.ft-schematic-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ft-dark-border);
+  font-family: var(--ft-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(247, 248, 241, 0.72);
+}
+
+.ft-schematic-canvas {
+  position: relative;
+  min-height: 340px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.ft-schematic-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.ft-schematic-card {
+  position: relative;
+  z-index: 2;
+  max-width: 310px;
+  background: var(--ft-paper-elevated);
+  color: var(--ft-ink);
+  border: 1px solid var(--ft-border-strong);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.ft-schematic-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ft-sample-label {
+  font-family: var(--ft-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ft-ink-muted);
+}
+
+.ft-amber-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ft-amber-bg);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--ft-amber-text);
+  font-family: var(--ft-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ft-amber-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ft-amber-border);
+  flex-shrink: 0;
+}
+
+.ft-schematic-card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ft-ink);
+  letter-spacing: -0.01em;
+}
+
+.ft-schematic-card-meta {
+  margin-top: 8px;
+  font-family: var(--ft-font-mono);
+  font-size: 11px;
+  color: var(--ft-ink-muted);
+}
+
+.ft-schematic-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--ft-dark-border);
+  background: rgba(10, 24, 19, 0.7);
+  font-family: var(--ft-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(247, 248, 241, 0.68);
+}
+
+/* 4. Capability Strip */
+.ft-strip {
+  background: var(--ft-sage);
+  border-top: 1px solid var(--ft-border);
+  border-bottom: 1px solid var(--ft-border);
+  padding: 20px 0;
+}
+
+.ft-strip-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.ft-strip-list {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ft-ink);
+  letter-spacing: -0.01em;
+}
+
+/* 5. Workflow */
+.ft-workflow {
+  padding: 84px 0;
+}
+
+.ft-section-header {
+  max-width: 620px;
+  margin-bottom: 40px;
+}
+
+.ft-section-title {
+  margin-top: 12px;
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ft-ink);
+}
+
+.ft-workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.ft-workflow-card {
+  background: var(--ft-paper-elevated);
+  border: 1px solid var(--ft-border);
+  border-radius: 14px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ft-workflow-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ft-step-num {
+  font-family: var(--ft-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ft-forest);
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--ft-border);
+  background: var(--ft-paper);
+}
+
+.ft-step-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--ft-sage);
+  color: var(--ft-forest);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ft-workflow-card-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ft-ink);
+}
+
+.ft-workflow-card-desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ft-ink-muted);
+}
+
+/* 6. Offline Spotlight */
+.ft-spotlight {
+  background: var(--ft-ink);
+  color: var(--ft-paper);
+  padding: 88px 0;
+}
+
+.ft-spotlight-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.ft-spotlight .ft-section-label {
+  color: var(--ft-lime);
+}
+
+.ft-spotlight-title {
+  margin-top: 12px;
+  font-size: 38px;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ft-paper);
+}
+
+.ft-spotlight-desc {
+  margin-top: 18px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: rgba(247, 248, 241, 0.8);
+}
+
+.ft-spotlight-note {
+  margin-top: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ft-font-mono);
+  font-size: 12px;
+  color: var(--ft-lime);
+}
+
+/* Sync Center Example Panel */
+.ft-sync-panel {
+  background: var(--ft-paper-elevated);
+  color: var(--ft-ink);
+  border: 1px solid rgba(247, 248, 241, 0.22);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.3);
+}
+
+.ft-sync-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--ft-sage);
+  border-bottom: 1px solid var(--ft-border);
+}
+
+.ft-sync-panel-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ft-ink);
+}
+
+.ft-sync-panel-tag {
+  font-family: var(--ft-font-mono);
+  font-size: 11px;
+  color: var(--ft-ink-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ft-sync-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ft-sync-row {
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ft-sync-row + .ft-sync-row {
+  border-top: 1px solid var(--ft-border);
+}
+
+.ft-sync-item-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ft-ink);
+}
+
+.ft-sync-item-meta {
+  margin-top: 4px;
+  font-family: var(--ft-font-mono);
+  font-size: 12px;
+  color: var(--ft-ink-muted);
+}
+
+.ft-synced-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  border: 1px solid rgba(31, 118, 95, 0.3);
+  color: #166534;
+  font-family: var(--ft-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.ft-synced-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ft-forest);
+  flex-shrink: 0;
+}
+
+.ft-sync-panel-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--ft-border);
+  background: var(--ft-paper);
+  font-family: var(--ft-font-mono);
+  font-size: 11px;
+  color: var(--ft-ink-muted);
+}
+
+/* 7. FAQ */
+.ft-faq {
+  padding: 84px 0;
+}
+
+.ft-faq-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.ft-faq-item {
+  background: var(--ft-paper-elevated);
+  border: 1px solid var(--ft-border);
+  border-radius: 14px;
+  padding: 26px 24px;
+}
+
+.ft-faq-q {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ft-ink);
+  margin-top: 10px;
+}
+
+.ft-faq-a {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ft-ink-muted);
+}
+
+/* 8. Closing Banner */
+.ft-closing {
+  background: var(--ft-lime);
+  border-top: 1px solid var(--ft-border);
+  padding: 64px 0;
+}
+
+.ft-closing-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.ft-closing-copy {
+  max-width: 560px;
+}
+
+.ft-closing-title {
+  margin-top: 10px;
+  font-size: 38px;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ft-ink);
+}
+
+.ft-closing-actions {
+  margin-top: 24px;
+}
+
+.ft-compass-graphic {
+  width: 156px;
+  height: 156px;
+  flex-shrink: 0;
+  color: var(--ft-ink);
+}
+
+/* Footer */
+.ft-footer {
+  background: var(--ft-ink);
+  color: var(--ft-paper);
+  padding: 36px 0;
+}
+
+.ft-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+}
+
+.ft-footer-brand-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ft-footer .ft-brand {
+  color: var(--ft-paper);
+}
+
+.ft-footer .ft-brand-mark {
+  background: rgba(247, 248, 241, 0.12);
+  color: var(--ft-lime);
+}
+
+.ft-footer-tagline {
+  font-family: var(--ft-font-mono);
+  font-size: 12px;
+  color: rgba(247, 248, 241, 0.72);
+}
+
+.ft-footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  list-style: none;
+}
+
+.ft-footer-link {
+  color: rgba(247, 248, 241, 0.86);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ft-footer-link:hover {
+  color: var(--ft-lime);
+}
+
+/* Responsive Tablet & Mobile (including 390px target) */
+@media (max-width: 980px) {
+  .ft-hero-grid,
+  .ft-spotlight-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .ft-workflow-grid,
+  .ft-faq-list {
+    grid-template-columns: 1fr;
+  }
+
+  .ft-hero-copy {
+    max-width: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .ft-container {
+    padding: 0 20px;
+  }
+
+  .ft-nav-inner {
+    height: 64px;
+  }
+
+  .ft-nav-links {
+    display: none;
+  }
+
+  .ft-hero {
+    padding: 40px 0 48px;
+  }
+
+  .ft-hero-title {
+    font-size: 38px;
+  }
+
+  .ft-hero-desc {
+    font-size: 16px;
+  }
+
+  .ft-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ft-hero-actions .ft-btn {
+    width: 100%;
+  }
+
+  .ft-schematic-canvas {
+    min-height: 290px;
+    padding: 16px;
+  }
+
+  .ft-schematic-card {
+    max-width: 100%;
+  }
+
+  .ft-workflow,
+  .ft-spotlight,
+  .ft-faq {
+    padding: 56px 0;
+  }
+
+  .ft-section-title,
+  .ft-spotlight-title,
+  .ft-closing-title {
+    font-size: 30px;
+  }
+
+  .ft-sync-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ft-closing {
+    padding: 48px 0;
+  }
+
+  .ft-closing-actions .ft-btn {
+    width: 100%;
+  }
+
+  .ft-compass-graphic {
+    display: none;
+  }
+
+  .ft-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
