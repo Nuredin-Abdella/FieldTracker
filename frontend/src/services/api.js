@@ -1,4 +1,5 @@
 import axios from "axios";
+import apiCache, { buildApiCacheKey } from "./offline/ApiCache";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api/v1";
 
@@ -9,17 +10,61 @@ const api = axios.create({
   },
 });
 
+function isBrowserOffline() {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+function buildOfflineCachedResponse(config, data) {
+  return {
+    data,
+    status: 200,
+    statusText: "OK (Offline Cache)",
+    headers: { "x-offline-cache": "true" },
+    config,
+    fromOfflineCache: true,
+  };
+}
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("accessToken");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
+  const method = (config.method || "get").toLowerCase();
+  if (method === "get" && isBrowserOffline() && !config.skipOfflineCache) {
+    const cacheKey = buildApiCacheKey(config);
+    config.adapter = async () => {
+      const cached = await apiCache.get(cacheKey);
+      if (cached && cached.data !== undefined) {
+        return buildOfflineCachedResponse(config, cached.data);
+      }
+      const err = new Error("Offline and no cached data available");
+      err.config = config;
+      err.isOffline = true;
+      err.isAxiosError = true;
+      throw err;
+    };
+  }
+
   return config;
 });
 
 api.interceptors.response.use(
-  (response) => response,
-  (error) => {
+  (response) => {
+    const method = (response?.config?.method || "get").toLowerCase();
+    if (
+      method === "get" &&
+      !response.fromOfflineCache &&
+      !response.config?.skipOfflineCache &&
+      response?.data !== undefined
+    ) {
+      const cacheKey = buildApiCacheKey(response.config);
+      apiCache.set(cacheKey, response.data).catch(() => {});
+    }
+    return response;
+  },
+  async (error) => {
     const requestUrl = error.config?.url || "";
     const isAuthAttempt =
       requestUrl.includes("/auth/login") ||
@@ -31,8 +76,27 @@ api.interceptors.response.use(
       localStorage.removeItem("refreshToken");
       localStorage.removeItem("token");
       localStorage.removeItem("user");
+      apiCache.clearAll().catch(() => {});
       window.dispatchEvent(new Event("auth:unauthorized"));
+      return Promise.reject(error);
     }
+
+    const method = (error.config?.method || "get").toLowerCase();
+    const isNetworkFailure =
+      !error.response || error.response?.status === 503 || error.isOffline || isBrowserOffline();
+
+    if (method === "get" && isNetworkFailure && error.config && !error.config.skipOfflineCache) {
+      const cacheKey = buildApiCacheKey(error.config);
+      const cached = await apiCache.get(cacheKey);
+      if (cached && cached.data !== undefined) {
+        return buildOfflineCachedResponse(error.config, cached.data);
+      }
+    }
+
+    if (isNetworkFailure) {
+      error.isOffline = true;
+    }
+
     return Promise.reject(error);
   }
 );

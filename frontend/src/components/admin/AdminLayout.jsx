@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { adminAPI } from '../../services/api';
+import networkStatusMonitor from '../../services/offline/NetworkStatusMonitor';
+import OfflineWarningBanner from '../offline/OfflineWarningBanner';
 import { RoleBadge } from '../RoleAndStatusBadges';
 import { colors, typography, borderRadius } from '../../theme/designSystem';
 
@@ -24,6 +26,22 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pendingRegistrations, setPendingRegistrations] = useState(0);
+  const [isOnline, setIsOnline] = useState(
+    () => (typeof navigator !== 'undefined' ? navigator.onLine !== false : true)
+  );
+
+  useEffect(() => {
+    const info = networkStatusMonitor.getStatusInfo?.();
+    if (info && typeof info.isOnline === 'boolean') {
+      setIsOnline(info.isOnline);
+    }
+    const unsub = networkStatusMonitor.subscribe((status) => {
+      setIsOnline(status === 'online');
+    });
+    return () => {
+      unsub?.();
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof pendingCountOverride === 'number') {
@@ -225,8 +243,33 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
           </nav>
         </div>
 
-        {/* Admin User Footer + Logout */}
+        {/* Admin User Footer + Connectivity + Logout */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '24px' }}>
+          <div
+            style={{
+              background: '#1A3A35',
+              borderRadius: '12px',
+              padding: '12px'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+              <div
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: isOnline ? colors.brightLime : colors.activityAmber
+                }}
+              />
+              <span style={{ color: colors.white, fontSize: '12px', fontWeight: typography.semiBold }}>
+                {isOnline ? 'Online' : 'Offline mode'}
+              </span>
+            </div>
+            <div style={{ fontSize: '10px', color: colors.sidebarSecondary }}>
+              {isOnline ? 'Live data synced' : 'Showing cached data'}
+            </div>
+          </div>
+
           <div
             style={{
               background: '#1A3A35',
@@ -268,6 +311,7 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
 
       {/* Main Content */}
       <main className="app-main">
+        <OfflineWarningBanner />
         <div className="admin-content-container">
           {/* Top Bar */}
           <header className="admin-topbar">

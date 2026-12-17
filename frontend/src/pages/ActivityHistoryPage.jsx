@@ -26,14 +26,14 @@ export default function ActivityHistoryPage() {
       setError(null);
 
       let serverActivities = [];
-      if (isOnline) {
-        try {
-          const response = await reportAPI.getAllActivity({
-            actionType: filter === 'all' ? undefined : filter,
-            limit: 50
-          });
-          serverActivities = response.data?.data || [];
-        } catch (apiErr) {
+      try {
+        const response = await reportAPI.getAllActivity({
+          actionType: filter === 'all' ? undefined : filter,
+          limit: 50
+        });
+        serverActivities = response.data?.data || [];
+      } catch (apiErr) {
+        if (isOnline) {
           console.warn('[ActivityHistory] Server activity fetch failed:', apiErr.message);
           setError('Unable to reach server; showing local sync queue events only.');
         }

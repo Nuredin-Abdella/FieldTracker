@@ -44,22 +44,20 @@ export default function DashboardPage() {
           });
         }
 
-        if (isOnline) {
-          try {
-            const response = await reportAPI.getReports({ limit: 100 });
-            const serverReports = response.data?.data?.reports || response.data?.reports || [];
-            serverReports.forEach((srv) => {
-              const local = mergedMap.get(srv.id);
-              if (local && ['queued', 'synchronizing', 'pending_retry', 'failed', 'conflict'].includes(local.syncStatus)) {
-                mergedMap.set(srv.id, { ...srv, ...local });
-              } else {
-                mergedMap.set(srv.id, { ...srv, syncStatus: 'synchronized' });
-              }
-            });
-          } catch (apiErr) {
-            if (mergedMap.size === 0) {
-              setError('Failed to load dashboard data from server');
+        try {
+          const response = await reportAPI.getReports({ limit: 100 });
+          const serverReports = response.data?.data?.reports || response.data?.reports || [];
+          serverReports.forEach((srv) => {
+            const local = mergedMap.get(srv.id);
+            if (local && ['queued', 'synchronizing', 'pending_retry', 'failed', 'conflict'].includes(local.syncStatus)) {
+              mergedMap.set(srv.id, { ...srv, ...local });
+            } else {
+              mergedMap.set(srv.id, { ...srv, syncStatus: 'synchronized' });
             }
+          });
+        } catch (apiErr) {
+          if (isOnline && mergedMap.size === 0) {
+            setError('Failed to load dashboard data from server');
           }
         }
 

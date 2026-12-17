@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { authAPI } from "../services/api";
+import apiCache from "../services/offline/ApiCache";
 
 export const AuthContext = createContext();
 
@@ -47,6 +48,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    apiCache.clearAll().catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -56,14 +58,15 @@ export const AuthProvider = ({ children }) => {
         const storedToken = localStorage.getItem("accessToken");
         const storedRefreshToken = localStorage.getItem("refreshToken");
         const storedUser = localStorage.getItem("user");
+        const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
 
-        if (storedToken && storedUser && !isTokenExpired(storedToken)) {
+        if (storedToken && storedUser && (isOffline || !isTokenExpired(storedToken))) {
           const parsedUser = normalizeUser(JSON.parse(storedUser));
           setToken(storedToken);
           setRefreshToken(storedRefreshToken);
           setUser(parsedUser);
 
-          if (typeof navigator === "undefined" || navigator.onLine !== false) {
+          if (!isOffline) {
             try {
               const res = await authAPI.getMe();
               if (!cancelled && res?.data?.data) {
@@ -126,7 +129,8 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem("user", JSON.stringify(normalized));
   }, []);
 
-  const isAuthenticated = !!token && !!user && !isTokenExpired(token);
+  const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+  const isAuthenticated = !!token && !!user && (isOffline || !isTokenExpired(token));
 
   return (
     <AuthContext.Provider

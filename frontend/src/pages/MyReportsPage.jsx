@@ -55,23 +55,21 @@ export default function MyReportsPage() {
         }
       });
 
-      if (isOnline) {
-        try {
-          const response = await reportAPI.getReports({ limit: 100 });
-          const serverReports = response.data?.data?.reports || response.data?.reports || [];
-          serverReports
-            .filter((r) => !user.role || user.role !== 'field_worker' ? r.creatorId === user.id : true)
-            .forEach((srv) => {
-              const local = mergedMap.get(srv.id);
-              if (local && ['queued', 'synchronizing', 'pending_retry', 'failed', 'conflict', 'pending_initial_sync', 'pending_sync'].includes(local.syncStatus)) {
-                mergedMap.set(srv.id, { ...srv, ...local });
-              } else {
-                mergedMap.set(srv.id, { ...srv, syncStatus: 'synchronized' });
-              }
-            });
-        } catch (apiErr) {
-          console.warn('[MyReports] Server fetch failed, showing local cache:', apiErr.message);
-        }
+      try {
+        const response = await reportAPI.getReports({ limit: 100 });
+        const serverReports = response.data?.data?.reports || response.data?.reports || [];
+        serverReports
+          .filter((r) => !user.role || user.role !== 'field_worker' ? r.creatorId === user.id : true)
+          .forEach((srv) => {
+            const local = mergedMap.get(srv.id);
+            if (local && ['queued', 'synchronizing', 'pending_retry', 'failed', 'conflict', 'pending_initial_sync', 'pending_sync'].includes(local.syncStatus)) {
+              mergedMap.set(srv.id, { ...srv, ...local });
+            } else {
+              mergedMap.set(srv.id, { ...srv, syncStatus: 'synchronized' });
+            }
+          });
+      } catch (apiErr) {
+        console.warn('[MyReports] Server fetch failed, showing local cache:', apiErr.message);
       }
 
       const combined = Array.from(mergedMap.values()).sort(

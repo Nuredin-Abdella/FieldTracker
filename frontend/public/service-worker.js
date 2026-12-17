@@ -2,25 +2,32 @@
  * FieldTracks Service Worker
  * 
  * Implements offline-first caching strategies:
- * - Network-first for HTML files (always try network first, fallback to cache)
+ * - Network-first with SPA index.html fallback for navigation/HTML requests
  * - Cache-first for versioned assets (use cache, update in background)
- * - Stale-while-revalidate for API calls (serve from cache while updating)
+ * - Network-first with cache fallback for same-origin API calls
  */
 
-// Cache versioning - updated on each build
-const CACHE_VERSION = '1';
+// Build metadata injected at build time by vite.config.js
+const BUILD_VERSION = 'dev';
+const PRECACHE_BUILD_ASSETS = [];
+
+// Cache versioning - updated automatically on each build
+const CACHE_VERSION = BUILD_VERSION === 'dev' ? '1' : BUILD_VERSION;
 const CACHE_PREFIX = 'fieldtracks';
 const CURRENT_CACHE_NAME = `${CACHE_PREFIX}-v${CACHE_VERSION}`;
 
-// List of assets to cache on install (app shell)
-const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/offline.html',
-];
+// List of assets to cache on install (app shell + built bundles)
+const ASSETS_TO_CACHE = Array.from(
+  new Set([
+    '/',
+    '/index.html',
+    '/manifest.json',
+    '/offline.html',
+    ...PRECACHE_BUILD_ASSETS,
+  ])
+);
 
-// API endpoints that should use stale-while-revalidate
+// API endpoints
 const API_PATTERNS = [
   /^\/api\//,
 ];
@@ -34,13 +41,19 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CURRENT_CACHE_NAME)
-      .then((cache) => {
-        console.log('[ServiceWorker] Caching app shell assets');
-        return cache.addAll(ASSETS_TO_CACHE);
+      .then(async (cache) => {
+        console.log('[ServiceWorker] Caching app shell assets:', ASSETS_TO_CACHE.length);
+        try {
+          await cache.addAll(ASSETS_TO_CACHE);
+        } catch (err) {
+          console.warn('[ServiceWorker] Bulk cache.addAll failed, caching individually:', err);
+          await Promise.allSettled(
+            ASSETS_TO_CACHE.map((asset) => cache.add(asset))
+          );
+        }
       })
       .catch((error) => {
         console.error('[ServiceWorker] Install failed:', error);
-        // Don't throw - allow service worker to install even if some assets fail
       })
   );
 
@@ -95,22 +108,31 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Let cross-origin API requests go directly through api.js (which manages user-scoped offline caching)
+  const isCrossOrigin = url.origin !== self.location.origin;
+  const isGoogleFonts =
+    url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+
+  if (isCrossOrigin && !isGoogleFonts) {
+    return;
+  }
+
   // Route to appropriate strategy based on request type
   if (isHtmlFile(request)) {
     event.respondWith(networkFirstStrategy(request));
+  } else if (isApiCall(request)) {
+    event.respondWith(apiNetworkFirstStrategy(request));
   } else if (isVersionedAsset(request)) {
     event.respondWith(cacheFirstStrategy(request));
-  } else if (isApiCall(request)) {
-    event.respondWith(staleWhileRevalidateStrategy(request));
   } else {
     event.respondWith(cacheFirstStrategy(request));
   }
 });
 
 /**
- * Network-First Strategy: Try network first, fallback to cache
+ * Network-First Strategy: Try network first, fallback to cache / SPA shell
  * 
- * Used for: HTML files (need freshness, but can degrade gracefully)
+ * Used for: HTML files and SPA navigation requests
  */
 function networkFirstStrategy(request) {
   return fetch(request)
@@ -135,8 +157,47 @@ function networkFirstStrategy(request) {
       return response;
     })
     .catch(() => {
-      // Network failed, try cache
+      // Network failed, try cache or SPA shell
       return getCachedResponse(request);
+    });
+}
+
+/**
+ * Network-First Strategy for same-origin API GET calls with 503 JSON fallback
+ */
+function apiNetworkFirstStrategy(request) {
+  return fetch(request)
+    .then((response) => {
+      if (response && response.status === 200) {
+        const responseToCache = response.clone();
+        caches
+          .open(CURRENT_CACHE_NAME)
+          .then((cache) => {
+            cache.put(request, responseToCache);
+          })
+          .catch((error) => {
+            console.error('[ServiceWorker] Error caching API response:', error);
+          });
+      }
+      return response;
+    })
+    .catch(async () => {
+      const cached = await caches.match(request);
+      if (cached) {
+        return cached;
+      }
+      return new Response(
+        JSON.stringify({
+          success: false,
+          offline: true,
+          error: { message: 'Offline and no cached response available' },
+        }),
+        {
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: new Headers({ 'Content-Type': 'application/json' }),
+        }
+      );
     });
 }
 
@@ -157,8 +218,8 @@ function cacheFirstStrategy(request) {
       // Not in cache, fetch from network
       return fetch(request)
         .then((response) => {
-          // Check if response is valid
-          if (!response || response.status !== 200) {
+          // Check if response is valid (allow opaque responses for cross-origin fonts)
+          if (!response || (response.status !== 200 && response.type !== 'opaque')) {
             return response;
           }
 
@@ -184,59 +245,26 @@ function cacheFirstStrategy(request) {
 }
 
 /**
- * Stale-While-Revalidate Strategy: Serve from cache, update in background
- * 
- * Used for: API calls (serve cached data immediately, refresh silently)
+ * Get cached response for a request (with SPA /index.html fallback for app routes)
  */
-function staleWhileRevalidateStrategy(request) {
-  return caches
-    .match(request)
-    .then((response) => {
-      // Create a fetch request to update cache in background
-      const fetchPromise = fetch(request)
-        .then((networkResponse) => {
-          if (!networkResponse || networkResponse.status !== 200) {
-            return networkResponse;
-          }
+async function getCachedResponse(request) {
+  const exactMatch = await caches.match(request, { ignoreSearch: true });
+  if (exactMatch) {
+    return exactMatch;
+  }
 
-          // Update cache with fresh response
-          const responseToCache = networkResponse.clone();
-          caches
-            .open(CURRENT_CACHE_NAME)
-            .then((cache) => {
-              cache.put(request, responseToCache);
-            })
-            .catch((error) => {
-              console.error('[ServiceWorker] Error updating cache:', error);
-            });
+  const url = new URL(request.url);
+  const isOfflinePage = url.pathname === '/offline.html';
 
-          return networkResponse;
-        })
-        .catch((error) => {
-          console.error('[ServiceWorker] Background fetch failed:', error);
-          // Return cached response if available
-          return response;
-        });
+  if (!isOfflinePage && (request.mode === 'navigate' || isHtmlFile(request))) {
+    const spaShell = (await caches.match('/index.html')) || (await caches.match('/'));
+    if (spaShell) {
+      return spaShell;
+    }
+  }
 
-      // Return cached response immediately if available, otherwise wait for network
-      return response || fetchPromise;
-    });
-}
-
-/**
- * Get cached response for a request
- */
-function getCachedResponse(request) {
-  return caches
-    .match(request)
-    .then((response) => {
-      if (response) {
-        return response;
-      }
-
-      // Try to serve offline.html as fallback
-      return getOfflineFallback(request);
-    });
+  // Fallback to offline.html only if SPA shell is not cached
+  return getOfflineFallback(request);
 }
 
 /**

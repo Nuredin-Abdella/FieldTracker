@@ -73,29 +73,27 @@ export default function ReportDetailsPage() {
         localReport = await persistenceLayer.reports.readReport(id);
       }
 
-      if (isOnline) {
-        try {
-          const response = await reportAPI.getReport(id);
-          const serverReport = response.data?.data || response.data?.report;
-          if (serverReport) {
-            const syncStatus =
-              localReport && ['queued', 'synchronizing', 'pending_retry', 'failed', 'conflict'].includes(localReport.syncStatus)
-                ? localReport.syncStatus
-                : 'synchronized';
-            const merged = {
-              ...serverReport,
-              syncStatus,
-              conflictDetails: localReport?.conflictDetails || null
-            };
-            setReport(merged);
-            const transitions = getAllowedTransitions(merged.status, user?.role);
-            setSelectedNextStatus(transitions[0] || '');
-            return;
-          }
-        } catch (apiErr) {
-          if (!localReport) {
-            throw apiErr;
-          }
+      try {
+        const response = await reportAPI.getReport(id);
+        const serverReport = response.data?.data || response.data?.report;
+        if (serverReport) {
+          const syncStatus =
+            localReport && ['queued', 'synchronizing', 'pending_retry', 'failed', 'conflict'].includes(localReport.syncStatus)
+              ? localReport.syncStatus
+              : 'synchronized';
+          const merged = {
+            ...serverReport,
+            syncStatus,
+            conflictDetails: localReport?.conflictDetails || null
+          };
+          setReport(merged);
+          const transitions = getAllowedTransitions(merged.status, user?.role);
+          setSelectedNextStatus(transitions[0] || '');
+          return;
+        }
+      } catch (apiErr) {
+        if (!localReport && isOnline) {
+          throw apiErr;
         }
       }
 
@@ -115,16 +113,14 @@ export default function ReportDetailsPage() {
   };
 
   const loadActivities = async () => {
-    if (!isOnline) {
-      setActivities([]);
-      return;
-    }
     setActivitiesLoading(true);
     try {
       const response = await reportAPI.getReportActivity(id, { limit: 50 });
       setActivities(response.data?.data || []);
     } catch (err) {
-      console.error('Error loading activities:', err);
+      if (isOnline) {
+        console.error('Error loading activities:', err);
+      }
       setActivities([]);
     } finally {
       setActivitiesLoading(false);
