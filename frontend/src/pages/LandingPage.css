@@ -121,6 +121,44 @@
   color: var(--ft-forest);
 }
 
+.ft-install-hint {
+  background: var(--ft-sage);
+  border-top: 1px solid var(--ft-border);
+  padding: 10px 0;
+  font-size: 13px;
+  color: var(--ft-ink);
+}
+
+.ft-install-hint-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ft-install-hint-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ft-install-hint-link {
+  color: var(--ft-forest);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ft-install-hint-close {
+  background: transparent;
+  border: none;
+  color: var(--ft-ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+}
+
 /* Buttons */
 .ft-btn {
   display: inline-flex;

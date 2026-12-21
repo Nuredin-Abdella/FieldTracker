@@ -237,8 +237,7 @@ export default function SyncCenterPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <SyncStatusBadge
                     syncStatus={mapQueueStatusToSyncBadge(op.status)}
-                    showRetryButton={op.status === 'failed'}
-                    onRetry={() => handleRetryOp(op.id)}
+                    showRetryButton={false}
                   />
                   {['failed', 'retrying'].includes(op.status) && isOnline && (
                     <button

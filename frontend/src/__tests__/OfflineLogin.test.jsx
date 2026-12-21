@@ -121,6 +121,7 @@ describe("OfflineAuthStore & LoginPage Offline Sign-In", () => {
       </AuthProvider>
     );
 
+    expect(screen.getByRole("link", { name: /back to site/i })).toHaveAttribute("href", "/");
     expect(screen.getByText(/Offline mode/i)).toBeInTheDocument();
 
     fireEvent.change(screen.getByPlaceholderText("your@example.com"), {

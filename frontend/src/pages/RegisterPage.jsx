@@ -1,6 +1,6 @@
 ﻿import React, { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { Mail, Lock, User, Phone, AlertCircle, Loader, CheckCircle, Info } from "lucide-react";
+import { Mail, Lock, User, Phone, AlertCircle, Loader, CheckCircle, Info, ArrowLeft } from "lucide-react";
 import { authAPI } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import { getDashboardPathForRole } from "../utils/roleHelpers";
@@ -132,6 +132,24 @@ export default function RegisterPage() {
           maxWidth: "500px",
         }}
       >
+        <div style={{ marginBottom: "18px" }}>
+          <Link
+            to="/"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              fontSize: typography.metadata,
+              fontWeight: typography.semiBold,
+              color: colors.primaryGreen,
+              textDecoration: "none",
+            }}
+          >
+            <ArrowLeft size={15} />
+            <span>Back to site</span>
+          </Link>
+        </div>
+
         <div style={{ textAlign: "center", marginBottom: "24px" }}>
           <div
             style={{

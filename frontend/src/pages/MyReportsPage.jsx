@@ -96,20 +96,22 @@ export default function MyReportsPage() {
           </p>
         </div>
 
-        <Link
-          to="/reports/create"
-          style={{
-            padding: '10px 18px',
-            background: colors.primaryGreen,
-            color: colors.white,
-            borderRadius: borderRadius.sm,
-            textDecoration: 'none',
-            fontSize: typography.bodyText,
-            fontWeight: typography.semiBold
-          }}
-        >
-          + New Report
-        </Link>
+        {reports.length > 0 && (
+          <Link
+            to="/reports/create"
+            style={{
+              padding: '10px 18px',
+              background: colors.primaryGreen,
+              color: colors.white,
+              borderRadius: borderRadius.sm,
+              textDecoration: 'none',
+              fontSize: typography.bodyText,
+              fontWeight: typography.semiBold
+            }}
+          >
+            + New Report
+          </Link>
+        )}
       </div>
 
       {error && (

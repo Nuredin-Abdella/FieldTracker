@@ -154,15 +154,6 @@ export default function AdminDashboardPage() {
           <Link to="/admin/users/create?role=field_worker" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', background: '#DCFCE7', color: '#15803D', borderRadius: borderRadius.sm, textDecoration: 'none', fontSize: '12px', fontWeight: typography.semiBold }}>
             <PlusCircle size={15} /> Create Field Worker
           </Link>
-          <Link to="/admin/registrations" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', background: '#FEF3C7', color: '#B45309', borderRadius: borderRadius.sm, textDecoration: 'none', fontSize: '12px', fontWeight: typography.semiBold }}>
-            <UserCheck size={15} /> Review Pending ({stats.users.pending})
-          </Link>
-          <Link to="/admin/reports" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', background: colors.metadataSurface, color: colors.mainDark, border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm, textDecoration: 'none', fontSize: '12px', fontWeight: typography.semiBold }}>
-            <FileText size={15} /> All Reports
-          </Link>
-          <Link to="/admin/sync" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', background: colors.metadataSurface, color: colors.mainDark, border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm, textDecoration: 'none', fontSize: '12px', fontWeight: typography.semiBold }}>
-            <RefreshCw size={15} /> Sync Monitor
-          </Link>
         </div>
       </div>
 

@@ -146,7 +146,8 @@ describe('Role-Based Routing, Public Registration & Admin Dashboard UI', () => {
       { initialEntries: ['/register'] }
     );
 
-    // Ensure Coordinator / Administrator role selection is not exposed
+    // Ensure Back to site link is present and Coordinator / Administrator role selection is not exposed
+    expect(screen.getByRole('link', { name: /Back to site/i })).toHaveAttribute('href', '/');
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Jane Worker' } });

@@ -374,23 +374,6 @@ export const Layout = ({ children }) => {
                   </>
                 )}
               </button>
-
-              <button
-                onClick={() => navigate(isCoordinator ? '/reports/all' : '/reports/create')}
-                style={{
-                  padding: '0 18px',
-                  height: '40px',
-                  background: colors.primaryGreen,
-                  color: colors.white,
-                  border: 'none',
-                  borderRadius: '10px',
-                  fontSize: '13px',
-                  fontWeight: typography.semiBold,
-                  cursor: 'pointer'
-                }}
-              >
-                {isCoordinator ? 'Review reports' : 'Report issue'}
-              </button>
             </div>
           </div>
 

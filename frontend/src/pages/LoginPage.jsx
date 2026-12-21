@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect } from "react";
 import { useNavigate, Link, Navigate } from "react-router-dom";
-import { Mail, Lock, AlertCircle, Loader, WifiOff } from "lucide-react";
+import { Mail, Lock, AlertCircle, Loader, WifiOff, ArrowLeft } from "lucide-react";
 import { authAPI } from "../services/api";
 import OfflineAuthStore from "../services/offline/OfflineAuthStore";
 import { useAuth } from "../hooks/useAuth";
@@ -122,6 +122,24 @@ export default function LoginPage() {
           maxWidth: "420px",
         }}
       >
+        <div style={{ marginBottom: "20px" }}>
+          <Link
+            to="/"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              fontSize: typography.metadata,
+              fontWeight: typography.semiBold,
+              color: colors.primaryGreen,
+              textDecoration: "none",
+            }}
+          >
+            <ArrowLeft size={15} />
+            <span>Back to site</span>
+          </Link>
+        </div>
+
         <div style={{ textAlign: "center", marginBottom: "32px" }}>
           <div style={{
             width: "56px",

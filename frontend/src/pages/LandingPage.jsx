@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { FilePlus2, ListChecks, RefreshCw, ArrowRight, Download } from "lucide-react";
+import { FilePlus2, ListChecks, RefreshCw, ArrowRight, Download, X } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { usePWAInstall } from "../hooks/usePWAInstall";
 import { getDashboardPathForRole } from "../utils/roleHelpers";
@@ -230,8 +230,20 @@ const FAQ_ITEMS = [
 
 export default function LandingPage() {
   const { isAuthenticated, user } = useAuth();
-  const { canInstall, promptInstall } = usePWAInstall();
+  const { canInstall, isInstalled, promptInstall } = usePWAInstall();
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
   const appPath = isAuthenticated ? getDashboardPathForRole(user?.role) : "/login";
+
+  const handleInstallClick = async () => {
+    if (canInstall) {
+      const result = await promptInstall();
+      if (result?.outcome === "accepted") {
+        setShowInstallHelp(false);
+        return;
+      }
+    }
+    setShowInstallHelp((prev) => !prev);
+  };
 
   return (
     <div className="ft-landing">
@@ -261,11 +273,41 @@ export default function LandingPage() {
                 </a>
               </li>
             </ul>
-            <Link to={appPath} className="ft-btn ft-btn-primary ft-btn-nav">
-              Open app
-            </Link>
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              className="ft-btn ft-btn-primary ft-btn-nav"
+            >
+              <Download size={15} aria-hidden="true" />
+              <span>Install app</span>
+            </button>
           </nav>
         </div>
+
+        {showInstallHelp && (
+          <div className="ft-install-hint" role="status">
+            <div className="ft-container ft-install-hint-inner">
+              <span>
+                {isInstalled
+                  ? "FieldTracks is already installed on this device."
+                  : "To install FieldTracks, click the install icon in your browser’s address bar (or Share → Add to Home Screen on iOS)."}
+              </span>
+              <div className="ft-install-hint-actions">
+                <Link to={appPath} className="ft-install-hint-link">
+                  Open app
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setShowInstallHelp(false)}
+                  aria-label="Close install instructions"
+                  className="ft-install-hint-close"
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       <main>
@@ -290,16 +332,6 @@ export default function LandingPage() {
                 <a href="#how-it-works" className="ft-btn ft-btn-outline">
                   See how it works
                 </a>
-                {canInstall && (
-                  <button
-                    type="button"
-                    onClick={promptInstall}
-                    className="ft-btn ft-btn-outline"
-                  >
-                    <Download size={16} aria-hidden="true" />
-                    <span>Install app</span>
-                  </button>
-                )}
               </div>
             </div>
 
@@ -459,11 +491,6 @@ export default function LandingPage() {
               <a href="#faq" className="ft-footer-link">
                 FAQ
               </a>
-            </li>
-            <li>
-              <Link to={appPath} className="ft-footer-link">
-                Open app
-              </Link>
             </li>
           </ul>
         </div>

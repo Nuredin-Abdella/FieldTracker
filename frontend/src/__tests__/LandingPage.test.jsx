@@ -73,9 +73,11 @@ describe("FieldTracks Landing Page", () => {
     expect(screen.getByText("Offline field issue tracking")).toBeInTheDocument();
   });
 
-  it("links CTAs to /login when logged out and to role dashboard when authenticated", () => {
+  it("shows Install app in the nav and links Open FieldTracks CTAs by auth state", () => {
     const { unmount } = renderLanding({ isAuthenticated: false });
-    const openLinks = screen.getAllByRole("link", { name: /open (app|fieldtracks)/i });
+    expect(screen.getByRole("button", { name: /install app/i })).toBeInTheDocument();
+    const openLinks = screen.getAllByRole("link", { name: /open fieldtracks/i });
+    expect(openLinks).toHaveLength(2);
     openLinks.forEach((link) => {
       expect(link).toHaveAttribute("href", "/login");
     });
@@ -85,7 +87,7 @@ describe("FieldTracks Landing Page", () => {
       isAuthenticated: true,
       user: { id: "u1", role: "admin", accountStatus: "active" },
     });
-    const authedLinks = screen.getAllByRole("link", { name: /open (app|fieldtracks)/i });
+    const authedLinks = screen.getAllByRole("link", { name: /open fieldtracks/i });
     authedLinks.forEach((link) => {
       expect(link).toHaveAttribute("href", "/admin/dashboard");
     });

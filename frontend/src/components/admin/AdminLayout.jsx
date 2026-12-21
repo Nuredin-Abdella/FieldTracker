@@ -365,45 +365,6 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
                 {getPageLabel()}
               </span>
             </div>
-
-            <div className="admin-topbar-actions">
-              <Link
-                to="/admin/registrations"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 14px',
-                  background: colors.white,
-                  border: `1px solid ${colors.subtleBorder}`,
-                  borderRadius: borderRadius.sm,
-                  fontSize: '12px',
-                  fontWeight: typography.semiBold,
-                  color: colors.mainDark,
-                  textDecoration: 'none'
-                }}
-              >
-                <UserCheck size={15} color={colors.primaryGreen} />
-                <span>Pending Approvals ({pendingRegistrations})</span>
-              </Link>
-              <Link
-                to="/admin/users/create"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 16px',
-                  background: colors.primaryGreen,
-                  borderRadius: borderRadius.sm,
-                  fontSize: '12px',
-                  fontWeight: typography.semiBold,
-                  color: colors.white,
-                  textDecoration: 'none'
-                }}
-              >
-                + Create User
-              </Link>
-            </div>
           </header>
 
           {children}
