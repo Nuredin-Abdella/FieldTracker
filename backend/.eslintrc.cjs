@@ -1,3 +1,4 @@
+// Backend ESLint configuration
 module.exports = {
   root: true,
   env: {
