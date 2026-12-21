@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { FilePlus2, ListChecks, RefreshCw, ArrowRight, Download, X } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { usePWAInstall } from "../hooks/usePWAInstall";
+import { useTranslation } from "../hooks/useTranslation";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import { getDashboardPathForRole } from "../utils/roleHelpers";
 import "./LandingPage.css";
 
@@ -26,12 +28,12 @@ function LocationPinMark() {
   );
 }
 
-function TopographicSchematic() {
+function TopographicSchematic({ t }) {
   return (
     <div className="ft-schematic-frame">
       <div className="ft-schematic-topbar">
-        <span>FIELD SECTOR // 04-B</span>
-        <span>ROUTE LOG · OFFLINE</span>
+        <span>{t("landing.schematic.topLeft")}</span>
+        <span>{t("landing.schematic.topRight")}</span>
       </div>
 
       <div className="ft-schematic-canvas">
@@ -137,19 +139,19 @@ function TopographicSchematic() {
         {/* Overlaid sample report card */}
         <div className="ft-schematic-card">
           <div className="ft-schematic-card-top">
-            <span className="ft-sample-label">SAMPLE REPORT</span>
+            <span className="ft-sample-label">{t("landing.schematic.sampleLabel")}</span>
             <span className="ft-amber-badge">
               <span className="ft-amber-dot" aria-hidden="true" />
-              Saved offline
+              {t("landing.schematic.savedOffline")}
             </span>
           </div>
-          <div className="ft-schematic-card-title">Access road blocked</div>
-          <div className="ft-schematic-card-meta">Queued on device · Ready to sync</div>
+          <div className="ft-schematic-card-title">{t("landing.schematic.sampleTitle")}</div>
+          <div className="ft-schematic-card-meta">{t("landing.schematic.sampleMeta")}</div>
         </div>
       </div>
 
       <div className="ft-schematic-footer">
-        Illustrative schematic — not a live map feature
+        {t("landing.schematic.disclaimer")}
       </div>
     </div>
   );
@@ -183,54 +185,49 @@ function CompassGraphic() {
   );
 }
 
-const WORKFLOW_STEPS = [
+const WORKFLOW_STEP_KEYS = [
   {
     number: "01",
-    title: "Capture the issue",
-    description:
-      "Log a title, category, priority, description, and street address or GPS coordinates even when you have no internet connection.",
+    titleKey: "landing.workflow.step1.title",
+    descKey: "landing.workflow.step1.desc",
     Icon: FilePlus2,
   },
   {
     number: "02",
-    title: "Follow its status",
-    description:
-      "Check where each report stands as it moves from draft or submitted through assignment, in progress, and resolution.",
+    titleKey: "landing.workflow.step2.title",
+    descKey: "landing.workflow.step2.desc",
     Icon: ListChecks,
   },
   {
     number: "03",
-    title: "Sync when you reconnect",
-    description:
-      "Changes saved on your device queue safely offline and upload automatically when connectivity returns, or manually in the Sync Center.",
+    titleKey: "landing.workflow.step3.title",
+    descKey: "landing.workflow.step3.desc",
     Icon: RefreshCw,
   },
 ];
 
-const FAQ_ITEMS = [
+const FAQ_ITEM_KEYS = [
   {
     code: "Q01",
-    question: "Can I report an issue without internet?",
-    answer:
-      "Yes. Reports created or updated while offline are saved locally on your device so field teams can keep working without a signal and upload later.",
+    questionKey: "landing.faq.q1",
+    answerKey: "landing.faq.a1",
   },
   {
     code: "Q02",
-    question: "How do I add an issue location?",
-    answer:
-      "Type a street or site address directly in the report form, or capture your device’s GPS coordinates when location access is available.",
+    questionKey: "landing.faq.q2",
+    answerKey: "landing.faq.a2",
   },
   {
     code: "Q03",
-    question: "How can I tell whether a report has synced?",
-    answer:
-      "Each report shows its sync status badge, and the Sync Center lists any reports still waiting to upload alongside completed syncs.",
+    questionKey: "landing.faq.q3",
+    answerKey: "landing.faq.a3",
   },
 ];
 
 export default function LandingPage() {
   const { isAuthenticated, user } = useAuth();
   const { canInstall, isInstalled, promptInstall } = usePWAInstall();
+  const { t } = useTranslation();
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const appPath = isAuthenticated ? getDashboardPathForRole(user?.role) : "/login";
 
@@ -259,27 +256,28 @@ export default function LandingPage() {
             <ul className="ft-nav-links">
               <li>
                 <a href="#how-it-works" className="ft-nav-link">
-                  How it works
+                  {t("landing.nav.howItWorks")}
                 </a>
               </li>
               <li>
                 <a href="#offline-mode" className="ft-nav-link">
-                  Offline mode
+                  {t("landing.nav.offlineMode")}
                 </a>
               </li>
               <li>
                 <a href="#faq" className="ft-nav-link">
-                  FAQ
+                  {t("landing.nav.faq")}
                 </a>
               </li>
             </ul>
+            <LanguageSwitcher variant="compact" />
             <button
               type="button"
               onClick={handleInstallClick}
               className="ft-btn ft-btn-primary ft-btn-nav"
             >
               <Download size={15} aria-hidden="true" />
-              <span>Install app</span>
+              <span>{t("common.installApp")}</span>
             </button>
           </nav>
         </div>
@@ -289,12 +287,12 @@ export default function LandingPage() {
             <div className="ft-container ft-install-hint-inner">
               <span>
                 {isInstalled
-                  ? "FieldTracks is already installed on this device."
-                  : "To install FieldTracks, click the install icon in your browser’s address bar (or Share → Add to Home Screen on iOS)."}
+                  ? t("landing.installHint.alreadyInstalled")
+                  : t("landing.installHint.instructions")}
               </span>
               <div className="ft-install-hint-actions">
                 <Link to={appPath} className="ft-install-hint-link">
-                  Open app
+                  {t("common.openApp")}
                 </Link>
                 <button
                   type="button"
@@ -315,35 +313,34 @@ export default function LandingPage() {
         <section className="ft-hero">
           <div className="ft-container ft-hero-grid">
             <div className="ft-hero-copy">
-              <span className="ft-section-label">OFFLINE-FIRST ISSUE TRACKING</span>
+              <span className="ft-section-label">{t("landing.hero.label")}</span>
               <h1 className="ft-hero-title">
-                Work happens
-                <span className="ft-hero-title-accent">off the grid.</span>
+                {t("landing.hero.titleLine1")}
+                <span className="ft-hero-title-accent">{t("landing.hero.titleLine2")}</span>
               </h1>
               <p className="ft-hero-desc">
-                Report and track field issues wherever the work takes you. Keep going offline,
-                then sync when you’re back in range.
+                {t("landing.hero.desc")}
               </p>
               <div className="ft-hero-actions">
                 <Link to={appPath} className="ft-btn ft-btn-primary">
-                  <span>Open FieldTracks</span>
+                  <span>{t("landing.hero.ctaPrimary")}</span>
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <a href="#how-it-works" className="ft-btn ft-btn-outline">
-                  See how it works
+                  {t("landing.hero.ctaSecondary")}
                 </a>
               </div>
             </div>
 
-            <TopographicSchematic />
+            <TopographicSchematic t={t} />
           </div>
         </section>
 
         {/* 4. Capability Strip */}
         <section className="ft-strip" aria-label="Core capabilities">
           <div className="ft-container ft-strip-inner">
-            <span className="ft-section-label">BUILT FOR LOW-SIGNAL WORK</span>
-            <p className="ft-strip-list">Report offline · Track status · Sync later.</p>
+            <span className="ft-section-label">{t("landing.strip.label")}</span>
+            <p className="ft-strip-list">{t("landing.strip.list")}</p>
           </div>
         </section>
 
@@ -351,12 +348,12 @@ export default function LandingPage() {
         <section id="how-it-works" className="ft-workflow">
           <div className="ft-container">
             <div className="ft-section-header">
-              <span className="ft-section-label">WORKFLOW // 01–03</span>
-              <h2 className="ft-section-title">From first report to resolution.</h2>
+              <span className="ft-section-label">{t("landing.workflow.label")}</span>
+              <h2 className="ft-section-title">{t("landing.workflow.title")}</h2>
             </div>
 
             <div className="ft-workflow-grid">
-              {WORKFLOW_STEPS.map(({ number, title, description, Icon }) => (
+              {WORKFLOW_STEP_KEYS.map(({ number, titleKey, descKey, Icon }) => (
                 <article key={number} className="ft-workflow-card">
                   <div className="ft-workflow-card-head">
                     <span className="ft-step-num">{number}</span>
@@ -364,8 +361,8 @@ export default function LandingPage() {
                       <Icon size={19} strokeWidth={1.8} />
                     </span>
                   </div>
-                  <h3 className="ft-workflow-card-title">{title}</h3>
-                  <p className="ft-workflow-card-desc">{description}</p>
+                  <h3 className="ft-workflow-card-title">{t(titleKey)}</h3>
+                  <p className="ft-workflow-card-desc">{t(descKey)}</p>
                 </article>
               ))}
             </div>
@@ -376,51 +373,49 @@ export default function LandingPage() {
         <section id="offline-mode" className="ft-spotlight">
           <div className="ft-container ft-spotlight-grid">
             <div>
-              <span className="ft-section-label">OFFLINE MODE &amp; SYNC CENTER</span>
-              <h2 className="ft-spotlight-title">No signal? Keep working.</h2>
+              <span className="ft-section-label">{t("landing.spotlight.label")}</span>
+              <h2 className="ft-spotlight-title">{t("landing.spotlight.title")}</h2>
               <p className="ft-spotlight-desc">
-                While your device is offline, every new or updated report is saved locally on the
-                device. Open the Sync Center at any time to see what is waiting to upload and what
-                has already synced.
+                {t("landing.spotlight.desc")}
               </p>
               <p className="ft-spotlight-note">
                 <span className="ft-amber-dot" aria-hidden="true" />
-                Saved locally until your connection returns
+                {t("landing.spotlight.note")}
               </p>
             </div>
 
             <div className="ft-sync-panel" aria-label="Example Sync Center panel">
               <div className="ft-sync-panel-header">
-                <span className="ft-sync-panel-title">Sync Center</span>
-                <span className="ft-sync-panel-tag">Example preview</span>
+                <span className="ft-sync-panel-title">{t("landing.syncPanel.title")}</span>
+                <span className="ft-sync-panel-tag">{t("landing.syncPanel.tag")}</span>
               </div>
 
               <div className="ft-sync-list">
                 <div className="ft-sync-row">
                   <div>
-                    <div className="ft-sync-item-title">Culvert drainage washout</div>
-                    <div className="ft-sync-item-meta">Saved on device · Queued for upload</div>
+                    <div className="ft-sync-item-title">{t("landing.syncPanel.item1Title")}</div>
+                    <div className="ft-sync-item-meta">{t("landing.syncPanel.item1Meta")}</div>
                   </div>
                   <span className="ft-amber-badge">
                     <span className="ft-amber-dot" aria-hidden="true" />
-                    Waiting to sync
+                    {t("landing.syncPanel.item1Badge")}
                   </span>
                 </div>
 
                 <div className="ft-sync-row">
                   <div>
-                    <div className="ft-sync-item-title">North gate latch repair</div>
-                    <div className="ft-sync-item-meta">Uploaded to server · Up to date</div>
+                    <div className="ft-sync-item-title">{t("landing.syncPanel.item2Title")}</div>
+                    <div className="ft-sync-item-meta">{t("landing.syncPanel.item2Meta")}</div>
                   </div>
                   <span className="ft-synced-badge">
                     <span className="ft-synced-dot" aria-hidden="true" />
-                    Synced
+                    {t("landing.syncPanel.item2Badge")}
                   </span>
                 </div>
               </div>
 
               <div className="ft-sync-panel-footer">
-                1 pending upload · Uploads automatically when back online
+                {t("landing.syncPanel.footer")}
               </div>
             </div>
           </div>
@@ -430,16 +425,16 @@ export default function LandingPage() {
         <section id="faq" className="ft-faq">
           <div className="ft-container">
             <div className="ft-section-header">
-              <span className="ft-section-label">REFERENCE NOTES</span>
-              <h2 className="ft-section-title">Field questions.</h2>
+              <span className="ft-section-label">{t("landing.faq.label")}</span>
+              <h2 className="ft-section-title">{t("landing.faq.title")}</h2>
             </div>
 
             <div className="ft-faq-list">
-              {FAQ_ITEMS.map(({ code, question, answer }) => (
+              {FAQ_ITEM_KEYS.map(({ code, questionKey, answerKey }) => (
                 <article key={code} className="ft-faq-item">
                   <span className="ft-section-label">{code}</span>
-                  <h3 className="ft-faq-q">{question}</h3>
-                  <p className="ft-faq-a">{answer}</p>
+                  <h3 className="ft-faq-q">{t(questionKey)}</h3>
+                  <p className="ft-faq-a">{t(answerKey)}</p>
                 </article>
               ))}
             </div>
@@ -450,11 +445,11 @@ export default function LandingPage() {
         <section className="ft-closing">
           <div className="ft-container ft-closing-inner">
             <div className="ft-closing-copy">
-              <span className="ft-section-label">READY FOR THE FIELD</span>
-              <h2 className="ft-closing-title">Take FieldTracks with you.</h2>
+              <span className="ft-section-label">{t("landing.closing.label")}</span>
+              <h2 className="ft-closing-title">{t("landing.closing.title")}</h2>
               <div className="ft-closing-actions">
                 <Link to={appPath} className="ft-btn ft-btn-dark">
-                  <span>Open FieldTracks</span>
+                  <span>{t("landing.hero.ctaPrimary")}</span>
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
@@ -473,23 +468,23 @@ export default function LandingPage() {
               <LocationPinMark />
               <span>FieldTracks</span>
             </Link>
-            <p className="ft-footer-tagline">Offline field issue tracking</p>
+            <p className="ft-footer-tagline">{t("landing.footer.tagline")}</p>
           </div>
 
           <ul className="ft-footer-links">
             <li>
               <a href="#how-it-works" className="ft-footer-link">
-                How it works
+                {t("landing.nav.howItWorks")}
               </a>
             </li>
             <li>
               <a href="#offline-mode" className="ft-footer-link">
-                Offline mode
+                {t("landing.nav.offlineMode")}
               </a>
             </li>
             <li>
               <a href="#faq" className="ft-footer-link">
-                FAQ
+                {t("landing.nav.faq")}
               </a>
             </li>
           </ul>

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
+import { useTranslation } from '../hooks/useTranslation';
 import OfflineContext from '../context/OfflineContext';
 import { reportAPI } from '../services/api';
 import { formatStatusForDisplay, getStatusColor, getStatusBackgroundColor } from '../utils/statusHelpers';
@@ -11,6 +12,7 @@ import { FileText, TrendingUp, Clock, CheckCircle } from 'lucide-react';
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { t, language } = useTranslation();
   const offlineContext = useContext(OfflineContext);
   const isOnline = offlineContext?.isOnline !== false;
   const persistenceLayer = offlineContext?.persistenceLayer;
@@ -90,7 +92,7 @@ export default function DashboardPage() {
     return (
       <Layout>
         <div style={{ padding: '48px', textAlign: 'center', color: colors.mutedSecondary }}>
-          Loading...
+          {t('common.loading')}
         </div>
       </Layout>
     );
@@ -103,12 +105,12 @@ export default function DashboardPage() {
       <div className="responsive-page-header">
         <div>
           <h1 className="responsive-page-title" style={{ marginBottom: '4px' }}>
-            {isCoordinator ? 'Coordinator Dashboard' : 'Field Worker Dashboard'}
+            {isCoordinator ? t('dashboard.coordinatorTitle') : t('dashboard.workerTitle')}
           </h1>
           <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
             {isCoordinator
-              ? 'Monitor incoming field reports, assign workers, and manage resolution workflow'
-              : 'Create field reports online or offline and track synchronization progress'}
+              ? t('dashboard.coordinatorSubtitle')
+              : t('dashboard.workerSubtitle')}
           </p>
         </div>
         {isCoordinator ? (
@@ -124,7 +126,7 @@ export default function DashboardPage() {
               fontWeight: typography.semiBold
             }}
           >
-            Review All Reports
+            {t('dashboard.reviewAllReports')}
           </Link>
         ) : (
           <Link
@@ -139,7 +141,7 @@ export default function DashboardPage() {
               fontWeight: typography.semiBold
             }}
           >
-            + Report Issue
+            {t('dashboard.reportIssueBtn')}
           </Link>
         )}
       </div>
@@ -170,7 +172,7 @@ export default function DashboardPage() {
         <div style={{ ...components.card, padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
             <span style={{ fontSize: typography.metadata, color: colors.mutedSecondary, fontWeight: typography.medium }}>
-              Total issues
+              {t('dashboard.totalIssues')}
             </span>
             <FileText size={18} strokeWidth={1.5} color={colors.primaryGreen} />
           </div>
@@ -178,14 +180,14 @@ export default function DashboardPage() {
             {stats.total}
           </div>
           <div style={{ fontSize: typography.supporting, color: colors.mutedSecondary, marginTop: '4px' }}>
-            {stats.draft} draft(s)
+            {t('dashboard.draftCount', { count: stats.draft })}
           </div>
         </div>
 
         <div style={{ ...components.card, padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
             <span style={{ fontSize: typography.metadata, color: colors.mutedSecondary, fontWeight: typography.medium }}>
-              Submitted / Assigned
+              {t('dashboard.submittedAssigned')}
             </span>
             <TrendingUp size={18} strokeWidth={1.5} color={colors.activityAmber} />
           </div>
@@ -193,14 +195,14 @@ export default function DashboardPage() {
             {stats.submitted + stats.assigned}
           </div>
           <div style={{ fontSize: typography.supporting, color: colors.mutedSecondary, marginTop: '4px' }}>
-            Need attention
+            {t('dashboard.needAttention')}
           </div>
         </div>
 
         <div style={{ ...components.card, padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
             <span style={{ fontSize: typography.metadata, color: colors.mutedSecondary, fontWeight: typography.medium }}>
-              In progress
+              {t('dashboard.inProgress')}
             </span>
             <Clock size={18} strokeWidth={1.5} color={colors.activityBlue} />
           </div>
@@ -208,14 +210,14 @@ export default function DashboardPage() {
             {stats.inProgress}
           </div>
           <div style={{ fontSize: typography.supporting, color: colors.mutedSecondary, marginTop: '4px' }}>
-            Being worked on
+            {t('status.in_progress')}
           </div>
         </div>
 
         <div style={{ ...components.card, padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
             <span style={{ fontSize: typography.metadata, color: colors.mutedSecondary, fontWeight: typography.medium }}>
-              Resolved
+              {t('dashboard.resolved')}
             </span>
             <CheckCircle size={18} strokeWidth={1.5} color={colors.primaryGreen} />
           </div>
@@ -223,19 +225,19 @@ export default function DashboardPage() {
             {stats.resolved}
           </div>
           <div style={{ fontSize: typography.supporting, color: colors.mutedSecondary, marginTop: '4px' }}>
-            {stats.rejected} rejected
+            {stats.rejected} {t('status.rejected')}
           </div>
         </div>
       </div>
 
       <div style={components.card}>
         <h2 style={{ fontSize: typography.cardHeading, fontWeight: typography.semiBold, color: colors.mainDark, marginBottom: '16px' }}>
-          Recent issues
+          {t('dashboard.recentReports')}
         </h2>
 
         {recentReports.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '48px', color: colors.mutedSecondary, fontSize: typography.bodyText }}>
-            No issues yet
+            {t('dashboard.noReportsYet')}
           </div>
         ) : (
           <div>
@@ -277,7 +279,7 @@ export default function DashboardPage() {
                         textTransform: 'capitalize'
                       }}
                     >
-                      {report.priority}
+                      {t(`priority.${report.priority}`)}
                     </div>
                   )}
 
@@ -291,7 +293,7 @@ export default function DashboardPage() {
                       fontWeight: typography.semiBold
                     }}
                   >
-                    {formatStatusForDisplay(report.status)}
+                    {formatStatusForDisplay(report.status, language)}
                   </div>
 
                   <SyncStatusBadge syncStatus={report.syncStatus || 'synchronized'} />

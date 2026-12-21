@@ -14,11 +14,13 @@ import {
   Shield
 } from 'lucide-react';
 import { adminAPI } from '../../services/api';
+import { useTranslation } from '../../hooks/useTranslation';
 import { RoleBadge, AccountStatusBadge } from '../../components/RoleAndStatusBadges';
 import { colors, typography, components, spacing, borderRadius } from '../../theme/designSystem';
 import { getStatusColor, getStatusBackgroundColor, formatStatusForDisplay } from '../../utils/statusHelpers';
 
 export default function AdminDashboardPage() {
+  const { t, language } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionNotice, setActionNotice] = useState('');
@@ -96,7 +98,7 @@ export default function AdminDashboardPage() {
     return (
       <AdminLayout>
         <div style={{ padding: '48px', textAlign: 'center', color: colors.mutedSecondary }}>
-          Loading administrator overview...
+          {t('common.loading')}
         </div>
       </AdminLayout>
     );
@@ -107,10 +109,10 @@ export default function AdminDashboardPage() {
       <div className="responsive-page-header" style={{ alignItems: 'flex-start' }}>
         <div>
           <h1 className="responsive-page-title" style={{ marginBottom: '6px' }}>
-            Administrator Overview
+            {t('admin.dashboardTitle')}
           </h1>
           <p style={{ fontSize: typography.bodyText, color: colors.mutedSecondary }}>
-            Real-time user management, registration approvals, reports, and synchronization health
+            {t('admin.dashboardSubtitle')}
           </p>
         </div>
         <button
@@ -126,7 +128,7 @@ export default function AdminDashboardPage() {
             cursor: 'pointer'
           }}
         >
-          Refresh Data
+          {t('common.refreshData')}
         </button>
       </div>
 
@@ -145,14 +147,14 @@ export default function AdminDashboardPage() {
       {/* Quick Actions */}
       <div style={{ ...components.card, marginBottom: '24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
         <div style={{ fontSize: typography.cardHeading, fontWeight: typography.semiBold, color: colors.mainDark }}>
-          Quick Actions
+          {t('admin.quickActions')}
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
           <Link to="/admin/users/create?role=coordinator" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', background: '#DBEAFE', color: '#1D4ED8', borderRadius: borderRadius.sm, textDecoration: 'none', fontSize: '12px', fontWeight: typography.semiBold }}>
-            <PlusCircle size={15} /> Create Coordinator
+            <PlusCircle size={15} /> {t('admin.createCoordinator')}
           </Link>
           <Link to="/admin/users/create?role=field_worker" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', background: '#DCFCE7', color: '#15803D', borderRadius: borderRadius.sm, textDecoration: 'none', fontSize: '12px', fontWeight: typography.semiBold }}>
-            <PlusCircle size={15} /> Create Field Worker
+            <PlusCircle size={15} /> {t('admin.createFieldWorker')}
           </Link>
         </div>
       </div>
@@ -161,7 +163,7 @@ export default function AdminDashboardPage() {
       <div className="admin-kpi-grid">
         <div style={{ ...components.card, background: `linear-gradient(135deg, ${colors.sidebarBackground} 0%, ${colors.primaryGreen} 100%)`, color: colors.white, border: 'none' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-            <span style={{ fontSize: '12px', opacity: 0.9 }}>Total Users</span>
+            <span style={{ fontSize: '12px', opacity: 0.9 }}>{t('admin.totalUsers')}</span>
             <Users size={20} />
           </div>
           <div style={{ fontSize: '32px', fontWeight: typography.bold }}>{stats.users.total}</div>
@@ -172,7 +174,7 @@ export default function AdminDashboardPage() {
 
         <div style={components.card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-            <span style={{ fontSize: '12px', color: colors.mutedSecondary }}>Pending Registrations</span>
+            <span style={{ fontSize: '12px', color: colors.mutedSecondary }}>{t('admin.pendingRegistrations')}</span>
             <UserCheck size={20} color="#B45309" />
           </div>
           <div style={{ fontSize: '32px', fontWeight: typography.bold, color: colors.mainDark }}>{stats.users.pending}</div>
@@ -183,7 +185,7 @@ export default function AdminDashboardPage() {
 
         <div style={components.card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-            <span style={{ fontSize: '12px', color: colors.mutedSecondary }}>Total Field Reports</span>
+            <span style={{ fontSize: '12px', color: colors.mutedSecondary }}>{t('admin.totalFieldReports')}</span>
             <FileText size={20} color={colors.primaryGreen} />
           </div>
           <div style={{ fontSize: '32px', fontWeight: typography.bold, color: colors.mainDark }}>{stats.reports.total}</div>
@@ -194,7 +196,7 @@ export default function AdminDashboardPage() {
 
         <div style={components.card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-            <span style={{ fontSize: '12px', color: colors.mutedSecondary }}>Sync Operations</span>
+            <span style={{ fontSize: '12px', color: colors.mutedSecondary }}>{t('admin.syncOperations')}</span>
             <RefreshCw size={20} color={colors.activityBlue} />
           </div>
           <div style={{ fontSize: '32px', fontWeight: typography.bold, color: colors.mainDark }}>{stats.sync.successfulOperations}</div>
@@ -397,7 +399,7 @@ export default function AdminDashboardPage() {
                     </div>
                   </div>
                   <span style={{ padding: '4px 10px', borderRadius: borderRadius.pill, fontSize: '11px', fontWeight: typography.semiBold, background: getStatusBackgroundColor(rep.status), color: getStatusColor(rep.status) }}>
-                    {formatStatusForDisplay(rep.status)}
+                    {formatStatusForDisplay(rep.status, language)}
                   </span>
                 </Link>
               ))}

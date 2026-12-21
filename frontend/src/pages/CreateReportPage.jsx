@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { MapPin, AlertCircle, Save, Send } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
+import { useTranslation } from '../hooks/useTranslation';
 import { useOfflineContext } from '../context/OfflineContext';
 import DraftAutoSaveIndicator from '../components/offline/DraftAutoSaveIndicator';
 import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
@@ -10,6 +11,7 @@ import { getCategoryOptions } from '../utils/categoryHelpers';
 
 export default function CreateReportPage() {
   const { user } = useAuth();
+  const { t, language } = useTranslation();
   const { isOnline, createReport } = useOfflineContext();
   const navigate = useNavigate();
 
@@ -141,17 +143,17 @@ export default function CreateReportPage() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const categoryOptions = getCategoryOptions();
+  const categoryOptions = getCategoryOptions(language);
 
   return (
     <Layout>
       <div className="responsive-page-header" style={{ alignItems: 'flex-start' }}>
         <div>
           <h1 className="responsive-page-title" style={{ marginBottom: '8px' }}>
-            Report new issue
+            {t('createReport.title')}
           </h1>
           <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
-            Provide details about the field infrastructure issue
+            {t('createReport.subtitle')}
           </p>
         </div>
         <DraftAutoSaveIndicator lastSaveTime={lastDraftSave} position="inline" />
@@ -209,7 +211,7 @@ export default function CreateReportPage() {
                 marginBottom: '8px'
               }}
             >
-              Issue title * (10-200 chars)
+              {t('createReport.issueTitle')}
             </label>
             <input
               type="text"
@@ -242,7 +244,7 @@ export default function CreateReportPage() {
                 marginBottom: '8px'
               }}
             >
-              Category *
+              {t('createReport.category')}
             </label>
             <select
               name="category"
@@ -262,10 +264,10 @@ export default function CreateReportPage() {
                 cursor: 'pointer'
               }}
             >
-              <option value="">Select a category...</option>
+              <option value="">{t('createReport.selectCategory')}</option>
               {categoryOptions.map((cat) => (
                 <option key={cat.value} value={cat.value}>
-                  {cat.icon} {cat.label}
+                  {cat.label}
                 </option>
               ))}
             </select>
@@ -281,7 +283,7 @@ export default function CreateReportPage() {
                 marginBottom: '8px'
               }}
             >
-              Description * (20-2000 chars)
+              {t('createReport.description')}
             </label>
             <textarea
               name="description"
@@ -314,7 +316,7 @@ export default function CreateReportPage() {
                 marginBottom: '8px'
               }}
             >
-              Priority
+              {t('createReport.priority')}
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: spacing.md }}>
               {['low', 'medium', 'high', 'critical'].map((priority) => (
@@ -344,7 +346,7 @@ export default function CreateReportPage() {
                     onChange={handleChange}
                     style={{ display: 'none' }}
                   />
-                  {priority}
+                  {t(`priority.${priority}`)}
                 </label>
               ))}
             </div>
@@ -360,7 +362,7 @@ export default function CreateReportPage() {
                 marginBottom: '8px'
               }}
             >
-              Location / Address *
+              {t('createReport.location')}
             </label>
             <input
               type="text"
@@ -469,7 +471,7 @@ export default function CreateReportPage() {
             }}
           >
             <Save size={16} />
-            <span>Save as Draft</span>
+            <span>{t('createReport.saveDraft')}</span>
           </button>
 
           <button
@@ -492,7 +494,7 @@ export default function CreateReportPage() {
             }}
           >
             <Send size={16} />
-            <span>{submitting ? 'Saving...' : 'Submit Report'}</span>
+            <span>{submitting ? t('createReport.submitting') : t('createReport.submitReport')}</span>
           </button>
         </div>
       </form>

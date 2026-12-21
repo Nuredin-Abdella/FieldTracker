@@ -1,12 +1,14 @@
 import React from 'react';
 import { getCategoryColor, getCategoryBackgroundColor, getCategoryIcon, formatCategoryForDisplay } from '../utils/categoryHelpers';
+import { useTranslation } from '../hooks/useTranslation';
 import { typography, borderRadius, spacing } from '../theme/designSystem';
 
 export const CategoryBadge = ({ category, showIcon = true, size = 'default' }) => {
+  const { language } = useTranslation();
   const color = getCategoryColor(category);
   const bgColor = getCategoryBackgroundColor(category);
   const icon = getCategoryIcon(category);
-  const label = formatCategoryForDisplay(category);
+  const label = formatCategoryForDisplay(category, language);
 
   const sizeConfig = {
     small: {

@@ -17,14 +17,17 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { useTranslation } from '../hooks/useTranslation';
 import OfflineContext from '../context/OfflineContext';
 import OfflineWarningBanner from './offline/OfflineWarningBanner';
 import StatusIndicator from './offline/StatusIndicator';
+import LanguageSwitcher from './LanguageSwitcher';
 import { colors, typography } from '../theme/designSystem';
 
 export const Layout = ({ children }) => {
   const { user, logout } = useAuth();
   const { canInstall, promptInstall } = usePWAInstall();
+  const { t } = useTranslation();
   const context = useContext(OfflineContext);
   const isOnline = context?.isOnline !== false;
   const pendingOperations = context?.pendingOperations || 0;
@@ -43,19 +46,19 @@ export const Layout = ({ children }) => {
 
   const navigationItems = isCoordinator
     ? [
-        { label: 'Overview', path: overviewPath, icon: Grid },
-        { label: 'All Reports', path: '/reports/all', icon: FileText },
-        { label: 'Sync Center', path: '/sync', icon: RefreshCw, badge: pendingOperations },
-        { label: 'Activity', path: '/activity', icon: History },
-        { label: 'Profile', path: '/profile', icon: User }
+        { label: t('layout.overview'), path: overviewPath, icon: Grid },
+        { label: t('layout.allReports'), path: '/reports/all', icon: FileText },
+        { label: t('layout.syncCenter'), path: '/sync', icon: RefreshCw, badge: pendingOperations },
+        { label: t('layout.activity'), path: '/activity', icon: History },
+        { label: t('layout.profile'), path: '/profile', icon: User }
       ]
     : [
-        { label: 'Overview', path: overviewPath, icon: Grid },
-        { label: 'My Reports', path: '/reports/my', icon: List },
-        { label: 'Report Issue', path: '/reports/create', icon: PlusCircle },
-        { label: 'Sync Center', path: '/sync', icon: RefreshCw, badge: pendingOperations },
-        { label: 'Activity', path: '/activity', icon: History },
-        { label: 'Profile', path: '/profile', icon: User }
+        { label: t('layout.overview'), path: overviewPath, icon: Grid },
+        { label: t('layout.myReports'), path: '/reports/my', icon: List },
+        { label: t('layout.reportIssue'), path: '/reports/create', icon: PlusCircle },
+        { label: t('layout.syncCenter'), path: '/sync', icon: RefreshCw, badge: pendingOperations },
+        { label: t('layout.activity'), path: '/activity', icon: History },
+        { label: t('layout.profile'), path: '/profile', icon: User }
       ];
 
   const handleLogout = () => {
@@ -65,16 +68,16 @@ export const Layout = ({ children }) => {
 
   const getPageLabel = () => {
     if (location.pathname === '/worker/dashboard' || location.pathname === '/coordinator/dashboard' || location.pathname === '/dashboard') {
-      return isCoordinator ? 'Coordinator Overview' : 'Field Worker Overview';
+      return isCoordinator ? t('layout.coordinatorOverview') : t('layout.workerOverview');
     }
-    if (location.pathname === '/reports/create') return 'New Report';
-    if (location.pathname === '/reports/my' || location.pathname === '/reports') return 'My Reports';
-    if (location.pathname === '/reports/all') return 'All Reports';
-    if (location.pathname === '/sync') return 'Sync Center';
-    if (location.pathname === '/activity') return 'Activity History';
-    if (location.pathname === '/profile') return 'Profile';
-    if (location.pathname.startsWith('/reports/')) return 'Report Details';
-    return 'Workspace';
+    if (location.pathname === '/reports/create') return t('layout.newReport');
+    if (location.pathname === '/reports/my' || location.pathname === '/reports') return t('layout.myReports');
+    if (location.pathname === '/reports/all') return t('layout.allReports');
+    if (location.pathname === '/sync') return t('layout.syncCenter');
+    if (location.pathname === '/activity') return t('layout.activityHistory');
+    if (location.pathname === '/profile') return t('layout.profile');
+    if (location.pathname.startsWith('/reports/')) return t('layout.reportDetails');
+    return t('layout.workspace');
   };
 
   return (
@@ -238,13 +241,13 @@ export const Layout = ({ children }) => {
                 }}
               />
               <span style={{ color: colors.white, fontSize: '12px', fontWeight: typography.semiBold }}>
-                {isOnline ? 'Online' : 'Offline mode'}
+                {isOnline ? t('common.online') : t('common.offlineMode')}
               </span>
             </div>
             <div style={{ fontSize: '10px', color: colors.sidebarSecondary }}>
               {pendingOperations > 0
-                ? `${pendingOperations} change(s) pending sync`
-                : 'Changes save on this device'}
+                ? t('layout.changesPending', { count: pendingOperations })
+                : t('layout.changesSavedLocally')}
             </div>
           </div>
 
@@ -268,7 +271,7 @@ export const Layout = ({ children }) => {
               }}
             >
               <Download size={16} />
-              <span>Install App</span>
+              <span>{t('common.installApp')}</span>
             </button>
           )}
 
@@ -290,7 +293,7 @@ export const Layout = ({ children }) => {
             }}
           >
             <LogOut size={16} />
-            <span>Sign out</span>
+            <span>{t('common.signOut')}</span>
           </button>
         </div>
       </aside>
@@ -320,15 +323,16 @@ export const Layout = ({ children }) => {
               >
                 <Menu size={18} color={colors.mainDark} />
               </button>
-              <span style={{ color: colors.mutedSecondary }}>Operations</span>
+              <span style={{ color: colors.mutedSecondary }}>{t('layout.workspace')}</span>
               <span style={{ color: colors.subtleBorder }}>/</span>
               <span style={{ color: colors.mainDark, fontWeight: typography.semiBold }}>
                 {getPageLabel()}
               </span>
             </div>
 
-            {/* Right: Network Indicator + Sync Pill + Action */}
+            {/* Right: Language Switcher + Network Indicator + Sync Pill */}
             <div className="workspace-topbar-actions">
+              <LanguageSwitcher />
               <StatusIndicator />
               <button
                 onClick={() => {
@@ -355,21 +359,21 @@ export const Layout = ({ children }) => {
                   <>
                     <RefreshCw size={14} color={colors.activityBlue} />
                     <span style={{ color: colors.activityBlue, fontWeight: typography.semiBold }}>
-                      Synchronizing...
+                      {t('sync.synchronizing')}
                     </span>
                   </>
                 ) : pendingOperations > 0 ? (
                   <>
                     <Clock size={14} color={colors.activityAmber} />
                     <span style={{ color: '#92400E', fontWeight: typography.semiBold }}>
-                      {pendingOperations} Pending
+                      {t('layout.pendingPill', { count: pendingOperations })}
                     </span>
                   </>
                 ) : (
                   <>
                     <CheckCircle size={14} color={colors.primaryGreen} />
                     <span style={{ color: colors.primaryGreen, fontWeight: typography.semiBold }}>
-                      Synchronized
+                      {t('syncStatus.synchronized')}
                     </span>
                   </>
                 )}

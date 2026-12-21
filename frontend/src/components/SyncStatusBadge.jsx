@@ -1,82 +1,84 @@
 import React from 'react';
 import { Clock, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
+import { useTranslation } from '../hooks/useTranslation';
 import { colors, typography, borderRadius, spacing } from '../theme/designSystem';
 
 export const SyncStatusBadge = ({ syncStatus, onRetry, showRetryButton = false }) => {
+  const { t } = useTranslation();
   const getSyncStatusConfig = (status) => {
     const configs = {
       queued: {
-        label: 'Queued',
+        label: t('syncStatus.queued'),
         color: colors.activityAmber,
         bgColor: '#FEF3C7',
         icon: Clock,
         description: 'Queued locally for synchronization'
       },
       pending_initial_sync: {
-        label: 'Pending',
+        label: t('syncStatus.pending_initial_sync'),
         color: colors.activityAmber,
         bgColor: '#FEF3C7',
         icon: Clock,
         description: 'Waiting to sync'
       },
       pending_sync: {
-        label: 'Pending',
+        label: t('syncStatus.pending_sync'),
         color: colors.activityAmber,
         bgColor: '#FEF3C7',
         icon: Clock,
         description: 'Changes pending sync'
       },
       pending_retry: {
-        label: 'Pending Retry',
+        label: t('syncStatus.pending_retry'),
         color: colors.activityAmber,
         bgColor: '#FEF3C7',
         icon: RefreshCw,
         description: 'Scheduled for automatic retry'
       },
       synchronizing: {
-        label: 'Synchronizing',
+        label: t('syncStatus.synchronizing'),
         color: colors.activityBlue,
         bgColor: '#EFF6FF',
         icon: RefreshCw,
         description: 'Synchronizing with server'
       },
       in_sync: {
-        label: 'Synchronizing',
+        label: t('syncStatus.in_sync'),
         color: colors.activityBlue,
         bgColor: '#EFF6FF',
         icon: RefreshCw,
         description: 'Syncing now'
       },
       synchronized: {
-        label: 'Synchronized',
+        label: t('syncStatus.synchronized'),
         color: colors.primaryGreen,
         bgColor: '#D1FAE5',
         icon: CheckCircle,
         description: 'Synchronized with server'
       },
       synced: {
-        label: 'Synchronized',
+        label: t('syncStatus.synced'),
         color: colors.primaryGreen,
         bgColor: '#D1FAE5',
         icon: CheckCircle,
         description: 'Synced with server'
       },
       failed: {
-        label: 'Failed',
+        label: t('syncStatus.failed'),
         color: colors.priorityText,
         bgColor: colors.priorityBackground,
         icon: AlertCircle,
         description: 'Sync failed - tap to retry'
       },
       conflict: {
-        label: 'Conflict',
+        label: t('syncStatus.conflict'),
         color: colors.priorityText,
         bgColor: colors.priorityBackground,
         icon: AlertCircle,
         description: 'Version conflict detected'
       },
       conflicted: {
-        label: 'Conflict',
+        label: t('syncStatus.conflicted'),
         color: colors.priorityText,
         bgColor: colors.priorityBackground,
         icon: AlertCircle,

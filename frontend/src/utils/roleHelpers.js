@@ -28,16 +28,18 @@ export function getDashboardPathForRole(role) {
   }
 }
 
-export function formatRoleLabel(role) {
+import { translate } from '../i18n';
+
+export function formatRoleLabel(role, lang = 'en') {
   switch (role) {
     case ROLES.ADMIN:
-      return 'Administrator';
+      return translate(lang, 'role.admin');
     case ROLES.COORDINATOR:
-      return 'Coordinator';
+      return translate(lang, 'role.coordinator');
     case ROLES.FIELD_WORKER:
-      return 'Field Worker';
+      return translate(lang, 'role.field_worker');
     default:
-      return role || 'Unknown';
+      return role || translate(lang, 'role.unknown');
   }
 }
 
@@ -53,18 +55,18 @@ export function getRoleBadgeColors(role) {
   }
 }
 
-export function formatAccountStatusLabel(status) {
+export function formatAccountStatusLabel(status, lang = 'en') {
   switch (status) {
     case ACCOUNT_STATUSES.PENDING:
-      return 'Pending';
+      return translate(lang, 'accountStatus.pending');
     case ACCOUNT_STATUSES.ACTIVE:
-      return 'Active';
+      return translate(lang, 'accountStatus.active');
     case ACCOUNT_STATUSES.REJECTED:
-      return 'Rejected';
+      return translate(lang, 'accountStatus.rejected');
     case ACCOUNT_STATUSES.SUSPENDED:
-      return 'Suspended';
+      return translate(lang, 'accountStatus.suspended');
     default:
-      return status || 'Active';
+      return status || translate(lang, 'accountStatus.active');
   }
 }
 

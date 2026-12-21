@@ -3,10 +3,13 @@ import { Link, Navigate } from "react-router-dom";
 import { Mail, Lock, User, Phone, AlertCircle, Loader, CheckCircle, Info, ArrowLeft } from "lucide-react";
 import { authAPI } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
+import { useTranslation } from "../hooks/useTranslation";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import { getDashboardPathForRole } from "../utils/roleHelpers";
 import { colors, typography, spacing, borderRadius } from "../theme/designSystem";
 
 export default function RegisterPage() {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -132,7 +135,7 @@ export default function RegisterPage() {
           maxWidth: "500px",
         }}
       >
-        <div style={{ marginBottom: "18px" }}>
+        <div style={{ marginBottom: "18px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
           <Link
             to="/"
             style={{
@@ -146,8 +149,9 @@ export default function RegisterPage() {
             }}
           >
             <ArrowLeft size={15} />
-            <span>Back to site</span>
+            <span>{t("common.backToSite")}</span>
           </Link>
+          <LanguageSwitcher variant="compact" />
         </div>
 
         <div style={{ textAlign: "center", marginBottom: "24px" }}>
@@ -181,7 +185,7 @@ export default function RegisterPage() {
               margin: "0 0 8px 0",
             }}
           >
-            Field Worker Registration
+            {t("auth.registerTitle")}
           </h1>
           <p
             style={{
@@ -190,7 +194,7 @@ export default function RegisterPage() {
               margin: 0,
             }}
           >
-            Register for a FieldTracks Field Worker account
+            {t("auth.registerSubtitle")}
           </p>
         </div>
 
@@ -256,7 +260,7 @@ export default function RegisterPage() {
                 marginBottom: "8px",
               }}
             >
-              Registration Pending Approval
+              {t("auth.pendingApprovalTitle")}
             </h2>
             <p
               style={{
@@ -266,9 +270,7 @@ export default function RegisterPage() {
                 marginBottom: "18px",
               }}
             >
-              Your Field Worker account for <strong>{submittedEmail}</strong> has been created
-              with <strong>Pending</strong> status. An Administrator must review and approve your
-              request before you can log in.
+              {t("auth.pendingApprovalDesc")}
             </p>
             <Link
               to="/login"
@@ -286,7 +288,7 @@ export default function RegisterPage() {
                 fontWeight: typography.semiBold,
               }}
             >
-              Return to Sign In
+              {t("auth.goToSignIn")}
             </Link>
           </div>
         ) : (
@@ -302,7 +304,7 @@ export default function RegisterPage() {
                   marginBottom: "8px",
                 }}
               >
-                Full Name *
+                {t("auth.fullName")}
               </label>
               <div style={inputWrapperStyle}>
                 <User size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
@@ -330,7 +332,7 @@ export default function RegisterPage() {
                   marginBottom: "8px",
                 }}
               >
-                Email Address *
+                {t("auth.emailAddress")}
               </label>
               <div style={inputWrapperStyle}>
                 <Mail size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
@@ -358,7 +360,7 @@ export default function RegisterPage() {
                   marginBottom: "8px",
                 }}
               >
-                Phone Number (Optional)
+                {t("auth.phoneOptional")}
               </label>
               <div style={inputWrapperStyle}>
                 <Phone size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
@@ -385,7 +387,7 @@ export default function RegisterPage() {
                   marginBottom: "8px",
                 }}
               >
-                Password *
+                {t("auth.passwordRequired")}
               </label>
               <div style={inputWrapperStyle}>
                 <Lock size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
@@ -413,7 +415,7 @@ export default function RegisterPage() {
                   marginBottom: "8px",
                 }}
               >
-                Confirm Password *
+                {t("auth.confirmPassword")}
               </label>
               <div style={inputWrapperStyle}>
                 <Lock size={18} strokeWidth={1.5} color={colors.mutedSecondary} />
@@ -453,10 +455,10 @@ export default function RegisterPage() {
               {loading ? (
                 <>
                   <Loader size={18} style={{ animation: "spin 1s linear infinite" }} />
-                  <span>Submitting registration...</span>
+                  <span>{t("auth.submittingRegistration")}</span>
                 </>
               ) : (
-                "Submit Registration"
+                t("auth.submitRegistration")
               )}
             </button>
           </form>
@@ -471,7 +473,7 @@ export default function RegisterPage() {
           }}
         >
           <span style={{ fontSize: typography.bodyText, color: colors.mutedSecondary }}>
-            Already have an approved account?{" "}
+            {t("auth.alreadyHaveAccount")}{" "}
             <Link
               to="/login"
               style={{
@@ -480,7 +482,7 @@ export default function RegisterPage() {
                 textDecoration: "none",
               }}
             >
-              Sign in here
+              {t("auth.signInHere")}
             </Link>
           </span>
         </div>

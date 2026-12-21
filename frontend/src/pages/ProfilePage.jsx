@@ -3,18 +3,20 @@ import { Link } from 'react-router-dom';
 import { User as UserIcon, Mail, Calendar, Shield, Phone, Key } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../hooks/useAuth';
+import { useTranslation } from '../hooks/useTranslation';
 import { formatRoleLabel } from '../utils/roleHelpers';
 import { RoleBadge, AccountStatusBadge } from '../components/RoleAndStatusBadges';
 import { colors, borderRadius, typography } from '../theme/designSystem';
 
 export default function ProfilePage() {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   if (!user) {
     return (
       <Layout>
         <div style={{ padding: '24px', textAlign: 'center' }}>
-          <p>Loading profile...</p>
+          <p>{t('common.loading')}</p>
         </div>
       </Layout>
     );
@@ -26,7 +28,7 @@ export default function ProfilePage() {
         <div className="responsive-page-header" style={{ marginBottom: '24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <UserIcon size={28} color={colors.primaryGreen} />
-            <h1 className="responsive-page-title" style={{ margin: 0 }}>Profile</h1>
+            <h1 className="responsive-page-title" style={{ margin: 0 }}>{t('profile.title')}</h1>
           </div>
           <Link
             to="/change-password"

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FileText, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
+import { useTranslation } from '../hooks/useTranslation';
 import { reportAPI } from '../services/api';
 import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
 import { getStatusColor, getStatusBackgroundColor, formatStatusForDisplay } from '../utils/statusHelpers';
@@ -10,6 +11,7 @@ import { CategoryBadge } from '../components/CategoryBadge';
 import { SyncStatusBadge } from '../components/SyncStatusBadge';
 
 export default function AllReportsPage() {
+  const { t, language } = useTranslation();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -55,17 +57,17 @@ export default function AllReportsPage() {
     return matchesSearch && matchesLocation && matchesStatus && matchesCategory && matchesPriority;
   });
 
-  const categoryOptions = getCategoryOptions();
+  const categoryOptions = getCategoryOptions(language);
 
   return (
     <Layout>
       <div className="responsive-page-header">
         <div>
           <h1 className="responsive-page-title" style={{ marginBottom: '8px' }}>
-            All Field Reports
+            {t('reports.allTitle')}
           </h1>
           <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
-            Review, filter, and manage submitted infrastructure reports
+            {t('reports.allSubtitle')}
           </p>
         </div>
         <button
@@ -80,7 +82,7 @@ export default function AllReportsPage() {
             cursor: 'pointer'
           }}
         >
-          Refresh
+          {t('common.refresh')}
         </button>
       </div>
 
@@ -133,13 +135,13 @@ export default function AllReportsPage() {
             aria-label="Filter by status"
             className="responsive-filter-control"
           >
-            <option value="all">All Statuses</option>
-            <option value="draft">Draft</option>
-            <option value="submitted">Submitted</option>
-            <option value="assigned">Assigned</option>
-            <option value="in_progress">In Progress</option>
-            <option value="resolved">Resolved</option>
-            <option value="rejected">Rejected</option>
+            <option value="all">{t('reports.allStatuses')}</option>
+            <option value="draft">{t('status.draft')}</option>
+            <option value="submitted">{t('status.submitted')}</option>
+            <option value="assigned">{t('status.assigned')}</option>
+            <option value="in_progress">{t('status.in_progress')}</option>
+            <option value="resolved">{t('status.resolved')}</option>
+            <option value="rejected">{t('status.rejected')}</option>
           </select>
 
           <select
@@ -148,7 +150,7 @@ export default function AllReportsPage() {
             aria-label="Filter by category"
             className="responsive-filter-control"
           >
-            <option value="all">All Categories</option>
+            <option value="all">{t('reports.allCategories')}</option>
             {categoryOptions.map((cat) => (
               <option key={cat.value} value={cat.value}>
                 {cat.label}
@@ -162,11 +164,11 @@ export default function AllReportsPage() {
             aria-label="Filter by priority"
             className="responsive-filter-control"
           >
-            <option value="all">All Priorities</option>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-            <option value="critical">Critical</option>
+            <option value="all">{t('reports.allPriorities')}</option>
+            <option value="low">{t('priority.low')}</option>
+            <option value="medium">{t('priority.medium')}</option>
+            <option value="high">{t('priority.high')}</option>
+            <option value="critical">{t('priority.critical')}</option>
           </select>
         </div>
       </div>

@@ -43,7 +43,12 @@ export const CATEGORY_BG_COLORS = {
   [CATEGORIES.MAINTENANCE_REQUIRED]: '#F5F3FF'
 };
 
-export function formatCategoryForDisplay(category) {
+import { translate } from '../i18n';
+
+export function formatCategoryForDisplay(category, lang = 'en') {
+  const key = `category.${category}`;
+  const translated = translate(lang, key);
+  if (translated !== key) return translated;
   return CATEGORY_DISPLAY[category] || category;
 }
 
@@ -63,10 +68,10 @@ export function getAllCategories() {
   return Object.values(CATEGORIES);
 }
 
-export function getCategoryOptions() {
+export function getCategoryOptions(lang = 'en') {
   return getAllCategories().map(category => ({
     value: category,
-    label: formatCategoryForDisplay(category),
+    label: formatCategoryForDisplay(category, lang),
     icon: getCategoryIcon(category),
     color: getCategoryColor(category)
   }));

@@ -2,12 +2,14 @@
 import { Link } from 'react-router-dom';
 import { RefreshCw, CheckCircle, AlertCircle, Clock, Play } from 'lucide-react';
 import { Layout } from '../components/Layout';
+import { useTranslation } from '../hooks/useTranslation';
 import OfflineContext from '../context/OfflineContext';
 import FrontendSyncService from '../services/FrontendSyncService';
 import { SyncStatusBadge } from '../components/SyncStatusBadge';
 import { colors, typography, components, borderRadius } from '../theme/designSystem';
 
 export default function SyncCenterPage() {
+  const { t } = useTranslation();
   const context = useContext(OfflineContext);
   const isOnline = context?.isOnline !== false;
   const isSyncing = context?.isSyncing || false;
@@ -86,10 +88,10 @@ export default function SyncCenterPage() {
           <RefreshCw size={24} color={colors.primaryGreen} />
           <div>
             <h1 className="responsive-page-title" style={{ margin: 0 }}>
-              Sync Center
+              {t('layout.syncCenter')}
             </h1>
             <p style={{ margin: 0, fontSize: typography.metadata, color: colors.mutedSecondary }}>
-              Monitor queued offline operations, retries, and synchronization status
+              {t('sync.subtitle')}
             </p>
           </div>
         </div>
@@ -111,7 +113,7 @@ export default function SyncCenterPage() {
           }}
         >
           <Play size={16} />
-          <span>{isSyncing ? 'Synchronizing...' : 'Sync Now'}</span>
+          <span>{isSyncing ? t('sync.synchronizing') : t('sync.syncNow')}</span>
         </button>
       </div>
 
@@ -151,11 +153,11 @@ export default function SyncCenterPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
             {isOnline ? <CheckCircle size={20} color={colors.primaryGreen} /> : <AlertCircle size={20} color={colors.priorityText} />}
             <h3 style={{ margin: 0, fontSize: '14px', fontWeight: typography.semiBold, color: colors.mutedSecondary }}>
-              Connectivity
+              {t('sync.connectivity')}
             </h3>
           </div>
           <p style={{ margin: 0, fontSize: '24px', fontWeight: typography.bold, color: isOnline ? colors.primaryGreen : colors.priorityText }}>
-            {isOnline ? 'Online' : 'Offline'}
+            {isOnline ? t('common.online') : t('common.offline')}
           </p>
         </div>
 
@@ -163,7 +165,7 @@ export default function SyncCenterPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
             <Clock size={20} color={colors.activityAmber} />
             <h3 style={{ margin: 0, fontSize: '14px', fontWeight: typography.semiBold, color: colors.mutedSecondary }}>
-              Queued / Pending
+              {t('sync.queuedPending')}
             </h3>
           </div>
           <p style={{ margin: 0, fontSize: '24px', fontWeight: typography.bold, color: colors.mainDark }}>
@@ -175,31 +177,31 @@ export default function SyncCenterPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
             <RefreshCw size={20} color={colors.activityBlue} />
             <h3 style={{ margin: 0, fontSize: '14px', fontWeight: typography.semiBold, color: colors.mutedSecondary }}>
-              Last Sync
+              {t('sync.lastSync')}
             </h3>
           </div>
           <p style={{ margin: 0, fontSize: '14px', fontWeight: typography.semiBold, color: colors.mainDark }}>
-            {lastSyncTime ? new Date(lastSyncTime).toLocaleString() : 'Not synced in this session'}
+            {lastSyncTime ? new Date(lastSyncTime).toLocaleString() : t('sync.notSyncedYet')}
           </p>
         </div>
       </div>
 
       <div style={components.card}>
         <h2 style={{ margin: '0 0 16px', fontSize: '18px', fontWeight: typography.semiBold, color: colors.mainDark }}>
-          Synchronization Queue
+          {t('sync.queueTitle')}
         </h2>
 
         {loading ? (
           <div style={{ textAlign: 'center', padding: '48px', color: colors.mutedSecondary }}>
-            Loading operations...
+            {t('common.loading')}
           </div>
         ) : operations.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '48px', color: colors.mutedSecondary }}>
             <CheckCircle size={48} style={{ margin: '0 auto 16px', color: colors.primaryGreen }} />
             <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: typography.semiBold, color: colors.mainDark }}>
-              All Synchronized
+              {t('sync.allSynchronized')}
             </h3>
-            <p style={{ margin: 0 }}>No queued or failed operations. All local changes are synced with the server.</p>
+            <p style={{ margin: 0 }}>{t('sync.allSynchronizedDesc')}</p>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

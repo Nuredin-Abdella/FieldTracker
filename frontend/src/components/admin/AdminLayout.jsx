@@ -16,15 +16,18 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
+import { useTranslation } from '../../hooks/useTranslation';
 import { adminAPI } from '../../services/api';
 import networkStatusMonitor from '../../services/offline/NetworkStatusMonitor';
 import OfflineWarningBanner from '../offline/OfflineWarningBanner';
+import LanguageSwitcher from '../LanguageSwitcher';
 import { RoleBadge } from '../RoleAndStatusBadges';
 import { colors, typography, borderRadius } from '../../theme/designSystem';
 
 export const AdminLayout = ({ children, pendingCountOverride }) => {
   const { user, logout } = useAuth();
   const { canInstall, promptInstall } = usePWAInstall();
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -75,18 +78,18 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
   };
 
   const navigationItems = [
-    { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard },
-    { label: 'User Management', path: '/admin/users', icon: Users },
+    { label: t('admin.overview'), path: '/admin/dashboard', icon: LayoutDashboard },
+    { label: t('admin.userManagement'), path: '/admin/users', icon: Users },
     {
-      label: 'Registration Requests',
+      label: t('admin.registrations'),
       path: '/admin/registrations',
       icon: UserCheck,
       badge: pendingRegistrations
     },
-    { label: 'All Reports', path: '/admin/reports', icon: FileText },
-    { label: 'Activity Logs', path: '/admin/activity', icon: History },
-    { label: 'Synchronization Monitoring', path: '/admin/sync', icon: RefreshCw },
-    { label: 'Settings', path: '/admin/settings', icon: Settings }
+    { label: t('admin.allReports'), path: '/admin/reports', icon: FileText },
+    { label: t('admin.activityLogs'), path: '/admin/activity', icon: History },
+    { label: t('admin.syncMonitoring'), path: '/admin/sync', icon: RefreshCw },
+    { label: t('admin.settings'), path: '/admin/settings', icon: Settings }
   ];
 
   const handleLogout = () => {
@@ -95,16 +98,16 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
   };
 
   const getPageLabel = () => {
-    if (location.pathname.startsWith('/admin/users/create')) return 'Create User';
-    if (location.pathname.startsWith('/admin/users/')) return 'User Details';
-    if (location.pathname === '/admin/users') return 'User Management';
-    if (location.pathname === '/admin/registrations') return 'Registration Requests';
-    if (location.pathname.startsWith('/admin/reports')) return 'All Reports';
-    if (location.pathname === '/admin/activity') return 'Activity Logs';
-    if (location.pathname === '/admin/sync') return 'Synchronization Monitoring';
-    if (location.pathname === '/admin/settings') return 'Settings';
-    if (location.pathname.startsWith('/reports/')) return 'Report Details';
-    return 'Overview';
+    if (location.pathname.startsWith('/admin/users/create')) return t('admin.createUser');
+    if (location.pathname.startsWith('/admin/users/')) return t('admin.userDetails');
+    if (location.pathname === '/admin/users') return t('admin.userManagement');
+    if (location.pathname === '/admin/registrations') return t('admin.registrations');
+    if (location.pathname.startsWith('/admin/reports')) return t('admin.allReports');
+    if (location.pathname === '/admin/activity') return t('admin.activityLogs');
+    if (location.pathname === '/admin/sync') return t('admin.syncMonitoring');
+    if (location.pathname === '/admin/settings') return t('admin.settings');
+    if (location.pathname.startsWith('/reports/')) return t('layout.reportDetails');
+    return t('admin.overview');
   };
 
   return (
@@ -163,7 +166,7 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
                   letterSpacing: '1.1px'
                 }}
               >
-                ADMINISTRATION
+                {t('admin.administration')}
               </div>
             </div>
 
@@ -192,7 +195,7 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
               marginBottom: '12px'
             }}
           >
-            ADMIN CONTROL CENTER
+            {t('admin.controlCenter')}
           </div>
 
           <nav aria-label="Admin navigation">
@@ -265,11 +268,11 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
                 }}
               />
               <span style={{ color: colors.white, fontSize: '12px', fontWeight: typography.semiBold }}>
-                {isOnline ? 'Online' : 'Offline mode'}
+                {isOnline ? t('common.online') : t('common.offlineMode')}
               </span>
             </div>
             <div style={{ fontSize: '10px', color: colors.sidebarSecondary }}>
-              {isOnline ? 'Live data synced' : 'Showing cached data'}
+              {isOnline ? t('admin.liveSynced') : t('admin.showingCached')}
             </div>
           </div>
 
@@ -309,7 +312,7 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
               }}
             >
               <Download size={16} />
-              <span>Install App</span>
+              <span>{t('common.installApp')}</span>
             </button>
           )}
 
@@ -331,7 +334,7 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
             }}
           >
             <LogOut size={16} />
-            <span>Logout</span>
+            <span>{t('common.logout')}</span>
           </button>
         </div>
       </aside>
@@ -359,11 +362,15 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
               >
                 <Menu size={18} color={colors.mainDark} />
               </button>
-              <span style={{ color: colors.mutedSecondary }}>Admin Console</span>
+              <span style={{ color: colors.mutedSecondary }}>{t('admin.console')}</span>
               <span style={{ color: colors.subtleBorder }}>/</span>
               <span style={{ color: colors.mainDark, fontWeight: typography.semiBold }}>
                 {getPageLabel()}
               </span>
+            </div>
+
+            <div className="admin-topbar-actions">
+              <LanguageSwitcher />
             </div>
           </header>
 

@@ -39,7 +39,12 @@ export const STATUS_BG_COLORS = {
   [STATUS.REJECTED]: '#FCEDE9'
 };
 
-export function formatStatusForDisplay(status) {
+import { translate } from '../i18n';
+
+export function formatStatusForDisplay(status, lang = 'en') {
+  const key = `status.${status}`;
+  const translated = translate(lang, key);
+  if (translated !== key) return translated;
   return STATUS_DISPLAY_NAMES[status] || status;
 }
 

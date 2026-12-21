@@ -15,7 +15,7 @@
   --ft-amber-bg: #fef3c7;
   --ft-amber-border: #f59e0b;
   --ft-amber-text: #92400e;
-  --ft-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ft-font-sans: 'Inter', 'Noto Sans Ethiopic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ft-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   min-height: 100vh;
@@ -758,11 +758,26 @@
 
 @media (max-width: 768px) {
   .ft-container {
-    padding: 0 20px;
+    padding: 0 16px;
   }
 
   .ft-nav-inner {
     height: 64px;
+    gap: 10px;
+  }
+
+  .ft-brand {
+    font-size: 16px;
+    gap: 8px;
+  }
+
+  .ft-nav-right {
+    gap: 8px;
+  }
+
+  .ft-btn-nav {
+    padding: 8px 12px;
+    font-size: 12px;
   }
 
   .ft-nav-links {

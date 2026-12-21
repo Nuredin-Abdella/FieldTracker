@@ -146,9 +146,11 @@ describe('Role-Based Routing, Public Registration & Admin Dashboard UI', () => {
       { initialEntries: ['/register'] }
     );
 
-    // Ensure Back to site link is present and Coordinator / Administrator role selection is not exposed
+    // Ensure Back to site link is present and only the Language selector (no role selector) is exposed
     expect(screen.getByRole('link', { name: /Back to site/i })).toHaveAttribute('href', '/');
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    const comboboxes = screen.getAllByRole('combobox');
+    expect(comboboxes).toHaveLength(1);
+    expect(comboboxes[0]).toHaveAttribute('aria-label', 'Language');
 
     fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Jane Worker' } });
     fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'jane@example.com' } });

@@ -5,9 +5,11 @@ import {
   formatAccountStatusLabel,
   getAccountStatusBadgeColors
 } from '../utils/roleHelpers';
+import { useTranslation } from '../hooks/useTranslation';
 import { borderRadius, typography } from '../theme/designSystem';
 
 export function RoleBadge({ role }) {
+  const { language } = useTranslation();
   const palette = getRoleBadgeColors(role);
   return (
     <span
@@ -24,12 +26,13 @@ export function RoleBadge({ role }) {
         whiteSpace: 'nowrap'
       }}
     >
-      {formatRoleLabel(role)}
+      {formatRoleLabel(role, language)}
     </span>
   );
 }
 
 export function AccountStatusBadge({ status }) {
+  const { language } = useTranslation();
   const palette = getAccountStatusBadgeColors(status);
   return (
     <span
@@ -46,7 +49,7 @@ export function AccountStatusBadge({ status }) {
         whiteSpace: 'nowrap'
       }}
     >
-      {formatAccountStatusLabel(status)}
+      {formatAccountStatusLabel(status, language)}
     </span>
   );
 }

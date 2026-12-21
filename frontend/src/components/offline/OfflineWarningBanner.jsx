@@ -2,9 +2,11 @@
 import { AlertTriangle, X } from 'lucide-react';
 import networkStatusMonitor from '../../services/offline/NetworkStatusMonitor.js';
 import operationQueue from '../../services/offline/OperationQueue.js';
+import { useTranslation } from '../../hooks/useTranslation';
 import './OfflineWarningBanner.css';
 
 export default function OfflineWarningBanner({ className = '' }) {
+  const { t } = useTranslation();
   const getInitialOnline = () => {
     const info = networkStatusMonitor.getStatusInfo?.();
     if (info && typeof info.isOnline === 'boolean') return info.isOnline;
@@ -87,7 +89,7 @@ export default function OfflineWarningBanner({ className = '' }) {
       <div className="offline-warning-content">
         <AlertTriangle size={20} className="offline-warning-icon" aria-hidden="true" />
         <div className="offline-warning-text">
-          <span>You&apos;re offline - changes will sync when back online</span>
+          <span>{t('layout.offlineBanner')}</span>
           {pendingOperations > 0 && (
             <span
               className="offline-warning-pending"

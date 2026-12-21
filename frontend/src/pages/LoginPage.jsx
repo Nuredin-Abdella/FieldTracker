@@ -4,6 +4,8 @@ import { Mail, Lock, AlertCircle, Loader, WifiOff, ArrowLeft } from "lucide-reac
 import { authAPI } from "../services/api";
 import OfflineAuthStore from "../services/offline/OfflineAuthStore";
 import { useAuth } from "../hooks/useAuth";
+import { useTranslation } from "../hooks/useTranslation";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import { getDashboardPathForRole } from "../utils/roleHelpers";
 import { colors, typography, spacing, borderRadius } from "../theme/designSystem";
 
@@ -16,6 +18,7 @@ export default function LoginPage() {
     () => typeof navigator !== "undefined" && navigator.onLine === false
   );
   const { login, isAuthenticated, user } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -56,12 +59,10 @@ export default function LoginPage() {
       return true;
     }
     if (offlineResult.status === "invalid_password") {
-      setError("Invalid email or password");
+      setError(t("auth.invalidCredentials"));
       return false;
     }
-    setError(
-      "You are offline. Sign in once while online to enable offline login for this account on this device."
-    );
+    setError(t("auth.offlineNeedFirstLogin"));
     return false;
   };
 
@@ -101,7 +102,7 @@ export default function LoginPage() {
         err.response?.data?.error?.message ||
           err.response?.data?.message ||
           err.message ||
-          "Login failed"
+          t("auth.loginFailed")
       );
     } finally {
       setLoading(false);
@@ -122,7 +123,7 @@ export default function LoginPage() {
           maxWidth: "420px",
         }}
       >
-        <div style={{ marginBottom: "20px" }}>
+        <div style={{ marginBottom: "20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
           <Link
             to="/"
             style={{
@@ -136,8 +137,9 @@ export default function LoginPage() {
             }}
           >
             <ArrowLeft size={15} />
-            <span>Back to site</span>
+            <span>{t("common.backToSite")}</span>
           </Link>
+          <LanguageSwitcher variant="compact" />
         </div>
 
         <div style={{ textAlign: "center", marginBottom: "32px" }}>
@@ -165,14 +167,14 @@ export default function LoginPage() {
             color: colors.mainDark,
             margin: "0 0 8px 0",
           }}>
-            Welcome back
+            {t("auth.welcomeBack")}
           </h1>
           <p style={{
             fontSize: typography.bodyText,
             color: colors.mutedSecondary,
             margin: 0,
           }}>
-            Sign in to FieldTracks
+            {t("auth.signInSubtitle")}
           </p>
         </div>
 
@@ -193,8 +195,8 @@ export default function LoginPage() {
               color: "#92400E",
             }}>
               {OfflineAuthStore.hasAnyCachedAccount()
-                ? "Offline mode — sign in with an account previously used on this device."
-                : "Offline mode — connect once to sign in and enable offline access on this device."}
+                ? t("auth.offlineCached")
+                : t("auth.offlineUncached")}
             </span>
           </div>
         )}
@@ -228,7 +230,7 @@ export default function LoginPage() {
               color: colors.mainDark,
               marginBottom: "8px",
             }}>
-              Email
+              {t("auth.email")}
             </label>
             <div style={{
               display: "flex",
@@ -268,7 +270,7 @@ export default function LoginPage() {
               color: colors.mainDark,
               marginBottom: "8px",
             }}>
-              Password
+              {t("auth.password")}
             </label>
             <div style={{
               display: "flex",
@@ -325,10 +327,10 @@ export default function LoginPage() {
             {loading ? (
               <>
                 <Loader size={18} style={{ animation: "spin 1s linear infinite" }} />
-                <span>Signing in...</span>
+                <span>{t("auth.signingIn")}</span>
               </>
             ) : (
-              "Sign in"
+              t("auth.signIn")
             )}
           </button>
         </form>
@@ -343,7 +345,7 @@ export default function LoginPage() {
             fontSize: typography.bodyText,
             color: colors.mutedSecondary,
           }}>
-            Don&apos;t have an account?{" "}
+            {t("auth.noAccount")}{" "}
             <Link
               to="/register"
               style={{
@@ -352,7 +354,7 @@ export default function LoginPage() {
                 textDecoration: "none",
               }}
             >
-              Register here
+              {t("auth.registerHere")}
             </Link>
           </span>
         </div>

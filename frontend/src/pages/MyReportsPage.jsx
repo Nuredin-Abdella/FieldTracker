@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import OfflineContext from '../context/OfflineContext';
 import { useAuth } from '../hooks/useAuth';
+import { useTranslation } from '../hooks/useTranslation';
 import { reportAPI } from '../services/api';
 import { FileText } from 'lucide-react';
 import { colors, typography, components, spacing, borderRadius } from '../theme/designSystem';
@@ -12,6 +13,7 @@ import { SyncStatusBadge } from '../components/SyncStatusBadge';
 
 export default function MyReportsPage() {
   const { user } = useAuth();
+  const { t, language } = useTranslation();
   const context = useContext(OfflineContext);
   const isOnline = context?.isOnline !== false;
   const persistenceLayer = context?.persistenceLayer;
@@ -89,10 +91,10 @@ export default function MyReportsPage() {
       <div className="responsive-page-header">
         <div>
           <h1 className="responsive-page-title" style={{ marginBottom: '6px' }}>
-            My Reports
+            {t('reports.myTitle')}
           </h1>
           <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary }}>
-            View pending offline reports and synchronized submissions
+            {t('reports.mySubtitle')}
           </p>
         </div>
 
@@ -109,7 +111,7 @@ export default function MyReportsPage() {
               fontWeight: typography.semiBold
             }}
           >
-            + New Report
+            {t('reports.newReportBtn')}
           </Link>
         )}
       </div>
@@ -130,16 +132,16 @@ export default function MyReportsPage() {
 
       {loading ? (
         <div style={{ padding: '48px', textAlign: 'center', color: colors.mutedSecondary }}>
-          Loading reports...
+          {t('common.loading')}
         </div>
       ) : reports.length === 0 ? (
         <div style={{ ...components.card, textAlign: 'center', padding: '48px' }}>
           <FileText size={48} color={colors.mutedSecondary} style={{ margin: '0 auto 16px' }} />
           <h3 style={{ fontSize: typography.cardHeading, color: colors.mainDark, marginBottom: '8px' }}>
-            No reports yet
+            {t('dashboard.noReportsYet')}
           </h3>
           <p style={{ fontSize: typography.metadata, color: colors.mutedSecondary, marginBottom: '20px' }}>
-            Create your first infrastructure report. Works both online and offline.
+            {t('reports.emptyDesc')}
           </p>
           <Link
             to="/reports/create"
@@ -152,7 +154,7 @@ export default function MyReportsPage() {
               fontWeight: typography.semiBold
             }}
           >
-            Report an Issue
+            {t('reports.reportAnIssue')}
           </Link>
         </div>
       ) : (
@@ -204,7 +206,7 @@ export default function MyReportsPage() {
                       : colors.mainDark
                   }}
                 >
-                  {report.priority || 'medium'}
+                  {t(`priority.${report.priority || 'medium'}`)}
                 </span>
 
                 <span
@@ -217,7 +219,7 @@ export default function MyReportsPage() {
                     color: getStatusColor(report.status)
                   }}
                 >
-                  {formatStatusForDisplay(report.status)}
+                  {formatStatusForDisplay(report.status, language)}
                 </span>
 
                 <SyncStatusBadge

@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { LanguageProvider } from "./context/LanguageContext";
 import { useAuth } from "./hooks/useAuth";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { getDashboardPathForRole } from "./utils/roleHelpers";
@@ -137,8 +138,9 @@ function App() {
   }
 
   return (
-    <BrowserRouter>
-      <AuthProvider>
+    <LanguageProvider>
+      <BrowserRouter>
+        <AuthProvider>
         {offlineError && (
           <div
             style={{
@@ -353,8 +355,9 @@ function App() {
           <Route path="/" element={<RootLandingOrDashboard />} />
           <Route path="*" element={<RoleHomeRedirect />} />
         </Routes>
-      </AuthProvider>
-    </BrowserRouter>
+        </AuthProvider>
+      </BrowserRouter>
+    </LanguageProvider>
   );
 }
 

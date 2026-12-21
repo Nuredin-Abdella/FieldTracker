@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { Search, FileText } from 'lucide-react';
 import { adminAPI } from '../../services/api';
+import { useTranslation } from '../../hooks/useTranslation';
 import { CategoryBadge } from '../../components/CategoryBadge';
 import { getCategoryOptions } from '../../utils/categoryHelpers';
 import { getStatusColor, getStatusBackgroundColor, formatStatusForDisplay } from '../../utils/statusHelpers';
@@ -10,6 +11,7 @@ import { colors, typography, components, borderRadius } from '../../theme/design
 import './AdminUsersPage.css';
 
 export default function AdminReportsPage() {
+  const { t, language } = useTranslation();
   const [reports, setReports] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, limit: 20, offset: 0 });
   const [loading, setLoading] = useState(true);
@@ -45,21 +47,21 @@ export default function AdminReportsPage() {
     loadReports();
   }, [loadReports]);
 
-  const categoryOptions = getCategoryOptions();
+  const categoryOptions = getCategoryOptions(language);
 
   return (
     <AdminLayout>
       <div className="responsive-page-header">
         <div>
           <h1 className="responsive-page-title" style={{ marginBottom: '6px' }}>
-            All Field Reports
+            {t('reports.allTitle')}
           </h1>
           <p style={{ fontSize: typography.bodyText, color: colors.mutedSecondary }}>
-            System-wide visibility across all submitted, assigned, in-progress, and resolved field reports
+            {t('reports.allSubtitle')}
           </p>
         </div>
         <button onClick={loadReports} style={{ padding: '9px 16px', background: colors.white, border: `1px solid ${colors.subtleBorder}`, borderRadius: borderRadius.sm, fontSize: '12px', fontWeight: typography.semiBold, cursor: 'pointer' }}>
-          Refresh
+          {t('common.refresh')}
         </button>
       </div>
 
@@ -80,17 +82,17 @@ export default function AdminReportsPage() {
 
         <div className="responsive-filter-controls">
           <select value={status} onChange={(e) => { setStatus(e.target.value); setOffset(0); }} className="responsive-filter-control">
-            <option value="all">All Statuses</option>
-            <option value="draft">Draft</option>
-            <option value="submitted">Submitted</option>
-            <option value="assigned">Assigned</option>
-            <option value="in_progress">In Progress</option>
-            <option value="resolved">Resolved</option>
-            <option value="rejected">Rejected</option>
+            <option value="all">{t('reports.allStatuses')}</option>
+            <option value="draft">{t('status.draft')}</option>
+            <option value="submitted">{t('status.submitted')}</option>
+            <option value="assigned">{t('status.assigned')}</option>
+            <option value="in_progress">{t('status.in_progress')}</option>
+            <option value="resolved">{t('status.resolved')}</option>
+            <option value="rejected">{t('status.rejected')}</option>
           </select>
 
           <select value={category} onChange={(e) => { setCategory(e.target.value); setOffset(0); }} className="responsive-filter-control">
-            <option value="all">All Categories</option>
+            <option value="all">{t('reports.allCategories')}</option>
             {categoryOptions.map((c) => (
               <option key={c.value} value={c.value}>{c.label}</option>
             ))}
