@@ -271,18 +271,20 @@ export default function LandingPage() {
               </li>
             </ul>
             <LanguageSwitcher variant="compact" />
-            <button
-              type="button"
-              onClick={handleInstallClick}
-              className="ft-btn ft-btn-primary ft-btn-nav"
-            >
-              <Download size={15} aria-hidden="true" />
-              <span>{t("common.installApp")}</span>
-            </button>
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={handleInstallClick}
+                className="ft-btn ft-btn-primary ft-btn-nav"
+              >
+                <Download size={15} aria-hidden="true" />
+                <span>{t("common.installApp")}</span>
+              </button>
+            )}
           </nav>
         </div>
 
-        {showInstallHelp && (
+        {showInstallHelp && !isInstalled && (
           <div className="ft-install-hint" role="status">
             <div className="ft-container ft-install-hint-inner">
               <span>

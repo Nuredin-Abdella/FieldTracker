@@ -1,6 +1,6 @@
 import React from "react";
-import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import LandingPage from "../pages/LandingPage";
@@ -27,6 +27,10 @@ function renderLanding({ isAuthenticated = false, user = null } = {}) {
 }
 
 describe("FieldTracks Landing Page", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
   it("renders all required sections, copy, and illustrative notices", () => {
     renderLanding();
 
@@ -73,7 +77,7 @@ describe("FieldTracks Landing Page", () => {
     expect(screen.getByText("Offline field issue tracking")).toBeInTheDocument();
   });
 
-  it("shows Install app in the nav and links Open FieldTracks CTAs by auth state", () => {
+  it("shows Install app in the nav before install and hides it once installed", () => {
     const { unmount } = renderLanding({ isAuthenticated: false });
     expect(screen.getByRole("button", { name: /install app/i })).toBeInTheDocument();
     const openLinks = screen.getAllByRole("link", { name: /open fieldtracks/i });
@@ -81,12 +85,19 @@ describe("FieldTracks Landing Page", () => {
     openLinks.forEach((link) => {
       expect(link).toHaveAttribute("href", "/login");
     });
+
+    act(() => {
+      window.dispatchEvent(new Event("appinstalled"));
+    });
+    expect(screen.queryByRole("button", { name: /install app/i })).not.toBeInTheDocument();
     unmount();
 
+    // Remains hidden across reloads on the same device
     renderLanding({
       isAuthenticated: true,
       user: { id: "u1", role: "admin", accountStatus: "active" },
     });
+    expect(screen.queryByRole("button", { name: /install app/i })).not.toBeInTheDocument();
     const authedLinks = screen.getAllByRole("link", { name: /open fieldtracks/i });
     authedLinks.forEach((link) => {
       expect(link).toHaveAttribute("href", "/admin/dashboard");

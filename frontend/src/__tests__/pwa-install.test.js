@@ -53,5 +53,6 @@ describe('PWA Manifest & Installability', () => {
     expect(choice.outcome).toBe('accepted');
     expect(result.current.canInstall).toBe(false);
     expect(result.current.isInstalled).toBe(true);
+    expect(localStorage.getItem('fieldtracks_pwa_installed')).toBe('true');
   });
 });

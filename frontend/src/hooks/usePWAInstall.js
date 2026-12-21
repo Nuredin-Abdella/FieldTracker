@@ -1,9 +1,30 @@
 import { useEffect, useState, useCallback } from 'react';
 
+const INSTALLED_STORAGE_KEY = 'fieldtracks_pwa_installed';
+
 let deferredPrompt = null;
-let installedState = false;
 let initializedListeners = false;
 const subscribers = new Set();
+
+function readStoredInstalled() {
+  try {
+    return localStorage.getItem(INSTALLED_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function writeStoredInstalled(value) {
+  try {
+    if (value) {
+      localStorage.setItem(INSTALLED_STORAGE_KEY, 'true');
+    } else {
+      localStorage.removeItem(INSTALLED_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function isStandaloneMode() {
   if (typeof window === 'undefined') return false;
@@ -14,11 +35,16 @@ function isStandaloneMode() {
   return false;
 }
 
-function notifySubscribers() {
-  const snapshot = {
-    canInstall: Boolean(deferredPrompt) && !installedState && !isStandaloneMode(),
-    isInstalled: installedState || isStandaloneMode(),
+function getCurrentSnapshot() {
+  const installed = isStandaloneMode() || readStoredInstalled();
+  return {
+    canInstall: Boolean(deferredPrompt) && !installed,
+    isInstalled: installed,
   };
+}
+
+function notifySubscribers() {
+  const snapshot = getCurrentSnapshot();
   subscribers.forEach((cb) => cb(snapshot));
 }
 
@@ -27,18 +53,31 @@ function ensureGlobalListeners() {
   initializedListeners = true;
 
   if (isStandaloneMode()) {
-    installedState = true;
+    writeStoredInstalled(true);
+  }
+
+  if (typeof navigator !== 'undefined' && typeof navigator.getInstalledRelatedApps === 'function') {
+    navigator
+      .getInstalledRelatedApps()
+      .then((apps) => {
+        if (Array.isArray(apps) && apps.length > 0) {
+          writeStoredInstalled(true);
+          notifySubscribers();
+        }
+      })
+      .catch(() => {});
   }
 
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     deferredPrompt = event;
+    writeStoredInstalled(false);
     notifySubscribers();
   });
 
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    installedState = true;
+    writeStoredInstalled(true);
     notifySubscribers();
   });
 }
@@ -47,19 +86,13 @@ function ensureGlobalListeners() {
 ensureGlobalListeners();
 
 export function usePWAInstall() {
-  const [state, setState] = useState(() => ({
-    canInstall: Boolean(deferredPrompt) && !installedState && !isStandaloneMode(),
-    isInstalled: installedState || isStandaloneMode(),
-  }));
+  const [state, setState] = useState(() => getCurrentSnapshot());
 
   useEffect(() => {
     ensureGlobalListeners();
     const handler = (next) => setState(next);
     subscribers.add(handler);
-    handler({
-      canInstall: Boolean(deferredPrompt) && !installedState && !isStandaloneMode(),
-      isInstalled: installedState || isStandaloneMode(),
-    });
+    handler(getCurrentSnapshot());
     return () => {
       subscribers.delete(handler);
     };
@@ -72,7 +105,7 @@ export function usePWAInstall() {
       const choiceResult = await deferredPrompt.userChoice;
       if (choiceResult?.outcome === 'accepted') {
         deferredPrompt = null;
-        installedState = true;
+        writeStoredInstalled(true);
         notifySubscribers();
       }
       return choiceResult || { outcome: 'dismissed' };
