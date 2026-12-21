@@ -1,6 +1,16 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { FilePlus2, ListChecks, RefreshCw, ArrowRight, Download, X } from "lucide-react";
+import {
+  FilePlus2,
+  ListChecks,
+  RefreshCw,
+  ArrowRight,
+  Download,
+  X,
+  Menu,
+  WifiOff,
+  HelpCircle,
+} from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { usePWAInstall } from "../hooks/usePWAInstall";
 import { useTranslation } from "../hooks/useTranslation";
@@ -229,9 +239,11 @@ export default function LandingPage() {
   const { canInstall, isInstalled, promptInstall } = usePWAInstall();
   const { t } = useTranslation();
   const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const appPath = isAuthenticated ? getDashboardPathForRole(user?.role) : "/login";
 
   const handleInstallClick = async () => {
+    setMobileMenuOpen(false);
     if (canInstall) {
       const result = await promptInstall();
       if (result?.outcome === "accepted") {
@@ -244,15 +256,120 @@ export default function LandingPage() {
 
   return (
     <div className="ft-landing">
+      {mobileMenuOpen && (
+        <>
+          {/* Mobile Drawer Backdrop */}
+          <div
+            className="ft-mobile-backdrop open"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+
+          {/* Mobile Slide-Out Sidebar Drawer */}
+          <aside
+            className="ft-mobile-drawer open"
+            aria-label="Mobile navigation"
+          >
+            <div>
+              <div className="ft-drawer-head">
+                <div>
+                  <Link
+                    to="/"
+                    className="ft-brand ft-brand-dark"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <LocationPinMark />
+                    <span>FieldTracks</span>
+                  </Link>
+                  <div className="ft-drawer-subtitle">{t("landing.hero.label")}</div>
+                </div>
+                <button
+                  type="button"
+                  className="ft-drawer-close"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="ft-drawer-section-label">WORKSPACE</div>
+
+              <nav className="ft-drawer-nav">
+                <a
+                  href="#how-it-works"
+                  className="ft-drawer-link ft-drawer-link-active"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <ListChecks size={17} strokeWidth={1.7} aria-hidden="true" />
+                  <span>{t("landing.nav.howItWorks")}</span>
+                </a>
+                <a
+                  href="#offline-mode"
+                  className="ft-drawer-link"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <WifiOff size={17} strokeWidth={1.7} aria-hidden="true" />
+                  <span>{t("landing.nav.offlineMode")}</span>
+                </a>
+                <a
+                  href="#faq"
+                  className="ft-drawer-link"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <HelpCircle size={17} strokeWidth={1.7} aria-hidden="true" />
+                  <span>{t("landing.nav.faq")}</span>
+                </a>
+                <Link
+                  to={appPath}
+                  className="ft-drawer-link"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <ArrowRight size={17} strokeWidth={1.7} aria-hidden="true" />
+                  <span>{t("landing.hero.ctaPrimary")}</span>
+                </Link>
+              </nav>
+            </div>
+
+            <div className="ft-drawer-footer">
+              <div className="ft-drawer-status-card">
+                <div className="ft-drawer-status-title">{t("landing.footer.tagline")}</div>
+                <div className="ft-drawer-status-sub">{t("landing.spotlight.note")}</div>
+              </div>
+              {!isInstalled && (
+                <button
+                  type="button"
+                  onClick={handleInstallClick}
+                  className="ft-btn ft-drawer-install-btn"
+                >
+                  <Download size={16} aria-hidden="true" />
+                  <span>{t("common.installApp")}</span>
+                </button>
+              )}
+            </div>
+          </aside>
+        </>
+      )}
+
       {/* 1. Navigation */}
       <header className="ft-nav">
         <div className="ft-container ft-nav-inner">
-          <Link to="/" className="ft-brand" aria-label="FieldTracks home">
-            <LocationPinMark />
-            <span>FieldTracks</span>
-          </Link>
+          <div className="ft-nav-left">
+            <button
+              type="button"
+              className="ft-mobile-menu-btn"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+            >
+              <Menu size={19} aria-hidden="true" />
+            </button>
+            <Link to="/" className="ft-brand" aria-label="FieldTracks home">
+              <LocationPinMark />
+              <span>FieldTracks</span>
+            </Link>
+          </div>
 
-          <nav className="ft-nav-right" aria-label="Primary navigation">
+          <nav className="ft-nav-links-wrap" aria-label="Primary navigation">
             <ul className="ft-nav-links">
               <li>
                 <a href="#how-it-works" className="ft-nav-link">
@@ -270,6 +387,9 @@ export default function LandingPage() {
                 </a>
               </li>
             </ul>
+          </nav>
+
+          <div className="ft-nav-actions">
             <LanguageSwitcher variant="compact" />
             {!isInstalled && (
               <button
@@ -281,7 +401,7 @@ export default function LandingPage() {
                 <span>{t("common.installApp")}</span>
               </button>
             )}
-          </nav>
+          </div>
         </div>
 
         {showInstallHelp && !isInstalled && (

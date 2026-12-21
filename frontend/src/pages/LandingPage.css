@@ -96,10 +96,41 @@
   flex-shrink: 0;
 }
 
-.ft-nav-right {
+.ft-nav-left {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ft-mobile-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--ft-border);
+  background: #ffffff;
+  color: var(--ft-ink);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ft-mobile-backdrop,
+.ft-mobile-drawer {
+  display: none;
+}
+
+.ft-nav-links-wrap {
+  margin-left: auto;
+}
+
+.ft-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
 }
 
 .ft-nav-links {
@@ -119,6 +150,12 @@
 
 .ft-nav-link:hover {
   color: var(--ft-forest);
+}
+
+.ft-workflow,
+.ft-spotlight,
+.ft-faq {
+  scroll-margin-top: 84px;
 }
 
 .ft-install-hint {
@@ -763,7 +800,11 @@
 
   .ft-nav-inner {
     height: 64px;
-    gap: 10px;
+    gap: 8px;
+  }
+
+  .ft-mobile-menu-btn {
+    display: inline-flex;
   }
 
   .ft-brand {
@@ -771,7 +812,8 @@
     gap: 8px;
   }
 
-  .ft-nav-right {
+  .ft-nav-actions {
+    margin-left: auto;
     gap: 8px;
   }
 
@@ -780,8 +822,160 @@
     font-size: 12px;
   }
 
-  .ft-nav-links {
+  .ft-nav-links-wrap {
     display: none;
+  }
+
+  .ft-mobile-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 37, 34, 0.5);
+    z-index: 90;
+  }
+
+  .ft-mobile-drawer {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 264px;
+    max-width: 82vw;
+    padding: 22px 18px;
+    background: #0e2522;
+    color: #f7f8f1;
+    z-index: 100;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    overflow-y: auto;
+  }
+
+  .ft-mobile-drawer.open {
+    transform: translateX(0);
+    animation: ftDrawerSlideIn 0.22s ease-out;
+  }
+
+  @keyframes ftDrawerSlideIn {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  .ft-drawer-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .ft-brand-dark {
+    color: #ffffff;
+  }
+
+  .ft-brand-dark .ft-brand-mark {
+    background: #cbf074;
+    color: #0e2522;
+  }
+
+  .ft-drawer-subtitle {
+    margin-top: 6px;
+    font-family: var(--ft-font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #cbf074;
+  }
+
+  .ft-drawer-close {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ft-drawer-section-label {
+    font-family: var(--ft-font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #9fb8ae;
+    margin-bottom: 12px;
+  }
+
+  .ft-drawer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ft-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    color: #9fb8ae;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .ft-drawer-link-active {
+    background: #1d4b3f;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .ft-drawer-link-active svg {
+    color: #cbf074;
+  }
+
+  .ft-drawer-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .ft-drawer-status-card {
+    background: #1a3a35;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .ft-drawer-status-title {
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .ft-drawer-status-sub {
+    color: #9fb8ae;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .ft-drawer-install-btn {
+    width: 100%;
+    background: #cbf074;
+    color: #0e2522;
+  }
+
+  .ft-workflow,
+  .ft-spotlight,
+  .ft-faq {
+    scroll-margin-top: 76px;
   }
 
   .ft-hero {

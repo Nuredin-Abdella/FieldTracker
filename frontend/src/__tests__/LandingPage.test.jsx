@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, act } from "@testing-library/react";
+import { render, screen, act, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import LandingPage from "../pages/LandingPage";
@@ -102,5 +102,17 @@ describe("FieldTracks Landing Page", () => {
     authedLinks.forEach((link) => {
       expect(link).toHaveAttribute("href", "/admin/dashboard");
     });
+  });
+
+  it("opens and closes the slide-out mobile navigation drawer", () => {
+    renderLanding({ isAuthenticated: false });
+
+    expect(screen.queryByRole("complementary", { name: /mobile navigation/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /open navigation menu/i }));
+    expect(screen.getByRole("complementary", { name: /mobile navigation/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /close navigation menu/i }));
+    expect(screen.queryByRole("complementary", { name: /mobile navigation/i })).not.toBeInTheDocument();
   });
 });
