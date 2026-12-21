@@ -12,9 +12,11 @@ import {
   Clock,
   LogOut,
   Menu,
-  X
+  X,
+  Download
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import OfflineContext from '../context/OfflineContext';
 import OfflineWarningBanner from './offline/OfflineWarningBanner';
 import StatusIndicator from './offline/StatusIndicator';
@@ -22,6 +24,7 @@ import { colors, typography } from '../theme/designSystem';
 
 export const Layout = ({ children }) => {
   const { user, logout } = useAuth();
+  const { canInstall, promptInstall } = usePWAInstall();
   const context = useContext(OfflineContext);
   const isOnline = context?.isOnline !== false;
   const pendingOperations = context?.pendingOperations || 0;
@@ -244,6 +247,30 @@ export const Layout = ({ children }) => {
                 : 'Changes save on this device'}
             </div>
           </div>
+
+          {canInstall && (
+            <button
+              type="button"
+              onClick={promptInstall}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                padding: '10px 12px',
+                borderRadius: '10px',
+                border: 'none',
+                background: colors.brightLime,
+                color: colors.sidebarBackground,
+                fontSize: '13px',
+                fontWeight: typography.semiBold,
+                cursor: 'pointer'
+              }}
+            >
+              <Download size={16} />
+              <span>Install App</span>
+            </button>
+          )}
 
           <button
             onClick={handleLogout}

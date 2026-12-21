@@ -11,9 +11,11 @@ import {
   Shield,
   LogOut,
   Menu,
-  X
+  X,
+  Download
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { adminAPI } from '../../services/api';
 import networkStatusMonitor from '../../services/offline/NetworkStatusMonitor';
 import OfflineWarningBanner from '../offline/OfflineWarningBanner';
@@ -22,6 +24,7 @@ import { colors, typography, borderRadius } from '../../theme/designSystem';
 
 export const AdminLayout = ({ children, pendingCountOverride }) => {
   const { user, logout } = useAuth();
+  const { canInstall, promptInstall } = usePWAInstall();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -285,6 +288,30 @@ export const AdminLayout = ({ children, pendingCountOverride }) => {
             </div>
             <RoleBadge role={user?.role || 'admin'} />
           </div>
+
+          {canInstall && (
+            <button
+              type="button"
+              onClick={promptInstall}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                padding: '10px 12px',
+                borderRadius: '10px',
+                border: 'none',
+                background: colors.brightLime,
+                color: colors.sidebarBackground,
+                fontSize: '13px',
+                fontWeight: typography.semiBold,
+                cursor: 'pointer'
+              }}
+            >
+              <Download size={16} />
+              <span>Install App</span>
+            </button>
+          )}
 
           <button
             onClick={handleLogout}

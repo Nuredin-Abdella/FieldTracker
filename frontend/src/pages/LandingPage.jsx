@@ -1,7 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FilePlus2, ListChecks, RefreshCw, ArrowRight } from "lucide-react";
+import { FilePlus2, ListChecks, RefreshCw, ArrowRight, Download } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
+import { usePWAInstall } from "../hooks/usePWAInstall";
 import { getDashboardPathForRole } from "../utils/roleHelpers";
 import "./LandingPage.css";
 
@@ -229,6 +230,7 @@ const FAQ_ITEMS = [
 
 export default function LandingPage() {
   const { isAuthenticated, user } = useAuth();
+  const { canInstall, promptInstall } = usePWAInstall();
   const appPath = isAuthenticated ? getDashboardPathForRole(user?.role) : "/login";
 
   return (
@@ -288,6 +290,16 @@ export default function LandingPage() {
                 <a href="#how-it-works" className="ft-btn ft-btn-outline">
                   See how it works
                 </a>
+                {canInstall && (
+                  <button
+                    type="button"
+                    onClick={promptInstall}
+                    className="ft-btn ft-btn-outline"
+                  >
+                    <Download size={16} aria-hidden="true" />
+                    <span>Install app</span>
+                  </button>
+                )}
               </div>
             </div>
 
