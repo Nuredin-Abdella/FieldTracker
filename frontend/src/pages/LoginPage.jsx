@@ -1,7 +1,8 @@
-﻿import React, { useState } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { useNavigate, Link, Navigate } from "react-router-dom";
-import { Mail, Lock, AlertCircle, Loader } from "lucide-react";
+import { Mail, Lock, AlertCircle, Loader, WifiOff } from "lucide-react";
 import { authAPI } from "../services/api";
+import OfflineAuthStore from "../services/offline/OfflineAuthStore";
 import { useAuth } from "../hooks/useAuth";
 import { getDashboardPathForRole } from "../utils/roleHelpers";
 import { colors, typography, spacing, borderRadius } from "../theme/designSystem";
@@ -11,8 +12,22 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isOffline, setIsOffline] = useState(
+    () => typeof navigator !== "undefined" && navigator.onLine === false
+  );
   const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
 
   if (isAuthenticated) {
     if (user?.mustChangePassword) {
@@ -21,21 +36,67 @@ export default function LoginPage() {
     return <Navigate to={getDashboardPathForRole(user?.role)} replace />;
   }
 
+  const completeLogin = (loggedInUser, accessToken, refreshToken) => {
+    login(loggedInUser, accessToken, refreshToken);
+    if (loggedInUser.mustChangePassword) {
+      navigate("/change-password", { replace: true });
+    } else {
+      navigate(getDashboardPathForRole(loggedInUser.role), { replace: true });
+    }
+  };
+
+  const tryOfflineLogin = async () => {
+    const offlineResult = await OfflineAuthStore.verifyCredentials(email, password);
+    if (offlineResult.status === "ok") {
+      completeLogin(
+        offlineResult.user,
+        offlineResult.accessToken,
+        offlineResult.refreshToken
+      );
+      return true;
+    }
+    if (offlineResult.status === "invalid_password") {
+      setError("Invalid email or password");
+      return false;
+    }
+    setError(
+      "You are offline. Sign in once while online to enable offline login for this account on this device."
+    );
+    return false;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
     try {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        await tryOfflineLogin();
+        return;
+      }
+
       const response = await authAPI.login({ email, password });
       const { user: loggedInUser, accessToken, refreshToken } = response.data.data;
-      login(loggedInUser, accessToken, refreshToken);
-      if (loggedInUser.mustChangePassword) {
-        navigate("/change-password", { replace: true });
-      } else {
-        navigate(getDashboardPathForRole(loggedInUser.role), { replace: true });
-      }
+      await OfflineAuthStore.saveCredentials({
+        email,
+        password,
+        user: loggedInUser,
+        accessToken,
+        refreshToken,
+      });
+      completeLogin(loggedInUser, accessToken, refreshToken);
     } catch (err) {
+      const isNetworkFailure =
+        !err.response ||
+        err.isOffline ||
+        (typeof navigator !== "undefined" && navigator.onLine === false);
+
+      if (isNetworkFailure) {
+        await tryOfflineLogin();
+        return;
+      }
+
       setError(
         err.response?.data?.error?.message ||
           err.response?.data?.message ||
@@ -96,6 +157,29 @@ export default function LoginPage() {
             Sign in to FieldTracks
           </p>
         </div>
+
+        {isOffline && (
+          <div style={{
+            padding: spacing.md,
+            background: "#FEF3C7",
+            border: "1px solid #F59E0B",
+            borderRadius: borderRadius.sm,
+            marginBottom: spacing.xl,
+            display: "flex",
+            alignItems: "center",
+            gap: spacing.md,
+          }}>
+            <WifiOff size={18} color="#B45309" />
+            <span style={{
+              fontSize: typography.metadata,
+              color: "#92400E",
+            }}>
+              {OfflineAuthStore.hasAnyCachedAccount()
+                ? "Offline mode — sign in with an account previously used on this device."
+                : "Offline mode — connect once to sign in and enable offline access on this device."}
+            </span>
+          </div>
+        )}
 
         {error && (
           <div style={{

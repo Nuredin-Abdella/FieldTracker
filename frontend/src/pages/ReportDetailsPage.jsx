@@ -146,6 +146,19 @@ export default function ReportDetailsPage() {
         notes: statusNotes.trim() || undefined,
         assignedTo: selectedNextStatus === 'assigned' && assignedTo ? assignedTo : undefined
       };
+      if (!isOnline && offlineContext?.updateReport && !isAdmin) {
+        await offlineContext.updateReport(report.id, payload);
+        setReport((prev) => ({ ...prev, ...payload, syncStatus: 'queued' }));
+        setStatusNotes('');
+        setAssignedTo('');
+        setStatusSuccess(
+          `Status updated to ${formatStatusForDisplay(selectedNextStatus)} (queued for sync)`
+        );
+        const nextAllowed = getAllowedTransitions(selectedNextStatus, user?.role);
+        setSelectedNextStatus(nextAllowed[0] || '');
+        return;
+      }
+
       const response = await reportAPI.updateReportStatus(report.id, payload);
       const updated = response.data?.data;
       setReport((prev) => ({ ...prev, ...updated, syncStatus: 'synchronized' }));
@@ -206,7 +219,7 @@ export default function ReportDetailsPage() {
   const allowedTransitions = getAllowedTransitions(report.status, user?.role);
   const canEdit = isCoordinator || (report.creatorId === user?.id && report.status === 'draft');
   const canSubmitOrTransition =
-    isOnline &&
+    (isOnline || (!isAdmin && Boolean(offlineContext?.updateReport))) &&
     allowedTransitions.length > 0 &&
     (isCoordinator || report.creatorId === user?.id);
 

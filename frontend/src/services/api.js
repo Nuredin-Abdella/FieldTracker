@@ -95,6 +95,9 @@ api.interceptors.response.use(
 
     if (isNetworkFailure) {
       error.isOffline = true;
+      if (!error.response && !requestUrl.includes("/auth/login")) {
+        error.message = "You are offline. Please reconnect to complete this action.";
+      }
     }
 
     return Promise.reject(error);

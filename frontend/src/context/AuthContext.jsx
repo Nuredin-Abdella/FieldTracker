@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { authAPI } from "../services/api";
-import apiCache from "../services/offline/ApiCache";
+import { warmupOfflineData } from "../services/offline/OfflineWarmup";
 
 export const AuthContext = createContext();
 
@@ -48,7 +48,6 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    apiCache.clearAll().catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -73,6 +72,7 @@ export const AuthProvider = ({ children }) => {
                 const verifiedUser = normalizeUser(res.data.data);
                 setUser(verifiedUser);
                 localStorage.setItem("user", JSON.stringify(verifiedUser));
+                warmupOfflineData(verifiedUser);
               }
             } catch (verifyErr) {
               const status = verifyErr?.response?.status;
@@ -121,12 +121,14 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem("refreshToken");
     }
     localStorage.setItem("user", JSON.stringify(normalized));
+    warmupOfflineData(normalized);
   }, []);
 
   const updateUser = useCallback((userData) => {
     const normalized = normalizeUser(userData);
     setUser(normalized);
     localStorage.setItem("user", JSON.stringify(normalized));
+    warmupOfflineData(normalized);
   }, []);
 
   const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
